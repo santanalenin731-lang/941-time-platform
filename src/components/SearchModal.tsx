@@ -1,216 +1,217 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Search, X, Sun, Moon, CornerDownLeft } from 'lucide-react';
 import { CITIES_DATABASE, City } from '../data/cities';
-import { getTimeInTimezone } from '../lib/timeEngine';
-import { Search, X } from 'lucide-react';
-import { useLanguage, getTranslatedCountry, getTranslatedCity, getTranslatedRegion, getCitySeoSlug, normalizeText } from '../lib/i18n.tsx';
-import { trackCitySearch } from '../lib/firebase';
+import { getTimeInTimezoneAt } from '../lib/timeEngine';
+import { useClock } from '../lib/useClock';
+import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectCity: (city: City) => void;
+  is24Hour: boolean;
+  title?: string;
 }
 
-export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectCity }) => {
+const normalizeText = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export const SearchModal: React.FC<SearchModalProps> = ({
+  isOpen,
+  onClose,
+  onSelectCity,
+  is24Hour,
+  title
+}) => {
+  const { t, language, languageInfo } = useLanguage();
+  const nowTs = useClock();
   const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { t, languageInfo } = useLanguage();
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (isOpen && itemRefs.current[selectedIndex]) {
+      itemRefs.current[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [isOpen, selectedIndex]);
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
       setQuery('');
+      setSelectedIndex(0);
+      const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+      return () => window.clearTimeout(id);
     }
   }, [isOpen]);
 
+  const filteredCities = useMemo(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      return CITIES_DATABASE.slice(0, 16);
+    }
+    const cleanQ = normalizeText(trimmed);
+    return CITIES_DATABASE.filter((city) => {
+      const tCity = normalizeText(getTranslatedCity(city, language));
+      const tCountry = normalizeText(getTranslatedCountry(city.countryCode, languageInfo.locale, city.country));
+      return (
+        normalizeText(city.name).includes(cleanQ) ||
+        tCity.includes(cleanQ) ||
+        normalizeText(city.country).includes(cleanQ) ||
+        tCountry.includes(cleanQ) ||
+        city.countryCode.toLowerCase() === cleanQ ||
+        normalizeText(city.timezone).includes(cleanQ)
+      );
+    }).slice(0, 36);
+  }, [query, language, languageInfo.locale]);
+
   useEffect(() => {
+    setSelectedIndex(0);
+  }, [filteredCities.length, query]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if (e.key === 'Escape') {
         e.preventDefault();
-        if (isOpen) onClose();
-        else {
-          inputRef.current?.focus();
-        }
-      }
-      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (filteredCities.length > 0 ? (prev + 1) % filteredCities.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          filteredCities.length > 0 ? (prev - 1 + filteredCities.length) % filteredCities.length : 0
+        );
+      } else if (e.key === 'Enter' && filteredCities[selectedIndex]) {
+        e.preventDefault();
+        onSelectCity(filteredCities[selectedIndex]);
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, filteredCities, selectedIndex, onSelectCity, onClose]);
 
   if (!isOpen) return null;
 
-  const filteredCities = CITIES_DATABASE.filter(city => {
-    if (!query.trim()) return true;
-    const q = normalizeText(query);
-    const transName = normalizeText(getTranslatedCity(city, languageInfo.code));
-    const transCountry = normalizeText(getTranslatedCountry(city.countryCode, languageInfo.locale, city.country));
-    const transRegion = normalizeText(getTranslatedRegion(city.region, languageInfo.code));
-    const localizedSlug = normalizeText(getCitySeoSlug(city, languageInfo.code));
-    const cityName = normalizeText(city.name);
-    const cityCountry = normalizeText(city.country);
-    const timezone = normalizeText(city.timezone);
-    const region = normalizeText(city.region);
-    const seoSlug = normalizeText(city.seoSlug || '');
-    const code = normalizeText(city.countryCode);
-
-    return (
-      cityName.includes(q) ||
-      transName.includes(q) ||
-      cityCountry.includes(q) ||
-      transCountry.includes(q) ||
-      timezone.includes(q) ||
-      region.includes(q) ||
-      transRegion.includes(q) ||
-      localizedSlug.includes(q) ||
-      seoSlug.includes(q) ||
-      code === q
-    );
-  });
+  const nowDate = new Date(nowTs);
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: 100,
-      background: 'rgba(7, 26, 51, 0.45)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'flex-start',
-      justifyContent: 'center',
-      padding: '4rem 1rem 2rem 1rem'
-    }} onClick={onClose}>
-      <div style={{
-        width: '100%',
-        maxWidth: '620px',
-        background: 'var(--color-bg-card)',
-        borderRadius: 'var(--radius-lg)',
-        boxShadow: 'var(--shadow-card)',
-        border: '1px solid var(--color-border)',
-        overflow: 'hidden'
-      }} onClick={(e) => e.stopPropagation()}>
-        {/* Search Bar Input */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem',
-          padding: '1.25rem 1.5rem',
-          borderBottom: '1px solid var(--color-border)'
-        }}>
-          <Search size={22} color="var(--color-sky-hover)" />
+    <div
+      className="search-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || t.search.placeholder}
+      onClick={onClose}
+    >
+      <div
+        className="search-dialog animate-modal-enter"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="search-input-bar">
+          <Search size={18} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
-            placeholder={t.search.placeholder}
+            className="search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{
-              width: '100%',
-              border: 'none',
-              outline: 'none',
-              fontSize: '1.1rem',
-              fontWeight: 500,
-              color: 'var(--color-navy)',
-              background: 'transparent'
-            }}
+            placeholder={title || t.search.placeholder}
+            aria-label={title || t.search.placeholder}
           />
           {query && (
-            <button onClick={() => setQuery('')} style={{ color: 'var(--color-text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
-              <X size={18} />
+            <button
+              type="button"
+              className="btn-icon"
+              style={{ width: 28, height: 28 }}
+              onClick={() => setQuery('')}
+              aria-label="Limpiar búsqueda"
+            >
+              <X size={15} aria-hidden="true" />
             </button>
           )}
+          <button
+            type="button"
+            className="kbd-badge"
+            onClick={onClose}
+            aria-label="Cerrar buscador"
+            style={{ cursor: 'pointer' }}
+          >
+            ESC
+          </button>
         </div>
 
-        {/* Autocomplete Results List */}
-        <div style={{
-          maxHeight: '400px',
-          overflowY: 'auto',
-          padding: '0.5rem 0'
-        }}>
+        <div className="search-results" role="listbox">
           {filteredCities.length === 0 ? (
-            <div style={{
-              padding: '2.5rem',
-              textAlign: 'center',
-              color: 'var(--color-text-muted)',
-              fontSize: '0.95rem'
-            }}>
-              {t.search.noResults} "{query}"
+            <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
+              {t.search.noResults}
             </div>
           ) : (
-            filteredCities.map((city) => {
-              const time = getTimeInTimezone(city.timezone, false, false, 0, languageInfo.locale);
-              const seoSlug = getCitySeoSlug(city, languageInfo.code);
+            filteredCities.map((city, idx) => {
+              const info = getTimeInTimezoneAt(city.timezone, nowDate, is24Hour, false, languageInfo.locale);
+              const isDay = info.hours >= 6 && info.hours < 19;
+              const translatedCity = getTranslatedCity(city, language);
+              const translatedCountry = getTranslatedCountry(city.countryCode, languageInfo.locale, city.country);
+
               return (
-                <div
+                <button
                   key={city.id}
+                  ref={(el) => {
+                    itemRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="option"
+                  aria-selected={idx === selectedIndex}
+                  data-selected={idx === selectedIndex}
+                  className="search-result-item"
+                  onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={() => {
-                    if (query.trim()) {
-                      trackCitySearch(query.trim(), filteredCities.length);
-                    }
                     onSelectCity(city);
                     onClose();
                   }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.9rem 1.5rem',
-                    cursor: 'pointer',
-                    transition: 'var(--transition-fast)',
-                    borderBottom: '1px solid var(--color-bg-secondary)'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--color-bg-secondary)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'transparent';
-                  }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--color-navy)' }}>
-                      {getTranslatedCity(city, languageInfo.code)}
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--color-text-muted)' }}>
-                      {getTranslatedCountry(city.countryCode, languageInfo.locale, city.country)} · {getTranslatedRegion(city.region, languageInfo.code)}
-                    </div>
-                    {/* SEO Friendly Link Banner Badge */}
-                    <div style={{
-                      fontSize: '0.73rem',
-                      fontWeight: 700,
-                      color: '#0284C7',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem',
-                      marginTop: '0.15rem'
-                    }}>
-                      <span>941.am/#{seoSlug}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0 }}>
+                    <span
+                      style={{
+                        color: isDay ? 'var(--status-solar)' : 'var(--accent-primary)',
+                        display: 'inline-flex',
+                        flexShrink: 0
+                      }}
+                      aria-hidden="true"
+                    >
+                      {isDay ? <Sun size={15} /> : <Moon size={15} />}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', fontWeight: 600, letterSpacing: '-0.015em', color: 'var(--ink-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {translatedCity}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {translatedCountry} · <span className="mono">{info.utcOffset}</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: 700,
-                      fontSize: '1.1rem',
-                      color: 'var(--color-navy)'
-                    }}>
-                      {time.timeString}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--color-text-light)' }}>
-                      {time.utcOffset}
-                    </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+                    <span className="mono tabular-nums" style={{ fontSize: '0.925rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
+                      {info.timeDigits}
+                      {!is24Hour && info.period ? ` ${info.period}` : ''}
+                    </span>
+                    {idx === selectedIndex && (
+                      <CornerDownLeft size={13} style={{ color: 'var(--ink-muted)' }} aria-hidden="true" />
+                    )}
                   </div>
-                </div>
+                </button>
               );
             })
           )}
+        </div>
+
+        <div className="search-footer">
+          <span>↑↓ {language === 'en' ? 'navigate' : 'navegar'} · ↵ {language === 'en' ? 'select' : 'seleccionar'}</span>
+          <span className="mono">{filteredCities.length} {language === 'en' ? 'cities' : 'ciudades'}</span>
         </div>
       </div>
     </div>
   );
 };
-
-

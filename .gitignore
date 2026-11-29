@@ -35,7 +35,10 @@ scratch/
 
 # Private system documentation (DO NOT upload to GitHub)
 sistema.md
+ROADMAP_941.md
 World Clock picture/
+.agents/
+skills-lock.json
 
 # Allow images
 !*.png

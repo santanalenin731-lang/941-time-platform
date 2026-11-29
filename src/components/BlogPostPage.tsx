@@ -1,193 +1,124 @@
-import React, { useEffect } from 'react';
-import { Share2, ChevronRight, Check } from 'lucide-react';
-import { BlogPost, getRelatedBlogPosts } from '../data/blogPosts';
+import React, { useEffect, useState } from 'react';
+import { Share2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { BlogPost, getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogPosts';
 import { useLanguage } from '../lib/i18n.tsx';
 import { City, CITIES_DATABASE } from '../data/cities';
 import { TimeComparator } from './TimeComparator';
 import { HeroClock } from './HeroClock';
+import '../styles/blog.css';
 
 interface BlogPostPageProps {
-  post: BlogPost;
+  slug: string;
   onBackToBlog: () => void;
   onSelectPost: (slug: string) => void;
   is24Hour: boolean;
 }
 
 export const BlogPostPage: React.FC<BlogPostPageProps> = ({
-  post,
+  slug,
   onBackToBlog,
   onSelectPost,
   is24Hour
 }) => {
   const { language, t } = useLanguage();
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const post = getBlogPostBySlug(slug);
+  if (!post) {
+    return (
+      <div className="article-shell" style={{ textAlign: 'center', padding: '4rem 1.25rem' }}>
+        <p style={{ color: 'var(--ink-secondary)', marginBottom: '1.25rem' }}>{t.blog.noResults}</p>
+        <button type="button" className="btn-primary" onClick={onBackToBlog}>
+          {t.blog.backToBlog}
+        </button>
+      </div>
+    );
+  }
 
   const langPost = post.translations[language] || post.translations.es;
   const relatedPosts = getRelatedBlogPosts(post, 3);
-  const targetCity: City = CITIES_DATABASE.find(c => c.id === post.targetCityId) || CITIES_DATABASE[0];
+  const targetCity: City =
+    CITIES_DATABASE.find((c) => c.id === post.targetCityId) || CITIES_DATABASE[0];
 
-  // Dynamic document title update for SEO
   useEffect(() => {
     document.title = `${langPost.title} — Blog 9:41 AM`;
-    window.scrollTo(0, 0);
-  }, [post, language, langPost.title]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [slug, language, langPost.title]);
 
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => setCopied(false), 2200);
     }
   };
 
   return (
-    <article style={{
-      maxWidth: '860px',
-      margin: '0 auto',
-      padding: '2rem 1.5rem 5rem 1.5rem',
-      color: '#071A33'
-    }}>
-      {/* Top Controls: Share Button */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        marginBottom: '2rem',
-        flexWrap: 'wrap',
-        gap: '1rem'
-      }}>
-        {/* Share Button */}
+    <article className="article-shell">
+      {/* Top Bar: Breadcrumb + Share */}
+      <div className="article-topbar">
+        <nav className="article-breadcrumb" aria-label="Breadcrumb">
+          <button type="button" className="article-back-btn" onClick={onBackToBlog}>
+            <ChevronLeft size={15} aria-hidden="true" />
+            <span>{t.nav.blog}</span>
+          </button>
+          <ChevronRight size={13} style={{ color: 'var(--ink-muted)' }} aria-hidden="true" />
+          <span>{post.categoryName[language] || post.categoryName.es}</span>
+        </nav>
+
         <button
-          onClick={handleShare}
+          type="button"
+          className="btn-secondary"
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.5rem 1rem',
-            borderRadius: 'var(--radius-sm)',
-            background: copied ? '#e0f2fe' : 'var(--color-bg-secondary)',
-            border: '1px solid var(--color-border)',
-            fontSize: '0.85rem',
-            fontWeight: 700,
-            color: copied ? '#0284C7' : '#071A33',
-            cursor: 'pointer'
+            minHeight: 36,
+            padding: '0 0.9rem',
+            fontSize: '0.82rem',
+            borderColor: copied ? 'var(--accent-primary)' : undefined,
+            color: copied ? 'var(--accent-primary)' : undefined
           }}
+          onClick={handleShare}
         >
-          {copied ? <Check size={16} /> : <Share2 size={16} />}
+          {copied ? <Check size={14} aria-hidden="true" /> : <Share2 size={14} aria-hidden="true" />}
           <span>{copied ? t.blog.linkCopied : t.blog.share}</span>
         </button>
       </div>
 
-      {/* Breadcrumb Trail */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.4rem',
-        fontSize: '0.82rem',
-        fontWeight: 600,
-        color: '#0284C7',
-        marginBottom: '1.5rem',
-        flexWrap: 'wrap'
-      }}>
-        <span onClick={onBackToBlog} style={{ cursor: 'pointer', opacity: 0.8 }}>{t.nav.blog}</span>
-        <ChevronRight size={12} style={{ opacity: 0.5 }} />
-        <span style={{ color: 'var(--color-text-muted)' }}>
-          {post.categoryName[language] || post.categoryName.es}
-        </span>
-      </div>
+      {/* Main Post Title */}
+      <h1 className="article-title">{langPost.title}</h1>
 
-      {/* Main Post Title (H1) */}
-      <h1 style={{
-        fontSize: '2.4rem',
-        fontWeight: 900,
-        color: '#071A33',
-        lineHeight: 1.2,
-        letterSpacing: '-0.02em',
-        marginBottom: '1.25rem'
-      }}>
-        {langPost.title}
-      </h1>
-
-      {/* Minimalist Author Metadata */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '1.5rem',
-        paddingBottom: '1.75rem',
-        marginBottom: '2rem',
-        borderBottom: '1px solid var(--color-border)',
-        fontSize: '0.88rem',
-        color: 'var(--color-text-muted)',
-        flexWrap: 'wrap'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <img
-            src={post.author.avatar.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${post.author.avatar}` : post.author.avatar}
-            alt={post.author.name[language] || post.author.name.es}
-            style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover' }}
-          />
-          <div>
-            <div style={{ fontWeight: 700, color: '#071A33' }}>{post.author.name[language] || post.author.name.es}</div>
-            <div style={{ fontSize: '0.78rem' }}>{post.author.role[language] || post.author.role.es}</div>
+      {/* Author Metadata */}
+      <div className="article-author-bar">
+        <img
+          src={
+            post.author.avatar.startsWith('/')
+              ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${post.author.avatar}`
+              : post.author.avatar
+          }
+          alt={post.author.name[language] || post.author.name.es}
+          className="article-author-avatar"
+        />
+        <div>
+          <div className="article-author-name">
+            {post.author.name[language] || post.author.name.es}
+          </div>
+          <div className="article-author-role">
+            {post.author.role[language] || post.author.role.es} · <span className="mono">{post.publishedAt}</span> · <span className="mono">{langPost.readTime}</span>
           </div>
         </div>
       </div>
 
-      {/* Featured Snippet Box (Position 0 Google Box) */}
+      {/* Featured Snippet Callout */}
       {langPost.featuredSnippet && (
-        <div style={{
-          background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)',
-          borderRadius: 'var(--radius-md)',
-          border: '1px solid #C4DCEF',
-          borderBottom: '1.5px solid #B4D3EB',
-          padding: '1.75rem 2rem',
-          marginBottom: '2.5rem',
-          boxShadow: '0 2px 4px rgba(7, 26, 51, 0.04), 0 11px 26px -3px rgba(7, 26, 51, 0.11), 0 6px 16px -2px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
-        }}>
-          <div style={{
-            fontSize: '0.82rem',
-            fontWeight: 800,
-            color: '#0284C7',
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            marginBottom: '0.75rem'
-          }}>
-            <span>{t.blog.featuredSnippetTitle}</span>
-          </div>
-          <p style={{
-            fontSize: '1.05rem',
-            lineHeight: 1.65,
-            color: '#071A33',
-            fontWeight: 600,
-            margin: 0
-          }}>
-            {langPost.featuredSnippet}
-          </p>
-        </div>
+        <aside className="article-snippet">
+          <div className="article-snippet-label">{t.blog.featuredSnippetTitle}</div>
+          <p className="article-snippet-text">{langPost.featuredSnippet}</p>
+        </aside>
       )}
 
-      {/* Embedded Live Widget Depending on Article Topic */}
+      {/* Embedded Live Widget */}
       {post.interactiveWidget && (
-        <div style={{
-          margin: '2.5rem 0',
-          padding: '1.5rem',
-          background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)',
-          borderRadius: 'var(--radius-lg)',
-          border: '1px solid #C4DCEF',
-          borderBottom: '1.5px solid #B4D3EB',
-          boxShadow: '0 2px 4px rgba(7, 26, 51, 0.04), 0 11px 26px -3px rgba(7, 26, 51, 0.11), 0 6px 16px -2px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
-        }}>
-          <div style={{
-            fontSize: '0.8rem',
-            fontWeight: 800,
-            color: '#0284C7',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            marginBottom: '1rem',
-            textAlign: 'center'
-          }}>
-            {t.blog.liveWidgetTitle}
-          </div>
+        <div className="article-widget">
+          <div className="article-widget-label">{t.blog.liveWidgetTitle}</div>
 
           {post.interactiveWidget === 'clock' && (
             <HeroClock
@@ -201,85 +132,52 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
           {post.interactiveWidget === 'comparator' && (
             <TimeComparator
               initialCityA={targetCity}
-              initialCityB={CITIES_DATABASE[3]} // Tokyo
+              initialCityB={CITIES_DATABASE[3]}
               is24Hour={is24Hour}
             />
           )}
         </div>
       )}
 
-      {/* Article Rich HTML Content Body */}
+      {/* Rich HTML Body */}
       <div
-        className="blog-content-body"
+        className="article-body blog-content-body"
         dangerouslySetInnerHTML={{ __html: langPost.contentHtml }}
-        style={{
-          fontSize: '1.1rem',
-          lineHeight: 1.8,
-          color: '#071A33',
-          marginBottom: '3.5rem'
-        }}
       />
 
-
-      {/* Related Posts Section */}
+      {/* Related Articles */}
       {relatedPosts.length > 0 && (
-        <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '3rem' }}>
-          <h3 style={{
-            fontSize: '1.4rem',
-            fontWeight: 800,
-            color: '#071A33',
-            marginBottom: '1.75rem'
-          }}>
-            {t.blog.relatedPosts}
-          </h3>
-
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-            gap: '1.5rem'
-          }}>
+        <section className="article-related" aria-label={t.blog.relatedPosts}>
+          <h2 className="article-related-heading">{t.blog.relatedPosts}</h2>
+          <div className="article-related-grid">
             {relatedPosts.map((relPost: BlogPost) => {
               const relLang = relPost.translations[language] || relPost.translations.es;
+              const relCat = relPost.categoryName[language] || relPost.categoryName.es;
               return (
-                <div
+                <button
                   key={relPost.id}
+                  type="button"
+                  className="blog-card"
+                  style={{ padding: '1.25rem' }}
                   onClick={() => onSelectPost(relPost.slug)}
-                  style={{
-                    background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)',
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid #C4DCEF',
-                    borderBottom: '1.5px solid #B4D3EB',
-                    padding: '1.5rem',
-                    cursor: 'pointer',
-                    boxShadow: '0 2px 4px rgba(7, 26, 51, 0.04), 0 11px 26px -3px rgba(7, 26, 51, 0.11), 0 6px 16px -2px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
-                    transition: 'border-color 0.2s ease',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#BAE6FD';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#C4DCEF';
-                  }}
                 >
                   <div>
-                    <h4 style={{
-                      fontSize: '1.1rem',
-                      fontWeight: 800,
-                      color: '#071A33',
-                      lineHeight: 1.35,
-                      margin: 0
-                    }}>
+                    <span className="blog-card-cat">{relCat}</span>
+                    <h3 className="blog-card-title" style={{ fontSize: '1rem', marginBottom: 0 }}>
                       {relLang.title}
-                    </h4>
+                    </h3>
                   </div>
-                </div>
+                  <div className="blog-card-footer" style={{ paddingTop: '0.7rem' }}>
+                    <span className="blog-card-cta">
+                      <span>{t.blog.readMore}</span>
+                      <ChevronRight size={13} aria-hidden="true" />
+                    </span>
+                  </div>
+                </button>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
     </article>
   );

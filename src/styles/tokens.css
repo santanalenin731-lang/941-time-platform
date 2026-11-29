@@ -1,50 +1,167 @@
+/* ==========================================================================
+   9:41 AM — Luminous Azure & Meridian Navy Design System
+   Grounded in the official 9:41 AM Sky-Azure Squircle Identity (#58BCFF)
+   Layer 1: Primitives → Layer 2: Semantic → Layer 3: Legacy Aliases
+   ========================================================================== */
+
 :root {
-  /* Brand Color Tokens (Vibrant Royal Blue #0D47A1, Sky Blue #38BDF8, Pure White #FFFFFF) */
-  --color-navy: #0D47A1;
-  --color-navy-dark: #071A33;
-  --color-navy-deep: #0D47A1;
-  --color-sky: #38BDF8;
-  --color-sky-light: #E0F2FE;
-  --color-sky-hover: #0284C7;
-  --color-white: #FFFFFF;
+  color-scheme: light;
 
-  /* Background Colors - Pure White */
-  --color-bg-main: #FFFFFF;
-  --color-bg-secondary: #F5F9FC;
-  --color-bg-card: #FFFFFF;
+  /* ── Layer 1: 9:41 Brand Blue Primitives ─────────────────────────────── */
+  --sky-50: #F4F9FF;
+  --sky-100: #E6F3FF;
+  --sky-200: #C8E6FF;
+  --sky-400: #58BCFF; /* Official 9:41 Logo Luminous Sky */
+  --sky-500: #29A3F6;
+  --sky-600: #0284C7;
+  --sky-700: #0369A1; /* 5.9:1 on white (WCAG AA+) */
 
-  /* Typography Colors - Vibrant Royal Blue */
-  --color-text-main: #0D47A1;
-  --color-text-dark: #0D47A1;
-  --color-text-muted: #475569;
-  --color-text-light: #64748B;
-  --color-border: #E2E8F0;
+  --navy-950: #061426;
+  --navy-900: #0A2540; /* Deep Meridian Navy (Primary Ink) */
+  --navy-700: #284563;
+  --navy-600: #425B76;
+  --navy-500: #506984; /* WCAG AA+ (5.6:1 on white, 5.1:1 on subtle) */
 
-  /* Sole Permanent Typography Font: Inter */
-  --font-clock: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Inter', sans-serif;
+  --surface-white: #FFFFFF;
 
-  /* Layout */
-  --max-width: 1240px;
+  --solar-600: #B45309; /* WCAG AA+ (4.9:1 on solar-50) */
+  --solar-400: #FBBF24;
+  --solar-50: #FFFBEB;
+
+  --emerald-700: #047857;
+  --emerald-400: #34D399;
+  --emerald-50: #ECFDF5;
+
+  --crimson-600: #DC2626;
+  --crimson-50: #FEF2F2;
+
+  /* ── Layer 2: Semantic Tokens (Light — Morning Sky & Meridian Navy) ──── */
+  --surface-canvas: #F7FAFE;
+  --surface-card: var(--surface-white);
+  --surface-subtle: #EEF5FC;
+  --surface-hover: #E3EFFB;
+  --surface-glass: rgba(247, 250, 254, 0.84);
+  --surface-overlay: rgba(6, 20, 38, 0.48);
+
+  --ink-primary: var(--navy-900);
+  --ink-secondary: var(--navy-600);
+  --ink-muted: var(--navy-500);
+  --ink-inverse: var(--surface-white);
+
+  --border-subtle: rgba(10, 37, 64, 0.09);
+  --border-strong: rgba(10, 37, 64, 0.17);
+
+  --accent-primary: var(--sky-700);
+  --accent-hover: #075985; /* 7.5:1 with white text on hover */
+  --accent-bright: var(--sky-600);
+  --accent-logo: var(--sky-400);
+  --accent-soft: #EAF5FF;
+  --accent-border: rgba(2, 132, 199, 0.28);
+
+  --status-solar: var(--solar-600);
+  --status-solar-soft: var(--solar-50);
+  --status-open: var(--emerald-700);
+  --status-open-soft: var(--emerald-50);
+  --status-danger: var(--crimson-600);
+  --status-danger-soft: var(--crimson-50);
+
+  /* Typography Triad */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-clock: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-body);
+  --font-main: var(--font-body);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Elevation — Crisp blue-tinted atmospheric depth */
+  --shadow-xs: 0 1px 2px rgba(10, 37, 64, 0.05);
+  --shadow-sm: 0 3px 10px rgba(10, 37, 64, 0.06);
+  --shadow-card: 0 1px 2px rgba(10, 37, 64, 0.04), 0 8px 24px rgba(10, 37, 64, 0.04);
+  --shadow-modal: 0 24px 64px -12px rgba(6, 20, 38, 0.24), 0 0 0 1px var(--border-subtle);
+
+  /* Layout & Scale */
+  --max-width: 1120px;
+  --header-height: 64px;
 
   /* Radius */
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-full: 9999px;
 
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-smooth: 0.25s ease;
+  /* Z-index scale */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-modal: 500;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 140ms var(--ease-out-expo);
+  --transition-smooth: 240ms var(--ease-out-expo);
+
+  /* ── Layer 3: Backward-Compatible Aliases ────────────────────────────── */
+  --color-navy: var(--navy-900);
+  --color-navy-dark: var(--navy-950);
+  --color-navy-deep: var(--navy-900);
+  --color-sky: var(--sky-600);
+  --color-sky-light: var(--accent-soft);
+  --color-sky-hover: var(--sky-700);
+  --color-white: var(--surface-card);
+  --color-bg-main: var(--surface-canvas);
+  --color-bg-secondary: var(--surface-subtle);
+  --color-bg-card: var(--surface-card);
+  --color-text-main: var(--ink-primary);
+  --color-text-dark: var(--ink-primary);
+  --color-text-muted: var(--ink-secondary);
+  --color-text-light: var(--ink-muted);
+  --color-border: var(--border-subtle);
 }
 
+/* ==========================================================================
+   Dark Theme — Midnight Observatory Navy
+   ========================================================================== */
 [data-theme="dark"] {
-  --color-bg-main: #071A33;
-  --color-bg-secondary: #0A1424;
-  --color-text-main: #F8FAFC;
-  --color-text-dark: #FFFFFF;
-  --color-text-muted: #94A3B8;
-  --color-border: #1E293B;
+  color-scheme: dark;
+
+  --surface-canvas: #06101E;
+  --surface-card: #0B192C;
+  --surface-subtle: #11243E;
+  --surface-hover: #173052;
+  --surface-glass: rgba(6, 16, 30, 0.84);
+  --surface-overlay: rgba(2, 8, 18, 0.72);
+
+  --ink-primary: #F0F6FC;
+  --ink-secondary: #9BB4CE;
+  --ink-muted: #7E9BB8; /* WCAG AA+ (5.4:1 on #11243E) */
+  --ink-inverse: #06101E;
+
+  --border-subtle: rgba(88, 188, 255, 0.13);
+  --border-strong: rgba(88, 188, 255, 0.25);
+
+  --accent-primary: #58BCFF;
+  --accent-hover: #85CEFF;
+  --accent-bright: #85CEFF;
+  --accent-logo: #58BCFF;
+  --accent-soft: rgba(88, 188, 255, 0.13);
+  --accent-border: rgba(88, 188, 255, 0.32);
+
+  --status-solar: #FBBF24;
+  --status-solar-soft: rgba(251, 191, 36, 0.13);
+  --status-open: #34D399;
+  --status-open-soft: rgba(52, 211, 153, 0.13);
+  --status-danger: #F87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.13);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42);
+  --shadow-card: 0 1px 0 rgba(88, 188, 255, 0.05) inset, 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 24px 72px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-strong);
+
+  /* Legacy aliases in dark mode */
+  --color-navy: var(--ink-primary);
+  --color-navy-dark: var(--ink-primary);
+  --color-navy-deep: var(--ink-primary);
 }

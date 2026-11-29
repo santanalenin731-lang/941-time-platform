@@ -1,514 +1,290 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bell, BellOff, Trash2, Plus, Volume2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlarmClock, Plus, Trash2, BellRing, Volume2 } from 'lucide-react';
+import { PersistentTimeTools } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
 
-interface AlarmItem {
-  id: string;
-  time: string; // Stored in 24-hour HH:mm format (e.g. "07:30", "19:45")
-  label: string;
-  isActive: boolean;
-}
-
 interface AlarmProps {
-  is24Hour?: boolean;
+  is24Hour: boolean;
+  tools: PersistentTimeTools;
 }
 
-export const Alarm: React.FC<AlarmProps> = ({ is24Hour = false }) => {
-  const { t, languageInfo } = useLanguage();
-  const [alarms, setAlarms] = useState<AlarmItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('941_alarms');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return [];
-  });
+export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
+  const { language, t } = useLanguage();
+  const isEn = language === 'en';
 
-  // Time state
-  const [hour, setHour] = useState(is24Hour ? '07' : '07');
-  const [minute, setMinute] = useState('00');
-  const [period, setPeriod] = useState<'AM' | 'PM'>('AM');
+  const {
+    alarms,
+    ringingAlarm,
+    addAlarm,
+    toggleAlarm,
+    removeAlarm,
+    dismissAlarm,
+    testTone
+  } = tools;
 
-  // Label state
-  const defaultLabel = languageInfo.code === 'es' ? 'Despertador' : 'Wake up';
-  const [newLabel, setNewLabel] = useState(defaultLabel);
+  const [hourInput, setHourInput] = useState(is24Hour ? '07' : '7');
+  const [minuteInput, setMinuteInput] = useState('30');
+  const [periodInput, setPeriodInput] = useState<'AM' | 'PM'>('AM');
+  const [labelInput, setLabelInput] = useState('');
 
-  // Active ringing alarm modal state
-  const [ringingAlarm, setRingingAlarm] = useState<AlarmItem | null>(null);
-  const lastTriggeredMinute = useRef<string>('');
-
-  // Persist alarms
-  useEffect(() => {
-    localStorage.setItem('941_alarms', JSON.stringify(alarms));
-  }, [alarms]);
-
-  // Persistent AudioContext ref to bypass browser autoplay restrictions
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const ringIntervalRef = useRef<any>(null);
-
-  const getOrCreateAudioContext = () => {
-    if (!audioCtxRef.current) {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioCtx) {
-        audioCtxRef.current = new AudioCtx();
+  const handleAddAlarm = (e: React.FormEvent) => {
+    e.preventDefault();
+    let h = parseInt(hourInput, 10) || 0;
+    const m = Math.max(0, Math.min(59, parseInt(minuteInput, 10) || 0));
+    if (!is24Hour) {
+      h = Math.max(1, Math.min(12, h));
+      if (periodInput === 'AM') {
+        h = h === 12 ? 0 : h;
+      } else {
+        h = h === 12 ? 12 : h + 12;
       }
-    }
-    if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume();
-    }
-    return audioCtxRef.current;
-  };
-
-  // Audio Chime via Web Audio API (Hardware Speaker Output)
-  const playSingleChime = () => {
-    try {
-      const ctx = getOrCreateAudioContext();
-      if (!ctx) return;
-
-      const playBeep = (time: number, freq: number, duration: number = 0.2) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, time);
-        gain.gain.setValueAtTime(0.3, time);
-        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(time);
-        osc.stop(time + duration);
-      };
-
-      const now = ctx.currentTime;
-      // Ascending, pleasant 3-tone chime (Sol-La-Do / G5-A5-C6)
-      playBeep(now, 784, 0.18);
-      playBeep(now + 0.2, 880, 0.18);
-      playBeep(now + 0.4, 1046.5, 0.35);
-    } catch (err) {
-      console.error('Audio chime error:', err);
-    }
-  };
-
-  // Continuous sound loop while an alarm is ringing
-  useEffect(() => {
-    if (ringingAlarm) {
-      playSingleChime();
-      ringIntervalRef.current = setInterval(() => {
-        playSingleChime();
-      }, 1600);
     } else {
-      if (ringIntervalRef.current) {
-        clearInterval(ringIntervalRef.current);
-        ringIntervalRef.current = null;
-      }
+      h = Math.max(0, Math.min(23, h));
     }
-    return () => {
-      if (ringIntervalRef.current) {
-        clearInterval(ringIntervalRef.current);
-      }
-    };
-  }, [ringingAlarm]);
+    addAlarm(h, m, labelInput.trim() || t.tools.alarm);
+    setLabelInput('');
+  };
 
-  // Monitor current time to trigger active alarms
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const now = new Date();
-      const currentH = now.getHours().toString().padStart(2, '0');
-      const currentM = now.getMinutes().toString().padStart(2, '0');
-      const currentTimeStr = `${currentH}:${currentM}`;
-
-      if (lastTriggeredMinute.current !== currentTimeStr) {
-        const matched = alarms.find(a => a.isActive && a.time === currentTimeStr);
-        if (matched) {
-          lastTriggeredMinute.current = currentTimeStr;
-          setRingingAlarm(matched);
-        }
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [alarms]);
-
-  // Convert selected hour, minute and AM/PM into 24h format for consistent storage
-  const get24HourTime = (): string => {
-    const m = minute.padStart(2, '0');
+  const formatAlarmTime = (h: number, m: number) => {
     if (is24Hour) {
-      return `${hour.padStart(2, '0')}:${m}`;
+      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
     }
-    let hNum = parseInt(hour, 10);
-    if (isNaN(hNum)) hNum = 7;
-    if (period === 'PM' && hNum < 12) hNum += 12;
-    if (period === 'AM' && hNum === 12) hNum = 0;
-    return `${hNum.toString().padStart(2, '0')}:${m}`;
+    const period = h >= 12 ? 'PM' : 'AM';
+    const displayH = h % 12 === 0 ? 12 : h % 12;
+    return `${displayH}:${m.toString().padStart(2, '0')} ${period}`;
   };
-
-  // Format 24-hour stored time for display based on is24Hour prop
-  const formatDisplayTime = (time24: string): { digits: string; period?: string } => {
-    const [hStr, mStr] = time24.split(':');
-    const hNum = parseInt(hStr, 10);
-    if (is24Hour) {
-      return { digits: `${hStr}:${mStr}` };
-    }
-    const p = hNum >= 12 ? 'PM' : 'AM';
-    let h12 = hNum % 12;
-    if (h12 === 0) h12 = 12;
-    return {
-      digits: `${h12.toString().padStart(2, '0')}:${mStr}`,
-      period: p
-    };
-  };
-
-  const addAlarm = () => {
-    getOrCreateAudioContext();
-    const formattedTime = get24HourTime();
-    const alarm: AlarmItem = {
-      id: Date.now().toString(),
-      time: formattedTime,
-      label: newLabel.trim() || defaultLabel,
-      isActive: true
-    };
-    setAlarms(prev => [...prev, alarm].sort((a, b) => a.time.localeCompare(b.time)));
-  };
-
-  const toggleAlarm = (id: string) => {
-    setAlarms(prev => prev.map(a => a.id === id ? { ...a, isActive: !a.isActive } : a));
-  };
-
-  const deleteAlarm = (id: string) => {
-    setAlarms(prev => prev.filter(a => a.id !== id));
-  };
-
-  // Options for hours and minutes
-  const hoursOptions = is24Hour
-    ? Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
-    : Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
-
-  const minuteOptions = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
 
   return (
-    <div style={{
-      maxWidth: '1000px',
-      margin: '2rem auto',
-      padding: '2.5rem 1.75rem',
-      background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid #C4DCEF',
-      borderBottom: '1.5px solid #B4D3EB',
-      boxShadow: '0 2px 4px rgba(7, 26, 51, 0.04), 0 11px 26px -3px rgba(7, 26, 51, 0.11), 0 6px 16px -2px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
-    }}>
-      {/* Active Ringing Alarm Notification Modal */}
+    <section
+      style={{
+        maxWidth: '620px',
+        margin: '0 auto',
+        padding: '3rem 1.25rem 4.5rem'
+      }}
+      aria-label={t.tools.alarm}
+    >
+      <div style={{ marginBottom: '1.5rem' }}>
+        <h1
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(1.4rem, 3vw, 1.85rem)',
+            fontWeight: 700,
+            letterSpacing: '-0.03em',
+            color: 'var(--ink-primary)',
+            marginBottom: '0.25rem'
+          }}
+        >
+          {t.tools.alarm}
+        </h1>
+        <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+          {isEn
+            ? 'Alarms stay active even as you browse other tabs in 9:41.'
+            : 'Las alarmas siguen activas aunque navegues a otras secciones de 9:41.'}
+        </p>
+      </div>
+
       {ringingAlarm && (
-        <div style={{
-          marginBottom: '1.5rem',
-          padding: '1.25rem 1.5rem',
-          background: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
-          color: '#FFFFFF',
-          borderRadius: 'var(--radius-md)',
-          boxShadow: '0 8px 24px rgba(2, 132, 199, 0.35)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          animation: 'pulse 1.5s infinite'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <Volume2 size={32} />
+        <div
+          role="alert"
+          className="surface-card"
+          style={{
+            padding: '1.25rem',
+            marginBottom: '1.25rem',
+            borderColor: 'var(--status-danger)',
+            background: 'var(--status-danger-soft)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <BellRing size={20} style={{ color: 'var(--status-danger)', animation: 'pulse 1.2s infinite' }} aria-hidden="true" />
             <div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 800 }}>
-                {ringingAlarm.label}
+              <div className="mono tabular-nums" style={{ fontWeight: 700, fontSize: '1.15rem', color: 'var(--ink-primary)' }}>
+                {formatAlarmTime(ringingAlarm.hours, ringingAlarm.minutes)}
               </div>
-              <div style={{ fontSize: '0.9rem', opacity: 0.9 }}>
-                {formatDisplayTime(ringingAlarm.time).digits} {formatDisplayTime(ringingAlarm.time).period || ''}
-              </div>
+              <div style={{ fontSize: '0.85rem', color: 'var(--ink-secondary)' }}>{ringingAlarm.label}</div>
             </div>
           </div>
-          <button
-            onClick={() => setRingingAlarm(null)}
-            style={{
-              background: '#FFFFFF',
-              color: '#0369A1',
-              border: 'none',
-              borderRadius: 'var(--radius-sm)',
-              padding: '0.6rem 1.25rem',
-              fontWeight: 800,
-              fontSize: '0.9rem',
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)'
-            }}
-          >
-            {languageInfo.code === 'es' ? 'Detener' : 'Stop'}
+          <button type="button" className="btn-primary" onClick={dismissAlarm}>
+            {isEn ? 'Dismiss' : 'Detener'}
           </button>
         </div>
       )}
 
-      <div style={{ textAlign: 'center', padding: '1rem 0', maxWidth: '620px', margin: '0 auto' }}>
-        <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--color-navy)', marginBottom: '1.5rem' }}>
-          {t.tools?.alarm || 'Alarma'}
-        </h3>
-
-        {/* Intuitive & Cross-Browser Time Picker Controls */}
-        <div style={{
+      {/* Create Alarm Form */}
+      <form
+        onSubmit={handleAddAlarm}
+        className="surface-card"
+        style={{
+          padding: '1.35rem',
+          marginBottom: '1.25rem',
           display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.75rem',
-          marginBottom: '2rem',
-          justifyContent: 'center',
-          alignItems: 'center'
-        }}>
-          {/* Time Selector Container */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            background: 'rgba(255, 255, 255, 0.95)',
-            borderRadius: 'var(--radius-md)',
-            padding: '0.4rem 0.75rem',
-            border: '1px solid #C4DCEF',
-            borderBottom: '1.5px solid #B4D3EB',
-            boxShadow: '0 2px 5px rgba(7, 26, 51, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
-            gap: '0.35rem'
-          }}>
-            {/* Hour select */}
-            <select
-              value={hour}
-              onChange={e => setHour(e.target.value)}
-              title="Hora"
-              style={selectStyle}
-            >
-              {hoursOptions.map(h => (
-                <option key={h} value={h}>{h}</option>
-              ))}
-            </select>
+          flexDirection: 'column',
+          gap: '1rem'
+        }}
+      >
+        <div style={{ display: 'grid', gridTemplateColumns: is24Hour ? '1fr 1fr' : '1fr 1fr auto', gap: '0.75rem', alignItems: 'end' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+            <span>{is24Hour ? (isEn ? 'Hour (0–23)' : 'Hora (0–23)') : (isEn ? 'Hour (1–12)' : 'Hora (1–12)')}</span>
+            <input
+              type="number"
+              min={is24Hour ? 0 : 1}
+              max={is24Hour ? 23 : 12}
+              value={hourInput}
+              onChange={(e) => setHourInput(e.target.value)}
+              className="mono tabular-nums"
+              style={{
+                padding: '0.65rem 0.85rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-strong)',
+                background: 'var(--surface-subtle)',
+                fontSize: '1.15rem',
+                fontWeight: 600
+              }}
+            />
+          </label>
 
-            <span style={{ fontWeight: 800, color: '#0284C7', fontSize: '1.3rem', lineHeight: 1 }}>:</span>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+            <span>{isEn ? 'Minute (0–59)' : 'Minuto (0–59)'}</span>
+            <input
+              type="number"
+              min={0}
+              max={59}
+              value={minuteInput}
+              onChange={(e) => setMinuteInput(e.target.value)}
+              className="mono tabular-nums"
+              style={{
+                padding: '0.65rem 0.85rem',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-strong)',
+                background: 'var(--surface-subtle)',
+                fontSize: '1.15rem',
+                fontWeight: 600
+              }}
+            />
+          </label>
 
-            {/* Minute select */}
-            <select
-              value={minute}
-              onChange={e => setMinute(e.target.value)}
-              title="Minutos"
-              style={selectStyle}
-            >
-              {minuteOptions.map(m => (
-                <option key={m} value={m}>{m}</option>
-              ))}
-            </select>
-
-            {/* AM / PM Segmented Control */}
-            {!is24Hour && (
-              <div style={{
-                display: 'flex',
-                background: '#FFFFFF',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid #D5E1ED',
-                overflow: 'hidden',
-                marginLeft: '0.35rem'
-              }}>
-                <button
-                  type="button"
-                  onClick={() => setPeriod('AM')}
-                  style={{
-                    padding: '0.45rem 0.65rem',
-                    background: period === 'AM' ? '#0284C7' : 'transparent',
-                    color: period === 'AM' ? '#FFFFFF' : 'var(--color-navy)',
-                    fontWeight: 800,
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '0.85rem',
-                    transition: 'all 0.15s ease'
-                  }}
-                >
-                  AM
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPeriod('PM')}
-                  style={{
-                    padding: '0.45rem 0.65rem',
-                    background: period === 'PM' ? '#0284C7' : 'transparent',
-                    color: period === 'PM' ? '#FFFFFF' : 'var(--color-navy)',
-                    fontWeight: 800,
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '0.85rem',
-                    transition: 'all 0.15s ease'
-                  }}
-                >
-                  PM
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Label Input */}
-          <input
-            type="text"
-            value={newLabel}
-            placeholder={languageInfo.code === 'es' ? 'Etiqueta (ej. Despertador)' : 'Label (e.g. Wake up)'}
-            onChange={e => setNewLabel(e.target.value)}
-            style={{
-              ...inputStyle,
-              flex: 1,
-              minWidth: '160px'
-            }}
-          />
-
-          {/* Add Button */}
-          <button
-            onClick={addAlarm}
-            title={languageInfo.code === 'es' ? 'Añadir alarma' : 'Add alarm'}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.35rem',
-              padding: '0.75rem 1.25rem',
-              borderRadius: 'var(--radius-md)',
-              background: '#0284C7',
-              color: '#FFFFFF',
-              fontWeight: 700,
-              fontSize: '0.95rem',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.25)',
-              transition: 'background 0.15s ease, transform 0.15s ease'
-            }}
-            onMouseEnter={e => {
-              e.currentTarget.style.background = '#0369A1';
-              e.currentTarget.style.transform = 'scale(1.02)';
-            }}
-            onMouseLeave={e => {
-              e.currentTarget.style.background = '#0284C7';
-              e.currentTarget.style.transform = 'scale(1)';
-            }}
-          >
-            <Plus size={18} />
-            <span>{languageInfo.code === 'es' ? 'Añadir' : 'Add'}</span>
-          </button>
-        </div>
-
-        {/* Alarms List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          {alarms.length === 0 ? (
-            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.92rem', padding: '1rem 0' }}>
-              {languageInfo.code === 'es' ? 'No hay alarmas configuradas.' : 'No alarms configured.'}
-            </p>
-          ) : (
-            alarms.map(alarm => {
-              const display = formatDisplayTime(alarm.time);
-              return (
-                <div key={alarm.id} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '1rem 1.35rem',
-                  borderRadius: 'var(--radius-md)',
-                  background: alarm.isActive ? 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)' : '#F8FAFC',
-                  border: '1px solid',
-                  borderColor: alarm.isActive ? '#C4DCEF' : '#E2E8F0',
-                  borderBottom: alarm.isActive ? '1.5px solid #B4D3EB' : '1px solid #E2E8F0',
-                  boxShadow: alarm.isActive 
-                    ? '0 2px 4px rgba(7, 26, 51, 0.04), 0 8px 20px -3px rgba(7, 26, 51, 0.10), 0 4px 12px -2px rgba(2, 132, 199, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)' 
-                    : 'none',
-                  transition: 'all 0.2s ease'
-                }}>
-                  <div style={{ textAlign: 'left', display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
-                    <div style={{
-                      fontSize: '1.9rem',
-                      fontWeight: 800,
-                      color: alarm.isActive ? '#0284C7' : 'var(--color-text-muted)',
-                      fontFamily: 'var(--font-clock)',
-                      fontVariantNumeric: 'tabular-nums'
-                    }}>
-                      {display.digits}
-                    </div>
-                    {display.period && (
-                      <span style={{
-                        fontSize: '0.95rem',
-                        fontWeight: 800,
-                        color: alarm.isActive ? '#0284C7' : 'var(--color-text-muted)'
-                      }}>
-                        {display.period}
-                      </span>
-                    )}
-                    <span style={{
-                      fontSize: '0.88rem',
-                      color: 'var(--color-text-muted)',
-                      fontWeight: 600,
-                      marginLeft: '0.5rem'
-                    }}>
-                      — {alarm.label}
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                    <button
-                      onClick={() => toggleAlarm(alarm.id)}
-                      title={alarm.isActive ? 'Desactivar alarma' : 'Activar alarma'}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: alarm.isActive ? '#0284C7' : 'var(--color-text-muted)',
-                        padding: '0.35rem',
-                        borderRadius: 'var(--radius-sm)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        transition: 'transform 0.15s ease'
-                      }}
-                      onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.15)'}
-                      onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-                    >
-                      {alarm.isActive ? <Bell size={22} /> : <BellOff size={22} />}
-                    </button>
-                    <button
-                      onClick={() => deleteAlarm(alarm.id)}
-                      title="Eliminar alarma"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        color: '#EF4444',
-                        padding: '0.35rem',
-                        borderRadius: 'var(--radius-sm)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        transition: 'transform 0.15s ease'
-                      }}
-                      onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.15)'}
-                      onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-                    >
-                      <Trash2 size={22} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+          {!is24Hour && (
+            <div className="segmented-control" style={{ height: '48px' }}>
+              <button
+                type="button"
+                className="segmented-item"
+                data-active={periodInput === 'AM'}
+                onClick={() => setPeriodInput('AM')}
+                style={{ height: '100%' }}
+              >
+                AM
+              </button>
+              <button
+                type="button"
+                className="segmented-item"
+                data-active={periodInput === 'PM'}
+                onClick={() => setPeriodInput('PM')}
+                style={{ height: '100%' }}
+              >
+                PM
+              </button>
+            </div>
           )}
         </div>
-      </div>
-    </div>
+
+        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+          <span>{isEn ? 'Label (optional)' : 'Etiqueta (opcional)'}</span>
+          <input
+            type="text"
+            value={labelInput}
+            onChange={(e) => setLabelInput(e.target.value)}
+            placeholder={isEn ? 'Standup meeting, Focus block...' : 'Reunión diaria, Bloque de enfoque...'}
+            style={{
+              padding: '0.65rem 0.85rem',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--surface-subtle)',
+              fontSize: '0.925rem'
+            }}
+          />
+        </label>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
+          <button type="button" className="btn-secondary" onClick={testTone}>
+            <Volume2 size={15} aria-hidden="true" />
+            <span>{isEn ? 'Test tone' : 'Probar tono'}</span>
+          </button>
+          <button type="submit" className="btn-primary">
+            <Plus size={15} aria-hidden="true" />
+            <span>{isEn ? 'Add alarm' : 'Crear alarma'}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Active Alarms List */}
+      {alarms.length === 0 ? (
+        <div
+          className="surface-card"
+          style={{
+            padding: '2rem',
+            textAlign: 'center',
+            color: 'var(--ink-muted)',
+            fontSize: '0.9rem'
+          }}
+        >
+          <AlarmClock size={22} style={{ marginBottom: '0.5rem', opacity: 0.6 }} aria-hidden="true" />
+          <p>{isEn ? 'No alarms configured yet.' : 'No tienes alarmas programadas.'}</p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+          {alarms.map((alarm) => (
+            <div
+              key={alarm.id}
+              className="surface-card"
+              style={{
+                padding: '1rem 1.2rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '1rem',
+                opacity: alarm.enabled ? 1 : 0.6
+              }}
+            >
+              <div>
+                <div className="mono tabular-nums" style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
+                  {formatAlarmTime(alarm.hours, alarm.minutes)}
+                </div>
+                <div style={{ fontSize: '0.825rem', color: 'var(--ink-secondary)' }}>{alarm.label}</div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={alarm.enabled}
+                  className="btn-secondary"
+                  style={{
+                    minHeight: 34,
+                    padding: '0 0.85rem',
+                    fontSize: '0.8rem',
+                    borderColor: alarm.enabled ? 'var(--accent-primary)' : 'var(--border-strong)',
+                    color: alarm.enabled ? 'var(--accent-primary)' : 'var(--ink-secondary)'
+                  }}
+                  onClick={() => toggleAlarm(alarm.id)}
+                >
+                  {alarm.enabled ? (isEn ? 'On' : 'Activa') : (isEn ? 'Off' : 'Pausada')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  onClick={() => removeAlarm(alarm.id)}
+                  aria-label={`${isEn ? 'Delete alarm' : 'Eliminar alarma'} ${alarm.label}`}
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
-};
-
-const selectStyle: React.CSSProperties = {
-  padding: '0.45rem 0.5rem',
-  borderRadius: 'var(--radius-sm)',
-  border: '1px solid transparent',
-  background: '#FFFFFF',
-  fontSize: '1.25rem',
-  fontWeight: 800,
-  color: 'var(--color-navy)',
-  fontFamily: 'var(--font-clock)',
-  fontVariantNumeric: 'tabular-nums',
-  cursor: 'pointer',
-  outline: 'none',
-  textAlign: 'center'
-};
-
-const inputStyle: React.CSSProperties = {
-  padding: '0.7rem 0.9rem',
-  borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--color-border)',
-  fontSize: '0.95rem',
-  fontWeight: 600,
-  color: 'var(--color-navy)',
-  background: '#FFFFFF',
-  outline: 'none'
 };

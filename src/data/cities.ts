@@ -2490,12 +2490,40 @@ const AIRPORTS_MAP: Record<string, CityAirport> = {
 };
 
 export function getCityAirport(city: City): CityAirport {
-  if (AIRPORTS_MAP[city.id]) {
-    return AIRPORTS_MAP[city.id];
+  const idAliases: Record<string, string> = {
+    'mexico-city': 'ciudad-de-mexico',
+    'new-york': 'nueva-york',
+    'london': 'londres',
+    'tokyo': 'tokio',
+    'rome': 'roma',
+    'sydney': 'sidney',
+    'singapore': 'singapur',
+    'seoul': 'seul',
+    'beijing': 'pekin',
+    'moscow': 'moscu',
+    'istanbul': 'estambul',
+    'cairo': 'el-cairo',
+    'johannesburg': 'johannesburgo',
+    'vienna': 'viena',
+    'brussels': 'bruselas',
+    'lisbon': 'lisboa',
+    'athens': 'atenas',
+    'new-delhi': 'nueva-delhi',
+    'washington-dc': 'washington',
+    'port-au-prince': 'puerto-principe',
+    'nassau': 'nasau',
+    'port-of-spain': 'puerto-espana',
+    'belize-city': 'ciudad-de-belice',
+    'easter-island': 'isla-de-pascua',
+    'galapagos': 'islas-galapagos'
+  };
+  const lookupKey = AIRPORTS_MAP[city.id] ? city.id : idAliases[city.id];
+  if (lookupKey && AIRPORTS_MAP[lookupKey]) {
+    return AIRPORTS_MAP[lookupKey];
   }
   return {
-    name: `Aeropuerto Internacional de ${city.name}`,
-    iata: city.countryCode
+    name: `${city.name}`,
+    iata: '—'
   };
 }
 

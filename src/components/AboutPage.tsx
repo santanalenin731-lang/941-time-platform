@@ -1,6 +1,7 @@
 import React from 'react';
-import { useLanguage } from '../lib/i18n';
+import { useLanguage } from '../lib/i18n.tsx';
 import { ABOUT_CONTENT } from '../data/aboutContent';
+import '../styles/blog.css';
 
 interface AboutPageProps {
   onGoHome: () => void;
@@ -11,109 +12,53 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
   const content = ABOUT_CONTENT[language] || ABOUT_CONTENT.es;
 
   return (
-    <div style={{
-      maxWidth: '820px',
-      margin: '0 auto',
-      padding: '3rem 1.5rem 5rem 1.5rem',
-      color: 'var(--color-navy)',
-      fontFamily: 'var(--font-sans)',
-      direction: language === 'ar' ? 'rtl' : 'ltr'
-    }}>
-
-      {/* Main Header */}
-      <header style={{ marginBottom: '2.5rem', borderBottom: '1px solid var(--color-border)', paddingBottom: '2rem' }}>
-        <h1 style={{
-          fontSize: '2.5rem',
-          fontWeight: 900,
-          color: 'var(--color-navy)',
-          margin: '0 0 0.75rem 0',
-          letterSpacing: '-0.025em',
-          lineHeight: 1.15
-        }}>
-          {content.title}
-        </h1>
-        <p style={{
-          fontSize: '1.2rem',
-          color: '#0284C7',
-          fontWeight: 500,
-          margin: 0,
-          lineHeight: 1.6
-        }}>
-          {content.subtitle}
-        </p>
+    <article
+      className="article-shell"
+      style={{ direction: language === 'ar' ? 'rtl' : 'ltr' }}
+    >
+      <header className="blog-hero">
+        <span className="blog-hero-eyebrow">
+          <span className="live-dot" aria-hidden="true" />
+          <span>9:41 AM</span>
+        </span>
+        <h1 className="blog-hero-title">{content.title}</h1>
+        <p className="blog-hero-subtitle">{content.subtitle}</p>
       </header>
 
-      {/* Article Body */}
-      <article style={{ fontSize: '1.05rem', lineHeight: 1.85, color: '#334155' }}>
-        <section style={{ marginBottom: '2.5rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', margin: '0 0 1rem 0', letterSpacing: '-0.01em' }}>
-            {content.visionTitle}
-          </h2>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.visionP1}
-          </p>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.visionP2}
-          </p>
+      <div className="article-body">
+        <section>
+          <h2>{content.visionTitle}</h2>
+          <p>{content.visionP1}</p>
+          <p>{content.visionP2}</p>
         </section>
 
-        <section style={{ marginBottom: '2.5rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', margin: '0 0 1rem 0', letterSpacing: '-0.01em' }}>
-            {content.pillarsTitle}
-          </h2>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.pillarsIntro}
-          </p>
-          <p style={{ marginBottom: '1rem' }}>
-            <strong>{content.pillar1Title}</strong> {content.pillar1Desc}
-          </p>
-          <p style={{ marginBottom: '1rem' }}>
-            <strong>{content.pillar2Title}</strong> {content.pillar2Desc}
-          </p>
-          <p style={{ marginBottom: '1rem' }}>
-            <strong>{content.pillar3Title}</strong> {content.pillar3Desc}
-          </p>
-          <p style={{ marginBottom: '1.25rem' }}>
-            <strong>{content.pillar4Title}</strong> {content.pillar4Desc}
-          </p>
+        <section>
+          <h2>{content.pillarsTitle}</h2>
+          <p>{content.pillarsIntro}</p>
+          <p><strong>{content.pillar1Title}</strong> {content.pillar1Desc}</p>
+          <p><strong>{content.pillar2Title}</strong> {content.pillar2Desc}</p>
+          <p><strong>{content.pillar3Title}</strong> {content.pillar3Desc}</p>
+          <p><strong>{content.pillar4Title}</strong> {content.pillar4Desc}</p>
         </section>
 
-        <section style={{ marginBottom: '2.5rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', margin: '0 0 1rem 0', letterSpacing: '-0.01em' }}>
-            {content.techTitle}
-          </h2>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.techP1}
-          </p>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.techP2}
-          </p>
+        <section>
+          <h2>{content.techTitle}</h2>
+          <p>{content.techP1}</p>
+          <p>{content.techP2}</p>
         </section>
 
-        <section style={{ marginBottom: '2.5rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', margin: '0 0 1rem 0', letterSpacing: '-0.01em' }}>
-            {content.storyTitle}
-          </h2>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.storyP1}
-          </p>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.storyP2}
-          </p>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.storyP3}
-          </p>
+        <section>
+          <h2>{content.storyTitle}</h2>
+          <p>{content.storyP1}</p>
+          <p>{content.storyP2}</p>
+          <p>{content.storyP3}</p>
         </section>
 
-        <section style={{ marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', margin: '0 0 1rem 0', letterSpacing: '-0.01em' }}>
-            {content.i18nTitle}
-          </h2>
-          <p style={{ marginBottom: '1.25rem' }}>
-            {content.i18nP1}
-          </p>
+        <section>
+          <h2>{content.i18nTitle}</h2>
+          <p>{content.i18nP1}</p>
         </section>
-      </article>
-    </div>
+      </div>
+    </article>
   );
 };

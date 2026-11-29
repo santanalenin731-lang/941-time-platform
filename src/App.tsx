@@ -1,28 +1,67 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense, useCallback, useMemo } from 'react';
+import { BellRing } from 'lucide-react';
 import { Header } from './components/Header';
 import { HeroClock } from './components/HeroClock';
-import { WorldClock } from './components/WorldClock';
-import { TimeComparator } from './components/TimeComparator';
-import { Stopwatch } from './components/Stopwatch';
-import { Timer } from './components/Timer';
-import { Alarm } from './components/Alarm';
 import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
-import { CountryMarquee } from './components/CountryMarquee';
-import { RealisticEarthGlobe } from './components/RealisticEarthGlobe';
-import { AboutPage } from './components/AboutPage';
-import { PrivacyPage } from './components/PrivacyPage';
-import { BlogListPage } from './components/BlogListPage';
-import { BlogPostPage } from './components/BlogPostPage';
+import { MeridianIndex } from './components/MeridianIndex';
 import { CityInfoSection } from './components/CityInfoSection';
-import { PWAInstallButton } from './components/PWAInstallButton';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { CITIES_DATABASE, City, getDetectedUserCity } from './data/cities';
 import { detectUserCityByIp } from './lib/geoIp';
-import { getBlogPostBySlug } from './data/blogPosts';
-import { LanguageProvider, useLanguage, getTranslatedCity, getTranslatedCountry, getCitySeoSlug } from './lib/i18n.tsx';
+import { useTimeTools, formatTimerCompact } from './lib/useTimeTools';
+import {
+  LanguageProvider,
+  useLanguage,
+  getTranslatedCity,
+  getTranslatedCountry,
+  getCitySeoSlug
+} from './lib/i18n.tsx';
 import { trackPageView, trackCitySelect, trackToolUsage } from './lib/firebase';
+import './styles/appShell.css';
 
-export type TabType = 'home' | 'city-detail' | 'world-clock' | 'compare' | 'stopwatch' | 'timer' | 'alarm' | 'about' | 'privacy' | 'blog';
+// Lazy-loaded heavy modules (Three.js Globe + Blog + secondary tools)
+const RealisticEarthGlobe = lazy(() =>
+  import('./components/RealisticEarthGlobe').then((m) => ({ default: m.RealisticEarthGlobe }))
+);
+const WorldClock = lazy(() =>
+  import('./components/WorldClock').then((m) => ({ default: m.WorldClock }))
+);
+const TimeComparator = lazy(() =>
+  import('./components/TimeComparator').then((m) => ({ default: m.TimeComparator }))
+);
+const Stopwatch = lazy(() =>
+  import('./components/Stopwatch').then((m) => ({ default: m.Stopwatch }))
+);
+const Timer = lazy(() =>
+  import('./components/Timer').then((m) => ({ default: m.Timer }))
+);
+const Alarm = lazy(() =>
+  import('./components/Alarm').then((m) => ({ default: m.Alarm }))
+);
+const AboutPage = lazy(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const BlogListPage = lazy(() =>
+  import('./components/BlogListPage').then((m) => ({ default: m.BlogListPage }))
+);
+const BlogPostPage = lazy(() =>
+  import('./components/BlogPostPage').then((m) => ({ default: m.BlogPostPage }))
+);
+
+export type TabType =
+  | 'home'
+  | 'world-clock'
+  | 'compare'
+  | 'stopwatch'
+  | 'timer'
+  | 'alarm'
+  | 'about'
+  | 'privacy'
+  | 'blog';
 
 interface ParsedRoute {
   tab: TabType;
@@ -47,12 +86,11 @@ const HASH_TO_TAB: Record<string, TabType> = {
   'acerca-de': 'about',
   'privacy': 'privacy',
   'privacidad': 'privacy',
-  'blog': 'blog',
+  'blog': 'blog'
 };
 
 const TAB_TO_HASH: Record<TabType, string | null> = {
   'home': null,
-  'city-detail': null,
   'world-clock': 'world-clock',
   'compare': 'meeting-planner',
   'stopwatch': 'stopwatch',
@@ -60,7 +98,7 @@ const TAB_TO_HASH: Record<TabType, string | null> = {
   'alarm': 'alarm',
   'about': 'about',
   'privacy': 'privacy',
-  'blog': 'blog',
+  'blog': 'blog'
 };
 
 function parseRouteFromLocation(): ParsedRoute {
@@ -68,7 +106,9 @@ function parseRouteFromLocation(): ParsedRoute {
     return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
   }
 
-  const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+  // Strip query params (e.g. #meeting-planner?c=madrid,tokyo&t=...) before matching tab
+  const rawHashWithQuery = window.location.hash.replace(/^#\/?/, '').trim();
+  const rawHash = rawHashWithQuery.split('?')[0].trim();
   if (!rawHash) {
     return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
   }
@@ -86,13 +126,13 @@ function parseRouteFromLocation(): ParsedRoute {
     return { tab: HASH_TO_TAB[rawHash], blogSlug: null, city: null, isSpecificCity: false };
   }
 
-  // Check city SEO slugs (e.g. hora-en-madrid, time-in-new-york, or raw city id)
   const cleanSlug = rawHash.replace(/^hora-en-/, '').replace(/^time-in-/, '');
-  const matched = CITIES_DATABASE.find(c =>
-    c.seoSlug === rawHash ||
-    c.id === cleanSlug ||
-    c.id === rawHash ||
-    c.seoSlug === `hora-en-${cleanSlug}`
+  const matched = CITIES_DATABASE.find(
+    (c) =>
+      c.seoSlug === rawHash ||
+      c.id === cleanSlug ||
+      c.id === rawHash ||
+      c.seoSlug === `hora-en-${cleanSlug}`
   );
 
   if (matched) {
@@ -102,10 +142,23 @@ function parseRouteFromLocation(): ParsedRoute {
   return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
 }
 
+const ViewFallback: React.FC = () => (
+  <div
+    style={{
+      maxWidth: 'var(--max-width)',
+      margin: '2rem auto',
+      padding: '3rem 1.25rem',
+      textAlign: 'center',
+      color: 'var(--ink-muted)',
+      fontSize: '0.875rem'
+    }}
+  >
+    …
+  </div>
+);
+
 const AppContent: React.FC = () => {
   const { languageInfo } = useLanguage();
-
-  // Synchronous route parsing on initial render so there is NO reset to home on page refresh
   const initialRoute = useRef<ParsedRoute>(parseRouteFromLocation()).current;
 
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
@@ -114,41 +167,122 @@ const AppContent: React.FC = () => {
   const [primaryCity, setPrimaryCity] = useState<City>(() => initialRoute.city || detectedUserCityRef.current);
   const [isSpecificCitySelected, setIsSpecificCitySelected] = useState<boolean>(initialRoute.isSpecificCity);
   const [isCityTransitioning, setIsCityTransitioning] = useState(false);
-  const [is24Hour, setIs24Hour] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const isManuallySelectedRef = useRef<boolean>(initialRoute.isSpecificCity);
-  const showSeconds = true; // Always show seconds permanently per user request
 
-  // Load World Clock Cities from localStorage
-  const [worldClockCities, setWorldClockCities] = useState<City[]>(() => {
+  // Persistent global Timer & Alarm engine (survives tab switches!)
+  const timeTools = useTimeTools();
+
+  const [is24Hour, setIs24Hour] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('941_world_clock');
-      if (saved) {
-        const parsedIds: string[] = JSON.parse(saved);
-        return CITIES_DATABASE.filter(c => parsedIds.includes(c.id)).slice(0, 10);
-      }
-    } catch (e) {
-      console.error(e);
+      return localStorage.getItem('941_is24h') === 'true';
+    } catch {
+      return false;
     }
-    return [
-      CITIES_DATABASE[1], // New York
-      CITIES_DATABASE[2], // London
-      CITIES_DATABASE[3], // Tokyo
-      CITIES_DATABASE[4]  // Madrid
-    ];
   });
 
-  // Track user preferences in LocalStorage
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('941_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+      }
+    } catch {
+      // Default light
+    }
+    return 'light';
+  });
+
+  // Unified saved cities source of truth (Home shows top 5, World Clock shows all up to 10)
+  const [savedCityIds, setSavedCityIds] = useState<string[]>(() => {
+    try {
+      const unified = localStorage.getItem('941_saved_cities');
+      if (unified) {
+        const parsed = JSON.parse(unified);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 10);
+      }
+      const legacyStrip = localStorage.getItem('941_strip_cities');
+      const legacyWorld = localStorage.getItem('941_world_clock');
+      const merged = [
+        ...(legacyStrip ? JSON.parse(legacyStrip) : []),
+        ...(legacyWorld ? JSON.parse(legacyWorld) : [])
+      ];
+      const unique = Array.from(new Set(merged)).filter((id): id is string => typeof id === 'string');
+      if (unique.length > 0) return unique.slice(0, 10);
+    } catch {
+      // Default
+    }
+    return ['new-york', 'london', 'madrid', 'tokyo'];
+  });
+
+  const worldClockCities = useMemo(() => {
+    const map = new Map(CITIES_DATABASE.map((c) => [c.id, c]));
+    return savedCityIds.map((id) => map.get(id)).filter((c): c is City => Boolean(c));
+  }, [savedCityIds]);
+
+  const [searchModalState, setSearchModalState] = useState<{
+    isOpen: boolean;
+    title?: string;
+    onPick?: (city: City) => void;
+  }>({ isOpen: false });
+
+  const isManuallySelectedRef = useRef<boolean>(initialRoute.isSpecificCity);
+  const transitionTimeoutRef = useRef<number | null>(null);
+  const showSeconds = true;
+
+  // Apply theme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('941_theme', theme);
+    } catch {
+      // Ignore
+    }
+  }, [theme]);
+
+  // Sync <html lang="..." dir="...">
+  useEffect(() => {
+    document.documentElement.lang = languageInfo.code;
+    document.documentElement.dir = languageInfo.code === 'ar' ? 'rtl' : 'ltr';
+  }, [languageInfo.code]);
+
+  // Persist preferences
   useEffect(() => {
     try {
-      const ids = worldClockCities.map(c => c.id);
-      localStorage.setItem('941_world_clock', JSON.stringify(ids));
-    } catch (e) {
-      console.error(e);
+      localStorage.setItem('941_is24h', String(is24Hour));
+    } catch {
+      // Ignore
     }
-  }, [worldClockCities]);
+  }, [is24Hour]);
 
-  // Dynamic SEO Title, URL Hash Routing & Firebase Analytics
+  useEffect(() => {
+    try {
+      localStorage.setItem('941_saved_cities', JSON.stringify(savedCityIds));
+    } catch {
+      // Ignore
+    }
+  }, [savedCityIds]);
+
+  // Global ⌘K / Ctrl+K shortcut
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchModalState((prev) => (prev.isOpen ? { isOpen: false } : { isOpen: true }));
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimeoutRef.current !== null) {
+        window.clearTimeout(transitionTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Dynamic SEO Title (including live Timer countdown in tab title!) & Hash sync
   useEffect(() => {
     let pageTitle = '9:41 AM — Time, beautifully simple';
     const isEn = languageInfo.code === 'en';
@@ -156,55 +290,30 @@ const AppContent: React.FC = () => {
     if (activeTab === 'blog') {
       if (activeBlogSlug) {
         const targetHash = `blog/${activeBlogSlug}`;
-        if (window.location.hash !== `#${targetHash}`) {
-          window.location.hash = targetHash;
-        }
-        pageTitle = `Blog 9:41 AM — ${activeBlogSlug}`;
+        if (window.location.hash !== `#${targetHash}`) window.location.hash = targetHash;
+        pageTitle = `Blog — 9:41 AM`;
       } else {
-        if (window.location.hash !== '#blog') {
-          window.location.hash = 'blog';
-        }
+        if (window.location.hash !== '#blog') window.location.hash = 'blog';
         pageTitle = isEn
           ? 'Blog 9:41 AM — Time Intelligence & Tech Culture'
           : 'Blog 9:41 AM — Inteligencia Horaria, Tiempo & Cultura Tech';
       }
-    } else if (activeTab === 'world-clock') {
-      if (window.location.hash !== '#world-clock') {
-        window.location.hash = 'world-clock';
+    } else if (activeTab !== 'home') {
+      const targetHash = TAB_TO_HASH[activeTab];
+      const currentBaseHash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+      if (targetHash && currentBaseHash !== targetHash) {
+        window.location.hash = targetHash;
       }
-      pageTitle = isEn ? 'World Clock — 9:41 AM' : 'Reloj Mundial — 9:41 AM';
-    } else if (activeTab === 'compare') {
-      if (window.location.hash !== '#meeting-planner') {
-        window.location.hash = 'meeting-planner';
-      }
-      pageTitle = isEn
-        ? 'Meeting Planner & Time Zone Comparator — 9:41 AM'
-        : 'Planificador de Reuniones & Comparador Horario — 9:41 AM';
-    } else if (activeTab === 'stopwatch') {
-      if (window.location.hash !== '#stopwatch') {
-        window.location.hash = 'stopwatch';
-      }
-      pageTitle = isEn ? 'Online Stopwatch — 9:41 AM' : 'Cronómetro Online — 9:41 AM';
-    } else if (activeTab === 'timer') {
-      if (window.location.hash !== '#timer') {
-        window.location.hash = 'timer';
-      }
-      pageTitle = isEn ? 'Countdown Timer — 9:41 AM' : 'Temporizador Online — 9:41 AM';
-    } else if (activeTab === 'alarm') {
-      if (window.location.hash !== '#alarm') {
-        window.location.hash = 'alarm';
-      }
-      pageTitle = isEn ? 'Online Alarm Clock — 9:41 AM' : 'Alarma Online — 9:41 AM';
-    } else if (activeTab === 'about') {
-      if (window.location.hash !== '#about') {
-        window.location.hash = 'about';
-      }
-      pageTitle = isEn ? 'About 9:41 AM — Time, beautifully simple' : 'Acerca de 9:41 AM — Tiempo simple y exacto';
-    } else if (activeTab === 'privacy') {
-      if (window.location.hash !== '#privacy') {
-        window.location.hash = 'privacy';
-      }
-      pageTitle = isEn ? 'Privacy Policy — 9:41 AM' : 'Política de Privacidad — 9:41 AM';
+      const titles: Record<Exclude<TabType, 'home' | 'blog'>, string> = {
+        'world-clock': isEn ? 'World Clock — 9:41 AM' : 'Reloj Mundial — 9:41 AM',
+        'compare': isEn ? 'Meeting Planner — 9:41 AM' : 'Comparador Horario — 9:41 AM',
+        'stopwatch': isEn ? 'Stopwatch — 9:41 AM' : 'Cronómetro — 9:41 AM',
+        'timer': isEn ? 'Timer — 9:41 AM' : 'Temporizador — 9:41 AM',
+        'alarm': isEn ? 'Alarm — 9:41 AM' : 'Alarma — 9:41 AM',
+        'about': isEn ? 'About 9:41 AM' : 'Acerca de 9:41 AM',
+        'privacy': isEn ? 'Privacy Policy — 9:41 AM' : 'Política de Privacidad — 9:41 AM'
+      };
+      pageTitle = titles[activeTab];
     } else if (isSpecificCitySelected && primaryCity) {
       const cityName = getTranslatedCity(primaryCity, languageInfo.code);
       const countryName = getTranslatedCountry(primaryCity.countryCode, languageInfo.locale, primaryCity.country);
@@ -224,11 +333,23 @@ const AppContent: React.FC = () => {
         : '9:41 AM — Hora exacta, hermosa y simple';
     }
 
-    document.title = pageTitle;
+    if (timeTools.timerRunning) {
+      document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · 9:41 AM`;
+    } else {
+      document.title = pageTitle;
+    }
     trackPageView(pageTitle);
-  }, [primaryCity, activeTab, activeBlogSlug, languageInfo, isSpecificCitySelected]);
+  }, [
+    primaryCity,
+    activeTab,
+    activeBlogSlug,
+    languageInfo,
+    isSpecificCitySelected,
+    timeTools.timerRunning,
+    timeTools.timerRemainingMs
+  ]);
 
-  // Synchronize browser history Back/Forward button clicks
+  // Browser Back/Forward sync
   useEffect(() => {
     const handleHashChange = () => {
       const route = parseRouteFromLocation();
@@ -242,23 +363,32 @@ const AppContent: React.FC = () => {
         setIsSpecificCitySelected(false);
       }
     };
-
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Scroll to top immediately whenever active tab or blog slug changes
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
   }, [activeTab, activeBlogSlug]);
 
-  const handleNavigate = (tab: TabType) => {
+  // Background IP Geolocation
+  useEffect(() => {
+    const route = parseRouteFromLocation();
+    if (route.isSpecificCity) return;
+
+    detectUserCityByIp().then((ipCity) => {
+      if (ipCity) {
+        detectedUserCityRef.current = ipCity;
+        if (!isManuallySelectedRef.current) {
+          setPrimaryCity((prev) => (prev.id !== ipCity.id ? ipCity : prev));
+        }
+      }
+    });
+  }, []);
+
+  const handleNavigate = useCallback((tab: TabType) => {
     setActiveTab(tab);
-    if (tab !== 'blog') {
-      setActiveBlogSlug(null);
-    }
+    if (tab !== 'blog') setActiveBlogSlug(null);
     if (tab === 'home') {
       setIsSpecificCitySelected(false);
       if (window.location.hash) {
@@ -266,249 +396,250 @@ const AppContent: React.FC = () => {
       }
     } else {
       const targetHash = TAB_TO_HASH[tab];
-      if (targetHash && window.location.hash !== `#${targetHash}`) {
+      const currentBase = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+      if (targetHash && currentBase !== targetHash) {
         window.location.hash = targetHash;
       }
     }
     trackToolUsage(tab, 'navigate');
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  };
-
-  // Background IP Geolocation Detection: Automatically detects real physical location (e.g. Dominican Republic)
-  // even if the user's computer/browser in an office has an inaccurate or generic timezone like America/La_Paz.
-  useEffect(() => {
-    const route = parseRouteFromLocation();
-    if (route.isSpecificCity) {
-      // User entered via a direct specific city URL link, do not override
-      return;
-    }
-
-    detectUserCityByIp().then(ipCity => {
-      if (ipCity) {
-        detectedUserCityRef.current = ipCity;
-        if (!isManuallySelectedRef.current) {
-          setPrimaryCity(prevCity => {
-            if (prevCity.id !== ipCity.id) {
-              return ipCity;
-            }
-            return prevCity;
-          });
-        }
-      }
-    });
   }, []);
 
-  const handleAddWorldClockCity = (city: City) => {
-    if (worldClockCities.length >= 10) return;
-    if (!worldClockCities.some(c => c.id === city.id) && city.id !== primaryCity.id) {
-      setWorldClockCities(prev => [...prev, city]);
-    }
-  };
+  const handleSelectCity = useCallback(
+    (city: City, source: string = 'direct') => {
+      isManuallySelectedRef.current = true;
+      setIsSpecificCitySelected(true);
+      setPrimaryCity(city);
+      setActiveTab('home');
+      const slug = getCitySeoSlug(city, languageInfo.code);
+      if (slug && window.location.hash !== `#${slug}`) {
+        window.location.hash = slug;
+      }
+      trackCitySelect(city.name, city.country, source);
 
-  const handleRemoveWorldClockCity = (cityId: string) => {
-    setWorldClockCities(prev => prev.filter(c => c.id !== cityId));
-  };
+      setIsCityTransitioning(true);
+      if (transitionTimeoutRef.current !== null) {
+        window.clearTimeout(transitionTimeoutRef.current);
+      }
+      transitionTimeoutRef.current = window.setTimeout(() => {
+        setIsCityTransitioning(false);
+      }, 220);
+    },
+    [languageInfo.code]
+  );
 
-  const handleSelectCity = (city: City, source: string = 'direct') => {
-    isManuallySelectedRef.current = true;
-    setIsSpecificCitySelected(true);
-    setPrimaryCity(city);
-    setActiveTab('home');
-    const slug = getCitySeoSlug(city, languageInfo.code);
-    if (slug && window.location.hash !== `#${slug}`) {
-      window.location.hash = slug;
-    }
-    trackCitySelect(city.name, city.country, source);
-
-    // Trigger visual screen transition / flash
-    setIsCityTransitioning(true);
-    setTimeout(() => {
-      setIsCityTransitioning(false);
-    }, 400);
-  };
-
-  const handleSelectCityFromSearch = (city: City) => {
-    handleSelectCity(city, 'search_modal');
-  };
-
-  const handleLogoClick = () => {
+  const handleLogoClick = useCallback(() => {
     isManuallySelectedRef.current = false;
     setIsSpecificCitySelected(false);
-
-    const deviceTz = (() => {
-      try {
-        return Intl.DateTimeFormat().resolvedOptions().timeZone;
-      } catch {
-        return '';
-      }
-    })();
-    const isDominican =
-      deviceTz === 'America/Santo_Domingo' ||
-      deviceTz.includes('Santo_Domingo') ||
-      (typeof navigator !== 'undefined' && (navigator.language === 'es-DO' || (navigator.languages && navigator.languages.includes('es-DO'))));
-
-    const targetCity = isDominican
-      ? (CITIES_DATABASE.find(c => c.id === 'santo-domingo') || detectedUserCityRef.current)
-      : detectedUserCityRef.current;
-
-    setPrimaryCity(targetCity);
+    setPrimaryCity(detectedUserCityRef.current);
     setActiveTab('home');
     setActiveBlogSlug(null);
     if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  };
+  }, []);
 
-  const handleSelectBlogPost = (slug: string) => {
+  const handleAddSavedCity = useCallback((city: City) => {
+    setSavedCityIds((prev) => {
+      if (prev.length >= 10 || prev.includes(city.id)) return prev;
+      return [...prev, city.id];
+    });
+  }, []);
+
+  const handleRemoveSavedCity = useCallback((cityId: string) => {
+    setSavedCityIds((prev) => (prev.length > 1 ? prev.filter((id) => id !== cityId) : prev));
+  }, []);
+
+  const handleSelectBlogPost = useCallback((slug: string) => {
     setActiveBlogSlug(slug);
     setActiveTab('blog');
     window.location.hash = `blog/${slug}`;
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  };
+  }, []);
 
-  const currentBlogPost = activeBlogSlug ? getBlogPostBySlug(activeBlogSlug) : null;
+  const enabledAlarmCount = timeTools.alarms.filter((a) => a.enabled).length;
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      background: 'var(--color-bg-main)',
-      width: '100%',
-      maxWidth: '100vw'
-    }}>
-      {/* Navbar Header */}
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'var(--surface-canvas)',
+        width: '100%'
+      }}
+    >
       <Header
         city={primaryCity}
         activeTab={activeTab}
         setActiveTab={handleNavigate}
-        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenSearch={() => setSearchModalState({ isOpen: true })}
         is24Hour={is24Hour}
         setIs24Hour={setIs24Hour}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onLogoClick={handleLogoClick}
+        activeTimerMs={timeTools.timerRunning ? timeTools.timerRemainingMs : null}
+        activeAlarmCount={enabledAlarmCount}
       />
 
-      {/* Main Content Body */}
-      <main style={{
-        flex: 1,
-        padding: '0 1rem',
-        width: '100%',
-        maxWidth: '100vw',
-        boxSizing: 'border-box'
-      }}>
-        {(activeTab === 'home' || activeTab === 'city-detail') && (
+      {/* Global Background Alarm Banner (fires even when user is on Home / Comparator / Blog) */}
+      {timeTools.ringingAlarm && activeTab !== 'alarm' && (
+        <div
+          role="alert"
+          style={{
+            position: 'fixed',
+            bottom: '1.25rem',
+            right: '1.25rem',
+            zIndex: 600,
+            maxWidth: '340px',
+            padding: '1rem 1.15rem',
+            borderRadius: 'var(--radius-lg)',
+            background: 'var(--surface-card)',
+            border: '1px solid var(--status-danger)',
+            boxShadow: 'var(--shadow-modal)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.85rem'
+          }}
+        >
+          <BellRing size={20} style={{ color: 'var(--status-danger)', flexShrink: 0, animation: 'pulse 1s infinite' }} aria-hidden="true" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink-primary)' }}>
+              {timeTools.ringingAlarm.label}
+            </div>
+            <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+              {timeTools.ringingAlarm.hours.toString().padStart(2, '0')}:
+              {timeTools.ringingAlarm.minutes.toString().padStart(2, '0')}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ minHeight: 34, padding: '0 0.85rem', fontSize: '0.8rem' }}
+            onClick={timeTools.dismissAlarm}
+          >
+            {languageInfo.code === 'en' ? 'Dismiss' : 'Detener'}
+          </button>
+        </div>
+      )}
+
+      <main style={{ flex: 1, width: '100%' }}>
+        {activeTab === 'home' && (
           <>
-            {/* Master Clock - High contrast, maximum readability */}
             <HeroClock
               city={primaryCity}
               is24Hour={is24Hour}
               showSeconds={showSeconds}
               onSelectCity={handleSelectCity}
+              onOpenAddPin={() =>
+                setSearchModalState({
+                  isOpen: true,
+                  title: languageInfo.code === 'en' ? 'Pin a city to Home' : 'Fijar ciudad en el inicio',
+                  onPick: handleAddSavedCity
+                })
+              }
+              onOpenCompare={() => handleNavigate('compare')}
+              pinnedCityIds={savedCityIds.slice(0, 5)}
+              onRemovePinnedCity={handleRemoveSavedCity}
               isSpecificCitySelected={isSpecificCitySelected}
               isTransitioning={isCityTransitioning}
             />
 
-            {/* Realistic 3D Earth Globe Section (Google Maps Style) */}
-            <RealisticEarthGlobe
+            <ErrorBoundary fallback={null}>
+              <Suspense fallback={<ViewFallback />}>
+                <RealisticEarthGlobe
+                  city={primaryCity}
+                  onSelectCity={handleSelectCity}
+                />
+              </Suspense>
+            </ErrorBoundary>
+
+            <CityInfoSection
               city={primaryCity}
+              is24Hour={is24Hour}
               onSelectCity={handleSelectCity}
+              onOpenMeetingPlanner={(selectedCity) => {
+                setPrimaryCity(selectedCity);
+                handleNavigate('compare');
+              }}
             />
 
-            {/* Minimalist Enriched City Information Section — ONLY visible when searching/selecting a specific city */}
-            {isSpecificCitySelected && (
-              <CityInfoSection
-                city={primaryCity}
-                is24Hour={is24Hour}
-                onSelectCity={handleSelectCity}
-                onOpenMeetingPlanner={(selectedCity) => {
-                  setPrimaryCity(selectedCity);
-                  handleNavigate('compare');
-                }}
-              />
-            )}
-
-            {/* Aesthetic Differentiation Section: Interactive 4-Row Typographic Country Stream */}
-            <CountryMarquee onSelectCity={handleSelectCity} />
+            <MeridianIndex onSelectCity={handleSelectCity} is24Hour={is24Hour} />
           </>
         )}
 
-        {activeTab === 'world-clock' && (
-          <WorldClock
-            primaryCity={primaryCity}
-            worldClockCities={worldClockCities}
-            onRemoveCity={handleRemoveWorldClockCity}
-            onAddCity={handleAddWorldClockCity}
-            is24Hour={is24Hour}
-            showSeconds={showSeconds}
-          />
-        )}
-
-        {activeTab === 'compare' && (
-          <TimeComparator
-            initialCityA={primaryCity}
-            initialCityB={CITIES_DATABASE[4]}
-            is24Hour={is24Hour}
-          />
-        )}
-
-        {activeTab === 'stopwatch' && (
-          <Stopwatch />
-        )}
-
-        {activeTab === 'timer' && (
-          <Timer />
-        )}
-
-        {activeTab === 'alarm' && (
-          <Alarm is24Hour={is24Hour} />
-        )}
-
-        {activeTab === 'blog' && (
-          currentBlogPost ? (
-            <BlogPostPage
-              post={currentBlogPost}
-              onBackToBlog={() => {
-                setActiveBlogSlug(null);
-                window.location.hash = 'blog';
-              }}
-              onSelectPost={handleSelectBlogPost}
+        <Suspense fallback={<ViewFallback />}>
+          {activeTab === 'world-clock' && (
+            <WorldClock
+              primaryCity={primaryCity}
+              worldClockCities={worldClockCities}
+              onRemoveCity={handleRemoveSavedCity}
+              onAddCity={handleAddSavedCity}
+              onSelectCity={handleSelectCity}
+              onRequestAddCity={() =>
+                setSearchModalState({
+                  isOpen: true,
+                  title: languageInfo.code === 'en' ? 'Add city to World Clock' : 'Añadir ciudad al Reloj Mundial',
+                  onPick: handleAddSavedCity
+                })
+              }
               is24Hour={is24Hour}
+              showSeconds={showSeconds}
             />
-          ) : (
-            <BlogListPage
-              onSelectPost={handleSelectBlogPost}
-              onGoHome={() => handleNavigate('home')}
+          )}
+
+          {activeTab === 'compare' && (
+            <TimeComparator
+              initialCityA={primaryCity}
+              initialCityB={CITIES_DATABASE[4]}
+              is24Hour={is24Hour}
+              onRequestCityPicker={(onPick, title) =>
+                setSearchModalState({ isOpen: true, title, onPick })
+              }
             />
-          )
-        )}
+          )}
 
-        {activeTab === 'about' && (
-          <AboutPage onGoHome={() => handleNavigate('home')} />
-        )}
+          {activeTab === 'stopwatch' && <Stopwatch />}
+          {activeTab === 'timer' && <Timer tools={timeTools} />}
+          {activeTab === 'alarm' && <Alarm is24Hour={is24Hour} tools={timeTools} />}
 
-        {activeTab === 'privacy' && (
-          <PrivacyPage onGoHome={() => handleNavigate('home')} />
-        )}
+          {activeTab === 'blog' &&
+            (activeBlogSlug ? (
+              <BlogPostPage
+                slug={activeBlogSlug}
+                onBackToBlog={() => {
+                  setActiveBlogSlug(null);
+                  window.location.hash = 'blog';
+                }}
+                onSelectPost={handleSelectBlogPost}
+                is24Hour={is24Hour}
+              />
+            ) : (
+              <BlogListPage
+                onSelectPost={handleSelectBlogPost}
+                onGoHome={() => handleNavigate('home')}
+              />
+            ))}
+
+          {activeTab === 'about' && <AboutPage onGoHome={() => handleNavigate('home')} />}
+          {activeTab === 'privacy' && <PrivacyPage onGoHome={() => handleNavigate('home')} />}
+        </Suspense>
       </main>
 
-      {/* Footer */}
       <Footer onNavigate={handleNavigate} />
 
-      {/* Floating PWA Install Button */}
-      <PWAInstallButton />
-
-      {/* Instant Search Overlay */}
       <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectCity={handleSelectCityFromSearch}
+        isOpen={searchModalState.isOpen}
+        onClose={() => setSearchModalState({ isOpen: false })}
+        onSelectCity={(city) => {
+          if (searchModalState.onPick) {
+            searchModalState.onPick(city);
+          } else {
+            handleSelectCity(city, 'search_modal');
+          }
+        }}
+        is24Hour={is24Hour}
+        title={searchModalState.title}
       />
     </div>
   );
@@ -516,9 +647,11 @@ const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <LanguageProvider>
-      <AppContent />
-    </LanguageProvider>
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AppContent />
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 };
 

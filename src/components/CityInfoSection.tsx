@@ -1,140 +1,120 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { ArrowLeftRight, Plane, Compass, Sun } from 'lucide-react';
 import { City, getCityAirport } from '../data/cities';
 import {
   calculateSunTimes,
   getCityDstStatus,
   formatCoordinates
 } from '../lib/timeEngine';
-import { useLanguage, getTranslatedCity } from '../lib/i18n';
+import { useLanguage, getTranslatedCity } from '../lib/i18n.tsx';
 import '../styles/cityDetail.css';
 
 interface CityInfoSectionProps {
   city: City;
   is24Hour: boolean;
   onSelectCity: (city: City) => void;
-  onOpenMeetingPlanner?: (city: City) => void;
+  onOpenMeetingPlanner: (city: City) => void;
 }
 
+/**
+ * Slim single-row Technical Telemetry Bar (no duplicated sunrise/sunset from HeroClock).
+ */
 export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
   city,
-  is24Hour: _is24Hour,
-  onSelectCity: _onSelectCity,
-  onOpenMeetingPlanner: _onOpenMeetingPlanner
+  onOpenMeetingPlanner
 }) => {
-  const { languageInfo, t } = useLanguage();
+  const { language } = useLanguage();
+  const isEn = language === 'en';
 
-  // Astronomical NOAA solar calculations (computed numerically with zero NaN)
-  const sunTimes = calculateSunTimes(city.lat, city.lng, city.timezone);
-  const dstInfo = getCityDstStatus(city.timezone);
-  const coords = formatCoordinates(city.lat, city.lng);
-  const airport = getCityAirport(city);
+  const sunTimes = useMemo(
+    () => calculateSunTimes(city.lat, city.lng, city.timezone, new Date()),
+    [city.lat, city.lng, city.timezone]
+  );
+  const dstInfo = useMemo(() => getCityDstStatus(city.timezone), [city.timezone]);
+  const coords = useMemo(() => formatCoordinates(city.lat, city.lng), [city.lat, city.lng]);
+  const airport = useMemo(() => getCityAirport(city), [city]);
 
-  const cityName = getTranslatedCity(city, languageInfo.code);
-
-  // DST status label
-  const getDstLabel = () => {
-    if (!dstInfo.hasDst) {
-      return t.cityDetail.dstNone;
-    }
-    return dstInfo.isDstActive ? t.cityDetail.dstActive : t.cityDetail.dstInactive;
-  };
+  const dstLabel = dstInfo.hasDst
+    ? dstInfo.isDstActive
+      ? isEn
+        ? 'DST active'
+        : 'Verano (DST)'
+      : isEn
+        ? 'Standard'
+        : 'Estándar'
+    : isEn
+      ? 'No DST'
+      : 'Sin DST';
 
   return (
-    <section id="city-info-section" className="city-info-section" aria-label={`Información de ${cityName}`}>
-      {/* 1. Solar & Daylight Metrics Card (Soft Light Blue with Depth) */}
-      <div className="city-solar-card">
-        <div className="city-solar-grid">
-          <div>
-            <div className="city-solar-metric-label">{t.hero.sunrise}</div>
-            <div className="city-solar-metric-value">{sunTimes.sunrise}</div>
-          </div>
+    <section
+      className="city-info-section"
+      aria-label={`${isEn ? 'Telemetry for' : 'Telemetría de'} ${getTranslatedCity(city, language)}`}
+    >
+      <div
+        className="surface-card"
+        style={{
+          padding: '1.15rem 1.4rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '1rem 2.25rem',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div className="city-metric-label">IANA</div>
+          <div className="city-metric-value" style={{ wordBreak: 'break-word' }}>{city.timezone}</div>
+        </div>
 
-          <div>
-            <div className="city-solar-metric-label">{t.cityDetail.solarNoon}</div>
-            <div className="city-solar-metric-value">{sunTimes.solarNoon}</div>
-          </div>
-
-          <div>
-            <div className="city-solar-metric-label">{t.hero.sunset}</div>
-            <div className="city-solar-metric-value">{sunTimes.sunset}</div>
-          </div>
-
-          <div>
-            <div className="city-solar-metric-label">{t.hero.dayLength}</div>
-            <div className="city-solar-metric-value">{sunTimes.dayLength}</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="city-metric-label">{isEn ? 'Offset / DST' : 'Desfase / DST'}</div>
+          <div className="city-metric-value" style={{ whiteSpace: 'nowrap' }}>
+            {dstInfo.utcOffsetString}{' '}
+            <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--ink-muted)' }}>
+              ({dstLabel})
+            </span>
           </div>
         </div>
 
-        {/* Minimal Daylight Bar (Inverted: Light to Dark) */}
-        <div className="city-daylight-bar-header">
-          <span>{t.cityDetail.daylightProgress}</span>
-          <span>{sunTimes.daylightPercent}%</span>
-        </div>
-        <div className="city-daylight-bar-track">
-          <div
-            className="city-daylight-bar-fill"
-            style={{ width: `${sunTimes.daylightPercent}%` }}
-          />
-        </div>
-      </div>
-
-      {/* 2. Technical & Geographic Data Sheet (Soft Light Blue Cards with Shadows) */}
-      <div className="city-tech-grid">
-        {/* Official Time Zone & UTC Offset */}
-        <div className="city-tech-card">
-          <div className="city-tech-card-header">{t.cityDetail.ianaTimezone}</div>
-          <div className="city-tech-card-value">
-            {city.timezone}
+        <div style={{ minWidth: 0 }}>
+          <div className="city-metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+            <Sun size={12} aria-hidden="true" />
+            {isEn ? 'Solar Noon' : 'Mediodía solar'}
           </div>
-          <div className="city-tech-card-sub">
-            {t.cityDetail.utcOffset}: <strong>{dstInfo.utcOffsetString}</strong>
-          </div>
+          <div className="city-metric-value tabular-nums" style={{ whiteSpace: 'nowrap' }}>{sunTimes.solarNoon}</div>
         </div>
 
-        {/* Daylight Saving Time (DST) */}
-        <div className="city-tech-card">
-          <div className="city-tech-card-header">{t.cityDetail.dstTitle}</div>
-          <div className="city-tech-card-value">
-            {getDstLabel()}
+        <div style={{ minWidth: 0 }}>
+          <div className="city-metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+            <Compass size={12} aria-hidden="true" />
+            {isEn ? 'Coordinates' : 'Coordenadas'}
           </div>
-          <div className="city-tech-card-sub">
-            {dstInfo.hasDst
-              ? (dstInfo.isDstActive ? 'Horario de verano activo' : 'Horario estándar')
-              : 'Sin ajuste estacional'}
-          </div>
-        </div>
-
-        {/* Geographic Coordinates */}
-        <div className="city-tech-card">
-          <div className="city-tech-card-header">{t.cityDetail.coordinates}</div>
-          <div className="city-tech-card-value">
-            {coords.cardinal}
-          </div>
-          <div className="city-tech-card-sub">
+          <div className="city-metric-value tabular-nums" style={{ fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
             {coords.decimal}
           </div>
         </div>
 
-        {/* Primary Airport */}
-        <div className="city-tech-card">
-          <div className="city-tech-card-header">{t.cityDetail.airportTitle}</div>
-          <div className="city-tech-card-value">
-            {airport.iata}
+        {airport.iata !== '—' && (
+          <div style={{ minWidth: 0 }}>
+            <div className="city-metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+              <Plane size={12} aria-hidden="true" />
+              IATA
+            </div>
+            <div className="city-metric-value" title={airport.name}>{airport.iata}</div>
           </div>
-          <div className="city-tech-card-sub" title={airport.name}>
-            {airport.name}
-          </div>
-        </div>
+        )}
 
-        {/* Metropolitan Population */}
-        <div className="city-tech-card">
-          <div className="city-tech-card-header">{t.cityDetail.population}</div>
-          <div className="city-tech-card-value">
-            {city.population > 0 ? city.population.toLocaleString(languageInfo.locale) : '—'}
-          </div>
-          <div className="city-tech-card-sub">
-            Área metropolitana
-          </div>
+        <div style={{ marginLeft: 'auto' }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ minHeight: 36, padding: '0 0.9rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+            onClick={() => onOpenMeetingPlanner(city)}
+          >
+            <ArrowLeftRight size={13} aria-hidden="true" />
+            <span>{isEn ? 'Plan meeting' : 'Planificar'}</span>
+          </button>
         </div>
       </div>
     </section>

@@ -1,149 +1,158 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw } from 'lucide-react';
+import React from 'react';
+import { Play, Pause, RotateCcw, BellRing } from 'lucide-react';
+import { PersistentTimeTools, formatTimerCompact } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
 
-export const Timer: React.FC = () => {
-  const { t, languageInfo } = useLanguage();
-  const [isRunning, setIsRunning] = useState(false);
-  const [initialTimeMs, setInitialTimeMs] = useState(5 * 60 * 1000); // Default 5 mins
-  const [timeMs, setTimeMs] = useState(5 * 60 * 1000);
+const PRESETS_SECONDS = [
+  { label: '1m', seconds: 60 },
+  { label: '5m', seconds: 300 },
+  { label: '10m', seconds: 600 },
+  { label: '25m', seconds: 1500 },
+  { label: '45m', seconds: 2700 }
+];
 
-  useEffect(() => {
-    let timer: any;
-    if (isRunning && timeMs > 0) {
-      timer = setInterval(() => {
-        setTimeMs(prev => {
-          if (prev <= 10) {
-            clearInterval(timer);
-            setIsRunning(false);
-            return 0;
-          }
-          return prev - 10;
-        });
-      }, 10);
-    }
-    return () => clearInterval(timer);
-  }, [isRunning, timeMs]);
+interface TimerProps {
+  tools: PersistentTimeTools;
+}
 
-  const adjustTime = (minutes: number) => {
-    if (isRunning) return;
-    const newTime = Math.max(0, initialTimeMs + minutes * 60 * 1000);
-    setInitialTimeMs(newTime);
-    setTimeMs(newTime);
-  };
+export const Timer: React.FC<TimerProps> = ({ tools }) => {
+  const { language, t } = useLanguage();
+  const isEn = language === 'en';
 
-  const formatTime = (ms: number) => {
-    const totalSecs = Math.ceil(ms / 1000);
-    const m = Math.floor(totalSecs / 60);
-    const s = totalSecs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
+  const {
+    timerInitialMs,
+    timerRemainingMs,
+    timerRunning,
+    timerFinished,
+    selectTimerPreset,
+    toggleTimer,
+    resetTimer
+  } = tools;
+
+  const formatted = formatTimerCompact(timerRemainingMs);
+  const progress =
+    timerInitialMs > 0 ? Math.min(100, Math.max(0, (timerRemainingMs / timerInitialMs) * 100)) : 0;
 
   return (
-    <div style={{
-      maxWidth: '1000px',
-      margin: '2rem auto',
-      padding: '2.5rem 1.75rem',
-      background: 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid #C4DCEF',
-      borderBottom: '1.5px solid #B4D3EB',
-      boxShadow: '0 2px 4px rgba(7, 26, 51, 0.04), 0 11px 26px -3px rgba(7, 26, 51, 0.11), 0 6px 16px -2px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
-    }}>
-      <div style={{ textAlign: 'center', padding: '1rem 0' }}>
-        <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-navy)', marginBottom: '1.5rem' }}>
-          {t.tools?.timer || 'Temporizador'}
-        </h3>
+    <section
+      style={{
+        maxWidth: '580px',
+        margin: '0 auto',
+        padding: '3rem 1.25rem 4.5rem',
+        textAlign: 'center'
+      }}
+      aria-label={t.tools.timer}
+    >
+      <h1
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 'clamp(1.4rem, 3vw, 1.85rem)',
+          fontWeight: 700,
+          letterSpacing: '-0.03em',
+          color: 'var(--ink-primary)',
+          marginBottom: '0.35rem'
+        }}
+      >
+        {t.tools.timer}
+      </h1>
+      <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', marginBottom: '1.5rem' }}>
+        {isEn
+          ? 'Keeps running in the background while you navigate 9:41.'
+          : 'Sigue activo en segundo plano aunque navegues por 9:41.'}
+      </p>
 
-        <div style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 'clamp(3rem, 9vw, 5.5rem)',
-          fontWeight: 900,
-          color: timeMs === 0 ? '#DC2626' : '#0284C7',
-          margin: '1.5rem 0',
-          fontVariantNumeric: 'tabular-nums',
-          textShadow: timeMs === 0 ? '0 4px 16px rgba(220, 38, 38, 0.25)' : '0 4px 16px rgba(2, 132, 199, 0.25)',
-          lineHeight: 1.1
-        }}>
-          {formatTime(timeMs)}
+      <div className="surface-card" style={{ padding: '2.25rem 1.75rem' }}>
+        <div
+          className="tabular-nums"
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontSize: 'clamp(3.6rem, 12vw, 5.5rem)',
+            fontWeight: 700,
+            letterSpacing: '-0.05em',
+            color: timerFinished ? 'var(--status-danger)' : 'var(--ink-primary)',
+            lineHeight: 1,
+            marginBottom: '1.25rem'
+          }}
+        >
+          {formatted}
         </div>
 
-        {!isRunning && timeMs === initialTimeMs && (
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '2rem' }}>
-            <button onClick={() => adjustTime(-1)} style={adjustBtnStyle}>-1m</button>
-            <button onClick={() => adjustTime(1)} style={adjustBtnStyle}>+1m</button>
-            <button onClick={() => adjustTime(5)} style={adjustBtnStyle}>+5m</button>
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-valuenow={Math.round(progress)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          style={{ marginBottom: '1.75rem' }}
+        >
+          <div
+            className="progress-fill"
+            style={{
+              width: `${progress}%`,
+              background: timerFinished ? 'var(--status-danger)' : 'var(--accent-primary)',
+              transition: timerRunning ? 'none' : 'width 200ms ease'
+            }}
+          />
+        </div>
+
+        {timerFinished && (
+          <div
+            role="status"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              padding: '0.4rem 0.85rem',
+              borderRadius: 'var(--radius-full)',
+              background: 'var(--status-danger-soft)',
+              color: 'var(--status-danger)',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              marginBottom: '1.25rem',
+              animation: 'pulse 1.5s ease-in-out infinite'
+            }}
+          >
+            <BellRing size={15} aria-hidden="true" />
+            <span>{isEn ? 'Time is up' : 'Tiempo completado'}</span>
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', marginBottom: '1.75rem' }}>
           <button
-            onClick={() => {
-              if (timeMs === 0) {
-                setTimeMs(initialTimeMs);
-                setIsRunning(true);
-              } else {
-                setIsRunning(!isRunning);
-              }
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.75rem 1.5rem',
-              borderRadius: 'var(--radius-full)',
-              background: isRunning ? '#DC2626' : 'var(--color-navy)',
-              color: 'var(--color-white)',
-              fontWeight: 700,
-              fontSize: '1rem',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'background 0.2s'
-            }}
+            type="button"
+            className="btn-primary"
+            style={{ minWidth: 132 }}
+            onClick={toggleTimer}
           >
-            {isRunning ? <Pause size={18} /> : <Play size={18} />}
-            <span>{isRunning ? (languageInfo.code === 'es' ? 'Pausar' : 'Pause') : (languageInfo.code === 'es' ? 'Iniciar' : 'Start')}</span>
+            {timerRunning ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+            <span>{timerRunning ? (isEn ? 'Pause' : 'Pausar') : (isEn ? 'Start' : 'Iniciar')}</span>
           </button>
 
-          <button
-            onClick={() => {
-              setIsRunning(false);
-              setTimeMs(initialTimeMs);
-            }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.75rem 1.6rem',
-              borderRadius: 'var(--radius-full)',
-              background: 'rgba(255, 255, 255, 0.95)',
-              border: '1px solid #C4DCEF',
-              borderBottom: '1.5px solid #B4D3EB',
-              color: 'var(--color-navy)',
-              fontWeight: 700,
-              fontSize: '1rem',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(7, 26, 51, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
-              transition: 'all 0.2s ease'
-            }}
-          >
-            <RotateCcw size={18} />
-            <span>{languageInfo.code === 'es' ? 'Reiniciar' : 'Reset'}</span>
+          <button type="button" className="btn-secondary" onClick={resetTimer}>
+            <RotateCcw size={15} aria-hidden="true" />
+            <span>{isEn ? 'Reset' : 'Reiniciar'}</span>
           </button>
         </div>
-      </div>
-    </div>
-  );
-};
 
-const adjustBtnStyle = {
-  padding: '0.45rem 0.9rem',
-  borderRadius: 'var(--radius-sm)',
-  border: '1px solid #C4DCEF',
-  borderBottom: '1.5px solid #B4D3EB',
-  background: 'rgba(255, 255, 255, 0.95)',
-  color: 'var(--color-navy)',
-  fontWeight: 700,
-  cursor: 'pointer',
-  boxShadow: '0 2px 5px rgba(7, 26, 51, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.45rem' }}>
+          {PRESETS_SECONDS.map((p) => (
+            <button
+              key={p.seconds}
+              type="button"
+              className="segmented-item"
+              data-active={timerInitialMs === p.seconds * 1000}
+              style={{
+                border: '1px solid var(--border-subtle)',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.8rem'
+              }}
+              onClick={() => selectTimerPreset(p.seconds)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 };

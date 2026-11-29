@@ -1,377 +1,417 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { Sunrise, Sunset, Plus, X, ArrowLeftRight, Maximize2, Minimize2 } from 'lucide-react';
 import { City, CITIES_DATABASE } from '../data/cities';
-import { getTimeInTimezone, calculateSunTimes, getWeekNumber } from '../lib/timeEngine';
-import { useLanguage, getTranslatedCountry, getTranslatedCity } from '../lib/i18n.tsx';
+import {
+  getTimeInTimezoneAt,
+  calculateSunTimes,
+  getWeekNumber,
+  getCityDstStatus
+} from '../lib/timeEngine';
+import { useClock, useClockCalibration } from '../lib/useClock';
+import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
 
 interface HeroClockProps {
   city: City;
   is24Hour: boolean;
   showSeconds: boolean;
-  onSelectCity: (city: City) => void;
+  onSelectCity: (city: City, source?: string) => void;
+  onOpenAddPin?: () => void;
+  onOpenCompare?: () => void;
+  pinnedCityIds?: string[];
+  onRemovePinnedCity?: (cityId: string) => void;
   isSpecificCitySelected?: boolean;
   isTransitioning?: boolean;
 }
+
+type SolarPhase = 'dawn' | 'day' | 'dusk' | 'night';
+
+const SolarArcMini: React.FC<{ percent: number; isDaylight: boolean }> = ({ percent, isDaylight }) => {
+  const clamped = Math.min(100, Math.max(0, percent));
+  const angle = Math.PI * (1 - clamped / 100);
+  const cx = 36 + 28 * Math.cos(angle);
+  const cy = 22 - 17 * Math.sin(angle);
+
+  return (
+    <svg
+      width="72"
+      height="26"
+      viewBox="0 0 72 26"
+      fill="none"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <line x1="4" y1="22" x2="68" y2="22" stroke="var(--border-strong)" strokeWidth="1" />
+      <path
+        d="M 8 22 A 28 17 0 0 1 64 22"
+        stroke="var(--border-strong)"
+        strokeWidth="1.25"
+        strokeDasharray="2 2.5"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={isDaylight ? 3.5 : 2.5}
+        fill={isDaylight ? 'var(--status-solar)' : 'var(--accent-primary)'}
+      />
+    </svg>
+  );
+};
 
 export const HeroClock: React.FC<HeroClockProps> = ({
   city,
   is24Hour,
   showSeconds,
   onSelectCity,
-  isTransitioning
+  onOpenAddPin,
+  onOpenCompare,
+  pinnedCityIds = [],
+  onRemovePinnedCity,
+  isTransitioning = false
 }) => {
-  const { languageInfo } = useLanguage();
+  const { language, languageInfo } = useLanguage();
+  const isEn = language === 'en';
+  const nowTs = useClock();
+  const calibration = useClockCalibration();
+  const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
-  const [timeData, setTimeData] = useState(() =>
-    getTimeInTimezone(city.timezone, is24Hour, showSeconds, 0, languageInfo.locale)
+  const [isDeskMode, setIsDeskMode] = useState(false);
+  const [pixelShift, setPixelShift] = useState({ x: 0, y: 0 });
+
+  const timeInfo = useMemo(
+    () => getTimeInTimezoneAt(city.timezone, nowDate, is24Hour, showSeconds, languageInfo.locale),
+    [city.timezone, nowDate, is24Hour, showSeconds, languageInfo.locale]
   );
 
-  const [activeDeleteId, setActiveDeleteId] = useState<string | null>(null);
-  const touchTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const isLongPressRef = useRef<boolean>(false);
+  const dayKey = `${city.id}-${nowDate.getUTCFullYear()}-${nowDate.getUTCMonth()}-${nowDate.getUTCDate()}-${nowDate.getUTCHours()}`;
+  const sunTimes = useMemo(
+    () => calculateSunTimes(city.lat, city.lng, city.timezone, nowDate),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dayKey]
+  );
 
-  const handleTouchStart = (cityId: string) => {
-    isLongPressRef.current = false;
-    touchTimerRef.current = setTimeout(() => {
-      isLongPressRef.current = true;
-      setActiveDeleteId(prev => prev === cityId ? null : cityId);
-    }, 450);
-  };
+  const dstInfo = useMemo(() => getCityDstStatus(city.timezone), [city.timezone]);
+  const weekNum = useMemo(() => getWeekNumber(nowDate), [dayKey]);
 
-  const handleTouchEnd = () => {
-    if (touchTimerRef.current) {
-      clearTimeout(touchTimerRef.current);
-      touchTimerRef.current = null;
-    }
-  };
+  // Compute reactive solar phase for subtle atmospheric halo
+  const solarPhase: SolarPhase = useMemo(() => {
+    if (!sunTimes.isDaylight) return 'night';
+    const pct = sunTimes.daylightPercent ?? 50;
+    if (pct <= 14) return 'dawn';
+    if (pct >= 86) return 'dusk';
+    return 'day';
+  }, [sunTimes.isDaylight, sunTimes.daylightPercent]);
 
-  const handleCardClick = (stripCity: City) => {
-    if (isLongPressRef.current) {
-      isLongPressRef.current = false;
-      return;
-    }
-    if (activeDeleteId) {
-      setActiveDeleteId(null);
-      return;
-    }
-    onSelectCity(stripCity);
-  };
+  const pinnedCities = useMemo(() => {
+    const map = new Map(CITIES_DATABASE.map((c) => [c.id, c]));
+    return pinnedCityIds.map((id) => map.get(id)).filter((c): c is City => Boolean(c));
+  }, [pinnedCityIds]);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeData(getTimeInTimezone(city.timezone, is24Hour, showSeconds, 0, languageInfo.locale));
-    }, 100);
-
-    return () => clearInterval(timer);
-  }, [city.timezone, is24Hour, showSeconds, languageInfo.locale]);
-
-  const sunData = calculateSunTimes(city.lat, city.lng, city.timezone);
-
-  const [stripCities, setStripCities] = useState<City[]>(() => {
-    try {
-      const saved = localStorage.getItem('941_strip_cities');
-      if (saved) {
-        const parsedIds: string[] = JSON.parse(saved);
-        return parsedIds.map(id => CITIES_DATABASE.find(c => c.id === id)).filter(Boolean).slice(0, 5) as City[];
+  const toggleDeskMode = useCallback(() => {
+    setIsDeskMode((prev) => {
+      const next = !prev;
+      if (next && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!next && document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
       }
-    } catch (e) {
-      console.error(e);
-    }
-    return [
-      CITIES_DATABASE.find(c => c.id === 'los-angeles') || CITIES_DATABASE[6],
-      CITIES_DATABASE.find(c => c.id === 'new-york') || CITIES_DATABASE[1],
-      CITIES_DATABASE.find(c => c.id === 'london') || CITIES_DATABASE[2],
-      CITIES_DATABASE.find(c => c.id === 'paris') || CITIES_DATABASE[5],
-      CITIES_DATABASE.find(c => c.id === 'hong-kong') || CITIES_DATABASE[19],
-    ];
-  });
+      return next;
+    });
+  }, []);
 
+  // Keyboard shortcut `F` for Desk Clock Mode & `Escape` to exit
   useEffect(() => {
-    localStorage.setItem('941_strip_cities', JSON.stringify(stripCities.map(c => c.id)));
-  }, [stripCities]);
+    if (!onOpenCompare) return; // Skip shortcut on embedded blog widgets
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-  const weekTranslations: Record<string, string> = {
-    es: 'Semana', en: 'Week', zh: '周', hi: 'सप्ताह',
-    ar: 'أسبوع', fr: 'Semaine', bn: 'সপ্তাহ', pt: 'Semana',
-    ru: 'Неделя', ja: '週'
-  };
-  const weekLabel = weekTranslations[languageInfo.code] || 'Week';
-  const tzDate = new Date(new Date().toLocaleString('en-US', { timeZone: city.timezone }));
-  const weekNum = getWeekNumber(tzDate);
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleDeskMode();
+      } else if (e.key === 'Escape' && isDeskMode) {
+        setIsDeskMode(false);
+      }
+    };
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsDeskMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+    };
+  }, [isDeskMode, onOpenCompare, toggleDeskMode]);
+
+  // Wake Lock & gentle OLED pixel-shift while in Desk Clock Mode
+  useEffect(() => {
+    if (!isDeskMode) {
+      setPixelShift({ x: 0, y: 0 });
+      return;
+    }
+    let wakeLock: { release: () => Promise<void> } | null = null;
+    const requestLock = async () => {
+      try {
+        const nav = navigator as unknown as {
+          wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> };
+        };
+        if (nav.wakeLock) {
+          wakeLock = await nav.wakeLock.request('screen');
+        }
+      } catch {
+        // Ignore if unsupported
+      }
+    };
+    requestLock();
+
+    const shiftId = window.setInterval(() => {
+      setPixelShift({
+        x: Math.round((Math.random() - 0.5) * 10),
+        y: Math.round((Math.random() - 0.5) * 10)
+      });
+    }, 300_000);
+
+    return () => {
+      window.clearInterval(shiftId);
+      if (wakeLock) wakeLock.release().catch(() => {});
+    };
+  }, [isDeskMode]);
+
+  const translatedCity = getTranslatedCity(city, language);
+  const translatedCountry = getTranslatedCountry(city.countryCode, languageInfo.locale, city.country);
+  const hhmm = `${timeInfo.hoursStr}:${timeInfo.minutesStr}`;
+
+  const calibrationTitle = calibration.synced
+    ? isEn
+      ? `Calibrated via network time (RTT ${calibration.rttMs}ms, device offset ${calibration.offsetMs >= 0 ? '+' : ''}${calibration.offsetMs}ms)`
+      : `Calibrado con hora de red (RTT ${calibration.rttMs}ms, desfase local ${calibration.offsetMs >= 0 ? '+' : ''}${calibration.offsetMs}ms)`
+    : isEn
+      ? 'Synchronized with local device clock'
+      : 'Sincronizado con el reloj del dispositivo';
 
   return (
-    <section
-      className={isTransitioning ? 'city-transition-active' : ''}
-      style={{
-        width: '100%',
-        maxWidth: 'var(--max-width)',
-        margin: '0.5rem auto 3rem auto',
-        padding: '0 1rem',
-        boxSizing: 'border-box',
-        overflowX: 'hidden'
-      }}
-    >
-      {/* Status & Subhead */}
-      <div style={{ marginBottom: '1.25rem', maxWidth: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
-          <h1 style={{
-            fontFamily: 'var(--font-display)',
-            fontSize: 'clamp(1.8rem, 6.5vw, 2.5rem)',
-            fontWeight: 800,
-            color: 'var(--color-navy)',
-            letterSpacing: '-0.02em',
-            lineHeight: 1.2,
-            wordBreak: 'break-word'
-          }}>
-            {getTranslatedCity(city, languageInfo.code)}
+    <>
+      <section
+        className="hero-section"
+        data-solar-phase={solarPhase}
+        aria-label={isEn ? 'Primary clock' : 'Reloj principal'}
+      >
+        {/* Active City & Telemetry Pills */}
+        <div className="hero-location-row">
+          <h1 className="hero-city-title">
+            {translatedCity}
+            <span className="hero-country-sub"> · {translatedCountry}</span>
           </h1>
-        </div>
-
-        <p style={{
-          fontSize: 'clamp(1.15rem, 3.2vw, 1.35rem)',
-          fontWeight: 700,
-          color: '#0284C7',
-          marginTop: '0.25rem',
-          lineHeight: 1.3,
-          letterSpacing: '-0.01em'
-        }}>
-          {getTranslatedCountry(city.countryCode, languageInfo.locale, city.country)}
-        </p>
-      </div>
-
-
-      {/* Massive Focal Digital Clock - Fixed Tabular Numbers and Stationary AM/PM */}
-      <div style={{
-        margin: '1rem 0 1.5rem 0',
-        lineHeight: 0.95,
-        display: 'inline-flex',
-        alignItems: 'baseline',
-        userSelect: 'all',
-        maxWidth: '100%',
-        boxSizing: 'border-box'
-      }}>
-        {/* Digits with Tabular Numbers (tabular-nums prevents jitter when digits change) */}
-        <span style={{
-          fontFamily: 'var(--font-clock)',
-          fontSize: 'clamp(2.35rem, 11vw, 11.5rem)',
-          fontWeight: 900,
-          color: '#0284C7',
-          letterSpacing: '-0.03em',
-          fontVariantNumeric: 'tabular-nums',
-          fontFeatureSettings: '"tnum"',
-          textShadow: 'clamp(6px, 1.2vw, 14px) clamp(6px, 1.2vw, 14px) clamp(16px, 3.5vw, 40px) rgba(2, 132, 199, 0.45), 3px 3px 12px rgba(7, 26, 51, 0.25)',
-          filter: 'drop-shadow(8px 8px 18px rgba(2, 132, 199, 0.25))'
-        }}>
-          {timeData.timeDigits}
-        </span>
-
-        {/* Stationary AM / PM Indicator */}
-        {!is24Hour && timeData.period && (
-          <span style={{
-            fontFamily: 'var(--font-clock)',
-            fontSize: 'clamp(1.05rem, 4.5vw, 4.5rem)',
-            fontWeight: 900,
-            color: '#0284C7',
-            marginLeft: '0.25em',
-            display: 'inline-block',
-            width: '1.6em',
-            textAlign: 'left',
-            fontVariantNumeric: 'tabular-nums',
-            textShadow: 'clamp(4px, 1vw, 10px) clamp(4px, 1vw, 10px) clamp(10px, 2.5vw, 30px) rgba(2, 132, 199, 0.4)',
-            filter: 'drop-shadow(6px 6px 12px rgba(2, 132, 199, 0.2))'
-          }}>
-            {timeData.period}
+          <span className="hero-meta-pill" title={calibrationTitle}>
+            <span
+              className="live-dot"
+              style={{ background: calibration.synced ? 'var(--status-open)' : 'var(--accent-primary)' }}
+              aria-hidden="true"
+            />
+            <span>{dstInfo.utcOffsetString}</span>
+            {calibration.synced && (
+              <span style={{ opacity: 0.75 }}>· ±{Math.max(10, Math.round(calibration.rttMs / 2))}ms</span>
+            )}
           </span>
-        )}
-      </div>
-
-      {/* Date & Sun Info (Right Aligned under Clock) */}
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-end',
-        textAlign: 'right',
-        gap: '0.35rem',
-        marginBottom: '2.5rem',
-        maxWidth: '100%',
-        boxSizing: 'border-box'
-      }}>
-        {/* Date */}
-        <div style={{
-          fontFamily: 'var(--font-display)',
-          fontSize: 'clamp(1.1rem, 4.2vw, 1.5rem)',
-          fontWeight: 700,
-          color: 'var(--color-navy)',
-          textTransform: 'capitalize',
-          wordBreak: 'break-word',
-          maxWidth: '100%'
-        }}>
-          {timeData.dateString}
-        </div>
-
-        {/* Sun & Interactive Links */}
-        <div style={{
-          fontSize: '0.85rem',
-          color: 'var(--color-text-muted)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.5rem',
-          flexWrap: 'wrap',
-          justifyContent: 'flex-end'
-        }}>
-          <span>↑ {sunData.sunrise} · ↓ {sunData.sunset} ({sunData.dayLength})</span>
-          <span>-</span>
-          <span style={{ color: 'var(--color-navy)', fontWeight: 600 }}>
-            {weekLabel} {weekNum}
-          </span>
-        </div>
-      </div>
-
-      {/* Time.is Style Horizontal World Cities Strip */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        gap: '0.6rem',
-        flexWrap: 'wrap',
-        marginTop: '1rem',
-        alignItems: 'center',
-        maxWidth: '100%',
-        boxSizing: 'border-box'
-      }}>
-        {stripCities.map((stripCity) => {
-          const stripTime = getTimeInTimezone(stripCity.timezone, is24Hour, false, 0, languageInfo.locale);
-          return (
-            <div
-              key={stripCity.id}
-              style={{
-                position: 'relative',
-                background: '#FFFFFF',
-                border: activeDeleteId === stripCity.id ? '1px solid #e11d48' : '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '0.55rem 0.9rem',
-                textAlign: 'center',
-                cursor: 'pointer',
-                transition: 'var(--transition-fast)',
-                minWidth: '105px',
-                userSelect: 'none',
-                WebkitUserSelect: 'none'
-              }}
-              onTouchStart={() => handleTouchStart(stripCity.id)}
-              onTouchEnd={handleTouchEnd}
-              onTouchCancel={handleTouchEnd}
-              onClick={() => handleCardClick(stripCity)}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'var(--color-sky-light)';
-                e.currentTarget.style.borderColor = 'var(--color-sky)';
-                const btn = e.currentTarget.querySelector('.remove-btn') as HTMLElement;
-                if (btn) btn.style.opacity = '1';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#FFFFFF';
-                e.currentTarget.style.borderColor = activeDeleteId === stripCity.id ? '#e11d48' : 'var(--color-border)';
-                const btn = e.currentTarget.querySelector('.remove-btn') as HTMLElement;
-                if (btn && activeDeleteId !== stripCity.id) btn.style.opacity = '0';
-              }}
-            >
+          {onOpenCompare && (
+            <>
               <button
-                className="remove-btn"
-                title={languageInfo.code === 'es' ? 'Eliminar' : 'Remove'}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setStripCities(prev => prev.filter(c => c.id !== stripCity.id));
-                  setActiveDeleteId(null);
-                }}
+                type="button"
+                className="hero-meta-pill"
+                onClick={onOpenCompare}
                 style={{
-                  position: 'absolute',
-                  top: '-8px',
-                  right: '-8px',
-                  background: '#e11d48',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '50%',
-                  width: '20px',
-                  height: '20px',
-                  fontSize: '11px',
                   cursor: 'pointer',
-                  opacity: activeDeleteId === stripCity.id ? 1 : 0,
-                  pointerEvents: activeDeleteId === stripCity.id ? 'auto' : undefined,
-                  transition: 'opacity 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 'bold',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-                  zIndex: 10
+                  color: 'var(--accent-primary)',
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--accent-soft)'
                 }}
               >
-                ✕
+                <ArrowLeftRight size={12} aria-hidden="true" />
+                <span>{isEn ? 'Compare' : 'Comparar'}</span>
               </button>
-              <div>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                  {getTranslatedCity(stripCity, languageInfo.code)}
+              <button
+                type="button"
+                className="hero-meta-pill"
+                onClick={toggleDeskMode}
+                style={{ cursor: 'pointer' }}
+                title={isEn ? 'Ambient Desk Clock Mode (F)' : 'Modo Reloj de Escritorio (F)'}
+                aria-label={isEn ? 'Open Desk Clock Mode' : 'Abrir modo pantalla completa'}
+              >
+                <Maximize2 size={12} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Master Horological Display */}
+        <div
+          className="hero-clock-display tabular-nums"
+          data-transitioning={isTransitioning}
+          aria-live="off"
+        >
+          <span className="hero-digits-main">{hhmm}</span>
+          {showSeconds && (
+            <span className="hero-digits-seconds">:{timeInfo.secondsStr}</span>
+          )}
+          {!is24Hour && timeInfo.period && (
+            <span className="hero-period">{timeInfo.period}</span>
+          )}
+        </div>
+
+        {/* Date & ISO Week */}
+        <p className="hero-date-line">
+          {timeInfo.dateString} · {isEn ? `Week ${weekNum}` : `Semana ${weekNum}`}
+        </p>
+
+        {/* Minimalist Solar Telemetry Pill */}
+        <div className="hero-solar-strip">
+          <span className="solar-metric">
+            <Sunrise size={15} style={{ color: 'var(--status-solar)' }} aria-hidden="true" />
+            <strong>{sunTimes.sunrise}</strong>
+          </span>
+          <SolarArcMini percent={sunTimes.daylightPercent ?? 50} isDaylight={sunTimes.isDaylight} />
+          <span className="solar-metric">
+            <Sunset size={15} style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
+            <strong>{sunTimes.sunset}</strong>
+          </span>
+          <span className="solar-metric" style={{ color: 'var(--ink-muted)' }}>
+            <strong style={{ color: 'var(--ink-secondary)' }}>{sunTimes.dayLength}</strong>
+          </span>
+        </div>
+
+        {/* Pinned Cities Strip — Single-Tab-Stop Accessible Chips */}
+        {pinnedCities.length > 0 && (
+          <div className="pinned-strip" aria-label={isEn ? 'Saved cities' : 'Ciudades guardadas'}>
+            {pinnedCities.map((pCity) => {
+              const pInfo = getTimeInTimezoneAt(pCity.timezone, nowDate, is24Hour, false, languageInfo.locale);
+              const isActive = pCity.id === city.id;
+              return (
+                <div key={pCity.id} className="pinned-chip" data-active={isActive}>
+                  <button
+                    type="button"
+                    className="pinned-chip-main"
+                    onClick={() => onSelectCity(pCity, 'pinned_strip')}
+                  >
+                    <span className="pinned-chip-city" style={{ paddingRight: '1.5rem' }}>
+                      {getTranslatedCity(pCity, language)}
+                    </span>
+                    <span
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem'
+                      }}
+                    >
+                      <span className="pinned-chip-time tabular-nums">
+                        {pInfo.timeDigits}
+                        {!is24Hour && pInfo.period ? ` ${pInfo.period}` : ''}
+                      </span>
+                      <span className="pinned-chip-meta">{pInfo.utcOffset}</span>
+                    </span>
+                  </button>
+
+                  {pinnedCities.length > 1 && onRemovePinnedCity && (
+                    <button
+                      type="button"
+                      className="pinned-remove-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemovePinnedCity(pCity.id);
+                      }}
+                      aria-label={`${isEn ? 'Remove' : 'Quitar'} ${getTranslatedCity(pCity, language)}`}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-                <div style={{
-                  fontFamily: 'var(--font-clock)',
-                  fontSize: '1rem',
-                  fontWeight: 700,
-                  color: '#0284C7',
-                  fontVariantNumeric: 'tabular-nums',
-                  textShadow: '2px 2px 8px rgba(2, 132, 199, 0.25)'
-                }}>
-                  {stripTime.timeString}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-        {stripCities.length < 5 && (
-          <div style={{ position: 'relative' }}>
-            <select
-              value=""
-              onChange={(e) => {
-                const city = CITIES_DATABASE.find(c => c.id === e.target.value);
-                if (city && !stripCities.find(c => c.id === city.id)) {
-                  setStripCities(prev => [...prev, city]);
-                }
-              }}
-              style={{
-                background: '#FFFFFF',
-                border: '1px dashed var(--color-border)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '0.55rem 0.9rem',
-                color: 'var(--color-navy)',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                outline: 'none',
-                appearance: 'none',
-                minWidth: '80px',
-                textAlign: 'center',
-                height: '100%'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'var(--color-sky-light)';
-                e.currentTarget.style.borderColor = 'var(--color-sky)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#FFFFFF';
-                e.currentTarget.style.borderColor = 'var(--color-border)';
-              }}
-            >
-              <option value="" disabled>+ {languageInfo.code === 'es' ? 'Añadir' : 'Add'}</option>
-              {CITIES_DATABASE
-                .filter(c => !stripCities.some(sc => sc.id === c.id))
-                .slice()
-                .sort((a, b) => getTranslatedCity(a, languageInfo.code).localeCompare(getTranslatedCity(b, languageInfo.code), languageInfo.locale))
-                .map(c => (
-                  <option key={c.id} value={c.id}>
-                    {getTranslatedCity(c, languageInfo.code)} ({getTranslatedCountry(c.countryCode, languageInfo.locale, c.country)})
-                  </option>
-                ))}
-            </select>
+              );
+            })}
+
+            {pinnedCities.length < 5 && onOpenAddPin && (
+              <button type="button" className="pinned-add-btn" onClick={onOpenAddPin}>
+                <Plus size={15} aria-hidden="true" />
+                <span>{isEn ? 'Pin city' : 'Fijar ciudad'}</span>
+              </button>
+            )}
           </div>
         )}
-      </div>
-    </section>
+      </section>
+
+      {/* Ambient / Desk Clock Fullscreen Mode */}
+      {isDeskMode && (
+        <div className="desk-clock-overlay" role="dialog" aria-modal="true" aria-label="Ambient Desk Clock">
+          <button
+            type="button"
+            className="btn-secondary desk-clock-exit"
+            onClick={toggleDeskMode}
+            aria-label={isEn ? 'Exit Desk Clock Mode' : 'Salir de pantalla completa'}
+          >
+            <Minimize2 size={15} aria-hidden="true" />
+            <span>ESC</span>
+          </button>
+
+          <div
+            style={{
+              transform: `translate3d(${pixelShift.x}px, ${pixelShift.y}px, 0)`,
+              transition: 'transform 1.2s ease'
+            }}
+          >
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.1rem, 2.5vw, 1.6rem)', fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: '1rem' }}>
+              {translatedCity} · <span className="mono">{dstInfo.utcOffsetString}</span>
+            </div>
+
+            <div className="tabular-nums" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '0.4rem' }}>
+              <span className="desk-clock-digits">{hhmm}</span>
+              <span className="desk-clock-seconds">:{timeInfo.secondsStr}</span>
+              {!is24Hour && timeInfo.period && (
+                <span className="hero-period" style={{ fontSize: 'clamp(1.5rem, 4vw, 3rem)' }}>
+                  {timeInfo.period}
+                </span>
+              )}
+            </div>
+
+            <p style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)', color: 'var(--ink-muted)', marginTop: '1.25rem', textTransform: 'capitalize' }}>
+              {timeInfo.dateString}
+            </p>
+          </div>
+
+          {/* Signature 9:41 AM Brand Watermark */}
+          <div
+            style={{
+              position: 'fixed',
+              bottom: '2rem',
+              left: '50%',
+              transform: `translate3d(calc(-50% + ${pixelShift.x}px), ${pixelShift.y}px, 0)`,
+              transition: 'transform 1.2s ease',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.65rem',
+              opacity: 0.9
+            }}
+          >
+            <img
+              src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
+              alt="9:41 AM"
+              className="brand-logo-img"
+              width={32}
+              height={32}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--ink-primary)' }}>
+                9:41 AM
+              </span>
+              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
+                941.am
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
-

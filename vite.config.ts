@@ -7,12 +7,12 @@ export default defineConfig(({ command }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.png', '941am.PNG'],
+      includeAssets: ['logo.png', '941am.PNG', 'earth-blue-marble.jpg'],
       manifest: {
         name: '9:41 AM — Time, beautifully simple',
         short_name: '9:41 AM',
         description: 'La hora exacta con el diseño más puro y minimalista.',
-        theme_color: '#071A33',
+        theme_color: '#0A0D12',
         background_color: '#F8FAFC',
         display: 'standalone',
         icons: [
@@ -35,11 +35,22 @@ export default defineConfig(({ command }) => ({
         ]
       },
       devOptions: {
-        enabled: true
+        enabled: false
       }
     })
   ],
-  base: command === 'build' ? '/941-time-platform/' : '/',
+  base: process.env.VITE_BASE_PATH || (command === 'build' ? '/' : '/'),
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'three-vendor': ['three'],
+          'firebase-vendor': ['firebase/app', 'firebase/analytics']
+        }
+      }
+    }
+  },
   server: {
     port: 3000,
     host: true

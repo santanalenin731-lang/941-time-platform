@@ -1,362 +1,83 @@
 /* ==========================================================================
-   9:41 AM — Minimalist City Info Section (src/styles/cityDetail.css)
-   Clean, refined, executive styling matching 9:41 AM visual philosophy
-   Paleta institucional: Tonos de azul (#071A33, #0D47A1, #0284C7, #38BDF8, #E0F2FE)
-   Prohibición absoluta de emojis y colores que rompan la línea de diseño.
+   9:41 AM — City Technical Telemetry & Solar Detail
    ========================================================================== */
 
 .city-info-section {
-  max-width: 1040px;
-  margin: 1.5rem auto 3.5rem;
-  padding: 0 1rem;
-  width: 100%;
-  box-sizing: border-box;
+  max-width: var(--max-width);
+  margin: 0 auto 2.5rem;
+  padding: 0 1.25rem;
 }
 
-/* --- Section Header & Live Business Status --- */
-.city-info-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 1.5rem;
-}
-
-.city-info-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--color-navy-dark);
-  letter-spacing: -0.01em;
-  margin: 0;
-}
-
-.city-info-heading svg {
-  color: #0284C7;
-}
-
-/* Business Status Pill (Sobrio, tonos de azul y pizarra, sin emojis) */
-.city-business-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-full);
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: #F8FAFC;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-
-.city-business-pill.open {
-  background: #F0F9FF;
-  border-color: #BAE6FD;
-  color: #0284C7;
-}
-
-.city-business-pill.open::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #0284C7;
-  display: inline-block;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
-}
-
-.city-business-pill.afterHours::before,
-.city-business-pill.weekend::before,
-.city-business-pill.night::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #94A3B8;
-  display: inline-block;
-}
-
-/* --- Solar & Daylight Metrics Card --- */
-.city-solar-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%);
-  border: 1px solid #C4DCEF;
-  border-bottom: 1.5px solid #B4D3EB;
-  border-radius: var(--radius-lg);
-  padding: 1.5rem 1.75rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 
-    0 2px 5px rgba(7, 26, 51, 0.04),
-    0 12px 28px -4px rgba(7, 26, 51, 0.12),
-    0 8px 20px -2px rgba(2, 132, 199, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-.city-solar-grid {
+.city-info-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-  text-align: center;
-  margin-bottom: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0.9rem;
 }
 
-@media (max-width: 640px) {
-  .city-solar-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-}
-
-.city-solar-metric-label {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #0284C7;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.35rem;
-}
-
-.city-solar-metric-value {
-  font-family: var(--font-display), var(--font-main);
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: #071A33;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-/* Daylight Progress Bar (Tonos de Azul institucionales) */
-.city-daylight-bar-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #64748B;
-  margin-bottom: 0.45rem;
-}
-
-.city-daylight-bar-track {
-  width: 100%;
-  height: 7px;
-  background: #E2EBF2;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  position: relative;
-}
-
-.city-daylight-bar-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #38BDF8 0%, #0284C7 50%, #071A33 100%);
-  border-radius: var(--radius-full);
-  transition: width 0.4s ease;
-}
-
-/* --- Technical & Geographic Grid --- */
-.city-tech-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.city-tech-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%);
-  border: 1px solid #C4DCEF;
-  border-bottom: 1.5px solid #B4D3EB;
-  border-radius: var(--radius-md);
+.city-panel {
   padding: 1.25rem 1.35rem;
-  box-shadow: 
-    0 2px 4px rgba(7, 26, 51, 0.04),
-    0 11px 26px -3px rgba(7, 26, 51, 0.11),
-    0 6px 16px -2px rgba(2, 132, 199, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 1rem;
 }
 
-.city-tech-card-header {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #0284C7;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
-  line-height: 1.3;
-}
-
-.city-tech-card-value {
-  font-family: var(--font-display), var(--font-main);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #071A33;
-  margin-bottom: 0.35rem;
-  word-break: break-word;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-}
-
-.city-tech-card-sub {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: #64748B;
-  line-height: 1.4;
-}
-
-/* --- World Comparison List --- */
-.city-diff-card {
-  background: #FFFFFF;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem 1.5rem;
-  box-shadow: 0 1px 3px rgba(7, 26, 51, 0.03);
-}
-
-.city-diff-card-title {
+.city-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-navy-dark);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
 }
 
-.city-diff-list {
+.city-panel-title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.city-solar-metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
 }
 
-.city-diff-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.65rem 0.9rem;
-  background: #F8FAFC;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.city-diff-item:hover {
-  background: #FFFFFF;
-  border-color: #0284C7;
-  transform: translateX(2px);
-}
-
-.city-diff-item-left {
-  display: flex;
-  flex-direction: column;
-}
-
-.city-diff-item-name {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--color-navy-dark);
-}
-
-.city-diff-item-country {
+.city-metric-label {
   font-size: 0.75rem;
-  color: var(--color-text-light);
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
 }
 
-.city-diff-item-right {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.city-diff-item-time {
-  font-size: 0.9rem;
+.city-metric-value {
+  font-family: var(--font-mono);
+  font-size: 0.925rem;
   font-weight: 600;
-  color: var(--color-navy-dark);
+  color: var(--ink-primary);
 }
 
-/* Badges de Desfase Horario (Tonos de azul y pizarra sutil, sin rojo) */
-.city-diff-badge {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.2rem 0.55rem;
+.city-progress-track {
+  width: 100%;
+  height: 5px;
   border-radius: var(--radius-full);
+  background: var(--surface-subtle);
+  overflow: hidden;
 }
 
-.city-diff-badge.ahead {
-  background: #F0F9FF;
-  border: 1px solid #BAE6FD;
-  color: #0284C7;
-}
-
-.city-diff-badge.behind {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  color: #475569;
-}
-
-.city-diff-badge.same {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  color: #64748B;
-}
-
-/* Meeting Planner CTA */
-.city-diff-cta {
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.city-diff-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: #F0F9FF;
-  border: 1px solid #BAE6FD;
-  color: #0284C7;
-  padding: 0.5rem 1rem;
+.city-progress-fill {
+  height: 100%;
   border-radius: var(--radius-full);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  background: var(--accent-primary);
+  transition: width 400ms var(--ease-out-expo);
 }
 
-.city-diff-cta-btn:hover {
-  background: #0284C7;
-  color: #FFFFFF;
-  border-color: #0284C7;
+.city-tech-rows {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem 1rem;
 }
 
-/* --- City Selection Screen Flash / Transition --- */
-@keyframes citySelectionFlash {
-  0% {
-    opacity: 0.25;
-    transform: scale(0.992);
-    filter: blur(1.5px);
-  }
-  50% {
-    opacity: 0.75;
-    filter: blur(0.5px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
+@media (max-width: 520px) {
+  .city-solar-metrics,
+  .city-tech-rows {
+    grid-template-columns: 1fr 1fr;
   }
 }
-
-.city-transition-active {
-  animation: citySelectionFlash 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
