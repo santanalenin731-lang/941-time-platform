@@ -50,16 +50,14 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
   const simOffsetHoursRef = useRef(0);
 
   const pinGroupRef = useRef<THREE.Group | null>(null);
-  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const sunDirRef = useRef<THREE.Vector3>(new THREE.Vector3(1, 0, 0));
 
   useEffect(() => {
     isSimulatingRef.current = isSimulating24h;
     if (!isSimulating24h) {
       simOffsetHoursRef.current = 0;
-      if (sunLightRef.current) {
-        const subsolar = getSubsolarPoint(new Date());
-        sunLightRef.current.position.copy(latLngToVector3(subsolar.lat, subsolar.lng, 420));
-      }
+      const subsolar = getSubsolarPoint(new Date());
+      sunDirRef.current.copy(latLngToVector3(subsolar.lat, subsolar.lng, 1).normalize());
     }
   }, [isSimulating24h]);
 
@@ -104,22 +102,15 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
     mount.appendChild(renderer.domElement);
-
-    const ambientLight = new THREE.AmbientLight(0x8aa8d6, 0.36);
-    scene.add(ambientLight);
-
-    const sunLight = new THREE.DirectionalLight(0xfffaf0, 2.4);
-    sunLightRef.current = sunLight;
 
     const updateSunDirection = (date: Date = new Date()) => {
       const subsolar = getSubsolarPoint(date);
-      sunLight.position.copy(latLngToVector3(subsolar.lat, subsolar.lng, 420));
+      sunDirRef.current.copy(latLngToVector3(subsolar.lat, subsolar.lng, 1).normalize());
     };
+    updateSunDirection();
 
-    const earthGeometry = new THREE.SphereGeometry(globeRadius, 64, 64);
+    const earthGeometry = new THREE.SphereGeometry(globeRadius, 72, 72);
     const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       ? import.meta.env.BASE_URL
       : `${import.meta.env.BASE_URL}/`;
@@ -130,30 +121,111 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
       undefined,
       () => console.warn('Earth texture failed to load')
     );
-    earthTexture.colorSpace = THREE.SRGBColorSpace;
+    earthTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-    const earthMaterial = new THREE.MeshPhongMaterial({
-      color: new THREE.Color(0xffffff),
-      map: earthTexture,
-      shininess: 14,
-      specular: new THREE.Color(0x2a4a6b)
+    // Custom Day/Twilight/Moonlit-Night Solar Shader so geography stays
+    // crisply legible even on the night side while preserving the real solar terminator.
+    const earthMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: earthTexture },
+        uSunDir: { value: sunDirRef.current }
+      },
+      vertexShader: `
+        uniform vec3 uSunDir;
+
+        varying vec2 vUv;
+        varying vec3 vLocalNormal;
+        varying vec3 vViewNormal;
+        varying vec3 vViewPos;
+        varying vec3 vSunView;
+
+        void main() {
+          vUv = uv;
+          vLocalNormal = normalize(normal);
+          vViewNormal = normalize(normalMatrix * normal);
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPosition.xyz;
+          vSunView = normalize((modelViewMatrix * vec4(uSunDir, 0.0)).xyz);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform vec3 uSunDir;
+
+        varying vec2 vUv;
+        varying vec3 vLocalNormal;
+        varying vec3 vViewNormal;
+        varying vec3 vViewPos;
+        varying vec3 vSunView;
+
+        void main() {
+          vec3 tex = texture2D(uMap, vUv).rgb;
+          vec3 localN = normalize(vLocalNormal);
+          vec3 viewN = normalize(vViewNormal);
+          vec3 viewDir = normalize(vViewPos);
+          vec3 sunLocal = normalize(uSunDir);
+
+          float sunDot = dot(localN, sunLocal);
+          float dayFactor = smoothstep(-0.18, 0.24, sunDot);
+
+          // Distinguish landmasses (vegetation, desert, snow) from ocean in Blue Marble texture
+          float luma = dot(tex, vec3(0.299, 0.587, 0.114));
+          float landSignal = (tex.r + tex.g) * 0.5 - tex.b;
+          float landMask = clamp(
+            smoothstep(-0.075, 0.035, landSignal) + smoothstep(0.55, 0.72, luma),
+            0.0,
+            1.0
+          );
+
+          // Vivid daylight colors with slightly brighter azure oceans & crisp landmasses
+          vec3 dayOcean = mix(vec3(0.08, 0.27, 0.52), tex * 1.45, 0.65);
+          vec3 dayLand = tex * 1.2 + vec3(0.03, 0.035, 0.02);
+          vec3 dayBase = mix(dayOcean, dayLand, landMask);
+          float dayShade = 0.74 + 0.34 * max(sunDot, 0.0);
+          vec3 dayColor = dayBase * dayShade;
+
+          // Subtle ocean sun-glint specular on the sunlit hemisphere
+          vec3 sunView = normalize(vSunView);
+          vec3 halfVec = normalize(sunView + viewDir);
+          float spec = pow(max(dot(viewN, halfVec), 0.0), 28.0) * (1.0 - landMask) * smoothstep(0.0, 0.35, sunDot);
+          dayColor += vec3(0.55, 0.78, 1.0) * spec * 0.26;
+
+          // Legible moonlit night side: deep sapphire oceans & clearly visible slate-blue continents
+          vec3 nightOcean = vec3(0.075, 0.155, 0.285) + tex * vec3(0.18, 0.26, 0.38);
+          vec3 nightLand = vec3(0.19, 0.30, 0.43) + tex * vec3(0.42, 0.48, 0.44);
+          float nightRelief = 0.82 + 0.22 * max(dot(viewN, normalize(vec3(0.15, 0.25, 1.0))), 0.0);
+          vec3 nightColor = mix(nightOcean, nightLand, landMask) * nightRelief;
+
+          // Blend day and night across the real-time solar terminator
+          vec3 color = mix(nightColor, dayColor, dayFactor);
+
+          // Warm amber/peach atmospheric twilight band right along the terminator
+          float twilight = exp(-pow(sunDot * 5.2, 2.0));
+          color += vec3(0.42, 0.20, 0.08) * twilight * (0.32 + 0.25 * landMask);
+
+          // Soft sky-blue atmospheric Fresnel limb glow
+          float fresnel = pow(1.0 - max(dot(viewDir, viewN), 0.0), 3.0);
+          vec3 atmoColor = mix(vec3(0.24, 0.56, 0.90), vec3(0.35, 0.74, 1.0), dayFactor);
+          color += atmoColor * fresnel * (0.28 + 0.26 * dayFactor);
+
+          gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+        }
+      `
     });
 
     const earthMesh = new THREE.Mesh(earthGeometry, earthMaterial);
     scene.add(earthMesh);
 
-    earthMesh.add(sunLight);
-    earthMesh.add(sunLight.target);
-    updateSunDirection();
     const sunInterval = window.setInterval(() => {
       if (!isSimulatingRef.current) updateSunDirection();
     }, 60000);
 
-    const atmoGeo = new THREE.SphereGeometry(globeRadius * 1.018, 48, 48);
+    const atmoGeo = new THREE.SphereGeometry(globeRadius * 1.022, 48, 48);
     const atmoMat = new THREE.MeshBasicMaterial({
       color: 0x58bcff,
       transparent: true,
-      opacity: 0.08,
+      opacity: 0.11,
       side: THREE.BackSide
     });
     const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
@@ -163,42 +235,42 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
     const pinGroup = new THREE.Group();
     pinGroupRef.current = pinGroup;
 
-    // Outer luminous sky sphere
-    const beaconOuterGeo = new THREE.SphereGeometry(2.8, 24, 24);
+    // Outer luminous sky sphere (sized to stay sharp without obscuring islands)
+    const beaconOuterGeo = new THREE.SphereGeometry(2.1, 24, 24);
     const beaconOuterMat = new THREE.MeshBasicMaterial({ color: 0x58bcff });
     const beaconOuter = new THREE.Mesh(beaconOuterGeo, beaconOuterMat);
-    beaconOuter.position.y = 1.8;
+    beaconOuter.position.y = 1.4;
     pinGroup.add(beaconOuter);
 
     // Crisp white inner core for high contrast on both day & night sides
-    const beaconInnerGeo = new THREE.SphereGeometry(1.45, 20, 20);
+    const beaconInnerGeo = new THREE.SphereGeometry(1.1, 20, 20);
     const beaconInnerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const beaconInner = new THREE.Mesh(beaconInnerGeo, beaconInnerMat);
-    beaconInner.position.y = 2.4;
+    beaconInner.position.y = 1.9;
     pinGroup.add(beaconInner);
 
     // Two concentric pulsing waves
-    const ringGeo = new THREE.RingGeometry(2.6, 3.8, 36);
+    const ringGeo = new THREE.RingGeometry(2.0, 2.9, 36);
     const ringMat1 = new THREE.MeshBasicMaterial({
       color: 0x58bcff,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.8
     });
     const ringMesh1 = new THREE.Mesh(ringGeo, ringMat1);
     ringMesh1.rotation.x = Math.PI / 2;
-    ringMesh1.position.y = 0.8;
+    ringMesh1.position.y = 0.7;
     pinGroup.add(ringMesh1);
 
     const ringMat2 = new THREE.MeshBasicMaterial({
       color: 0x85ceff,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.55
+      opacity: 0.6
     });
     const ringMesh2 = new THREE.Mesh(ringGeo, ringMat2);
     ringMesh2.rotation.x = Math.PI / 2;
-    ringMesh2.position.y = 0.85;
+    ringMesh2.position.y = 0.75;
     pinGroup.add(ringMesh2);
 
     earthMesh.add(pinGroup);

@@ -82,7 +82,7 @@ export const Stopwatch: React.FC = () => {
         <div
           className="tabular-nums"
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-clock)',
             fontSize: 'clamp(3.4rem, 11vw, 5.2rem)',
             fontWeight: 700,
             letterSpacing: '-0.05em',
@@ -92,7 +92,7 @@ export const Stopwatch: React.FC = () => {
           }}
         >
           {main}
-          <span className="mono" style={{ fontSize: 'clamp(1.6rem, 4.5vw, 2.3rem)', color: 'var(--accent-primary)', fontWeight: 500 }}>
+          <span className="tabular-nums" style={{ fontSize: 'clamp(1.6rem, 4.5vw, 2.3rem)', color: 'var(--accent-primary)', fontWeight: 600 }}>
             .{cs}
           </span>
         </div>

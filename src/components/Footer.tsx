@@ -19,15 +19,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             className="brand-btn"
             onClick={() => onNavigate('home')}
             style={{ marginBottom: '0.6rem' }}
+            aria-label="9:41 AM — Home"
           >
             <img
               src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-              alt=""
+              alt="9:41 AM"
               className="brand-logo-img"
-              width={34}
-              height={34}
+              width={40}
+              height={40}
             />
-            <span className="brand-name">9:41 AM</span>
+            <span className="brand-tagline">Time, beautifully simple</span>
           </button>
           <p style={{ fontSize: '0.875rem', color: 'var(--ink-secondary)', maxWidth: '300px', lineHeight: 1.6 }}>
             {t.footer.tagline}
@@ -50,6 +51,46 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('compare')}>
                 {t.nav.compare}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('tz-converter')}>
+                {isEn ? 'Time Zone Converter' : 'Conversor de Husos'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('city-diff')}>
+                {isEn ? 'City Time Difference' : 'Diferencia entre Ciudades'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('dst')}>
+                {isEn ? 'DST Clock Change' : 'Cambio de Hora (DST)'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('unix')}>
+                {isEn ? 'Unix / Epoch Converter' : 'Conversor Unix / Epoch'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('date-calc')}>
+                {isEn ? 'Date & Business Days' : 'Calculadora de Fechas'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('calendar')}>
+                {isEn ? 'Calendar & Holidays' : 'Calendario y Feriados'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('age')}>
+                {isEn ? 'Exact Age Calculator' : 'Calculadora de Edad'}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('sun-moon')}>
+                {isEn ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}
               </button>
             </li>
             <li>

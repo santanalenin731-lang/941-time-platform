@@ -65,7 +65,7 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
         <div
           className="tabular-nums"
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-clock)',
             fontSize: 'clamp(3.6rem, 12vw, 5.5rem)',
             fontWeight: 700,
             letterSpacing: '-0.05em',

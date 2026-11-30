@@ -14,7 +14,13 @@ import {
   Gauge,
   BookOpen,
   Info,
-  Shield
+  Shield,
+  Terminal,
+  Compass,
+  CalendarDays,
+  Calendar,
+  Cake,
+  Sunrise
 } from 'lucide-react';
 import { TabType } from '../App';
 import { City } from '../data/cities';
@@ -84,7 +90,18 @@ export const Header: React.FC<HeaderProps> = ({
     ? getTimeInTimezoneAt(city.timezone, new Date(nowTs), is24Hour, true, languageInfo.locale)
     : null;
 
-  const isToolActive = activeTab === 'alarm' || activeTab === 'timer' || activeTab === 'stopwatch';
+  const isToolActive =
+    activeTab === 'alarm' ||
+    activeTab === 'timer' ||
+    activeTab === 'stopwatch' ||
+    activeTab === 'tz-converter' ||
+    activeTab === 'city-diff' ||
+    activeTab === 'dst' ||
+    activeTab === 'unix' ||
+    activeTab === 'date-calc' ||
+    activeTab === 'calendar' ||
+    activeTab === 'age' ||
+    activeTab === 'sun-moon';
 
   const navigate = (tab: TabType) => {
     setActiveTab(tab);
@@ -107,20 +124,19 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <img
             src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-            alt=""
+            alt="9:41 AM"
             className="brand-logo-img"
-            width={34}
-            height={34}
+            width={38}
+            height={38}
           />
           <span className="brand-wordmark">
-            <span className="brand-name">9:41 AM</span>
             {timeInfo ? (
               <span className="brand-live-time tabular-nums">
                 {getTranslatedCity(city, language)} · {timeInfo.timeDigits}
                 {!is24Hour && timeInfo.period ? ` ${timeInfo.period}` : ''}
               </span>
             ) : (
-              <span className="brand-tagline" style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
+              <span className="brand-tagline">
                 Time, beautifully simple
               </span>
             )}
@@ -159,67 +175,107 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 className="segmented-item"
-                data-active={isToolActive}
+                data-active={isToolActive || openMenu === 'tools'}
                 aria-expanded={openMenu === 'tools'}
                 aria-haspopup="menu"
                 onClick={() => setOpenMenu(openMenu === 'tools' ? 'none' : 'tools')}
                 style={{ gap: '0.3rem' }}
               >
                 <span>{t.nav.tools}</span>
-                <ChevronDown size={13} aria-hidden="true" />
+                <ChevronDown size={13} className="dropdown-chevron" aria-hidden="true" />
               </button>
 
               {openMenu === 'tools' && (
-                <div className="header-popover" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="popover-item"
-                    data-active={activeTab === 'alarm'}
-                    onClick={() => navigate('alarm')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <AlarmClock size={15} aria-hidden="true" />
-                      {t.tools.alarm}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="popover-item"
-                    data-active={activeTab === 'timer'}
-                    onClick={() => navigate('timer')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <TimerIcon size={15} aria-hidden="true" />
-                      {t.tools.timer}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="popover-item"
-                    data-active={activeTab === 'stopwatch'}
-                    onClick={() => navigate('stopwatch')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <Gauge size={15} aria-hidden="true" />
-                      {t.tools.stopwatch}
-                    </span>
-                  </button>
+                <div className="header-popover" role="menu" style={{ minWidth: '470px', padding: '0.65rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem 0.65rem' }}>
+                    <div>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
+                        {language === 'en' ? 'Time Zones & Dev' : 'Zonas y Dev'}
+                      </div>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <ArrowLeftRight size={14} aria-hidden="true" />
+                          {language === 'en' ? 'TZ Converter (EST/CET)' : 'Conversor (EST/CET)'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Compass size={14} aria-hidden="true" />
+                          {language === 'en' ? 'City Difference' : 'Diferencia Ciudades'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Sun size={14} aria-hidden="true" />
+                          {language === 'en' ? 'DST Clock Change' : 'Cambio de Hora (DST)'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Terminal size={14} aria-hidden="true" />
+                          Unix / Epoch
+                        </span>
+                      </button>
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
+                        {language === 'en' ? 'Dates & Astronomy' : 'Fechas y Astronomía'}
+                      </div>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <CalendarDays size={14} aria-hidden="true" />
+                          {language === 'en' ? 'Date & Business Days' : 'Calculadora de Fechas'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Calendar size={14} aria-hidden="true" />
+                          {language === 'en' ? 'Calendar & Holidays' : 'Calendario y Feriados'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Cake size={14} aria-hidden="true" />
+                          {language === 'en' ? 'Age Calculator' : 'Calculadora de Edad'}
+                        </span>
+                      </button>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Sunrise size={14} aria-hidden="true" />
+                          {language === 'en' ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="popover-divider" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="popover-item"
-                    data-active={activeTab === 'blog'}
-                    onClick={() => navigate('blog')}
-                  >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}>
-                      <BookOpen size={15} aria-hidden="true" />
-                      {t.nav.blog}
-                    </span>
-                  </button>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.25rem' }}>
+                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={() => navigate('alarm')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
+                        <AlarmClock size={14} aria-hidden="true" />
+                        {t.tools.alarm}
+                      </span>
+                    </button>
+                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'timer'} onClick={() => navigate('timer')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
+                        <TimerIcon size={14} aria-hidden="true" />
+                        {t.tools.timer}
+                      </span>
+                    </button>
+                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'stopwatch'} onClick={() => navigate('stopwatch')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
+                        <Gauge size={14} aria-hidden="true" />
+                        {t.tools.stopwatch}
+                      </span>
+                    </button>
+                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'blog'} onClick={() => navigate('blog')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
+                        <BookOpen size={14} aria-hidden="true" />
+                        {t.nav.blog}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -341,7 +397,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {openMenu === 'mobile' && (
-              <div className="header-popover" role="menu" style={{ minWidth: '240px' }}>
+              <div className="header-popover" role="menu" style={{ minWidth: '240px', maxHeight: '75vh', overflowY: 'auto' }}>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'home'} onClick={() => navigate('home')}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Clock size={15} /> {t.nav.home}</span>
                 </button>
@@ -350,6 +406,31 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'compare'} onClick={() => navigate('compare')}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {t.nav.compare}</span>
+                </button>
+                <div className="popover-divider" />
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {language === 'en' ? 'TZ Converter' : 'Conversor (EST/CET)'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Compass size={15} /> {language === 'en' ? 'City Difference' : 'Diferencia Ciudades'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sun size={15} /> {language === 'en' ? 'DST Clock Change' : 'Cambio de Hora (DST)'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Terminal size={15} /> Unix / Epoch</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><CalendarDays size={15} /> {language === 'en' ? 'Date & Business Days' : 'Calculadora Fechas'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Calendar size={15} /> {language === 'en' ? 'Calendar & Holidays' : 'Calendario y Feriados'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Cake size={15} /> {language === 'en' ? 'Age Calculator' : 'Calculadora Edad'}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sunrise size={15} /> {language === 'en' ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}</span>
                 </button>
                 <div className="popover-divider" />
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={() => navigate('alarm')}>

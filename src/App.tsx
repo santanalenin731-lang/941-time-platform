@@ -51,11 +51,43 @@ const BlogListPage = lazy(() =>
 const BlogPostPage = lazy(() =>
   import('./components/BlogPostPage').then((m) => ({ default: m.BlogPostPage }))
 );
+const TzConverter = lazy(() =>
+  import('./components/TzConverter').then((m) => ({ default: m.TzConverter }))
+);
+const CityDifference = lazy(() =>
+  import('./components/CityDifference').then((m) => ({ default: m.CityDifference }))
+);
+const DstTracker = lazy(() =>
+  import('./components/DstTracker').then((m) => ({ default: m.DstTracker }))
+);
+const UnixConverter = lazy(() =>
+  import('./components/UnixConverter').then((m) => ({ default: m.UnixConverter }))
+);
+const DateCalculator = lazy(() =>
+  import('./components/DateCalculator').then((m) => ({ default: m.DateCalculator }))
+);
+const CalendarHolidays = lazy(() =>
+  import('./components/CalendarHolidays').then((m) => ({ default: m.CalendarHolidays }))
+);
+const AgeCalculator = lazy(() =>
+  import('./components/AgeCalculator').then((m) => ({ default: m.AgeCalculator }))
+);
+const SunMoonAstronomy = lazy(() =>
+  import('./components/SunMoonAstronomy').then((m) => ({ default: m.SunMoonAstronomy }))
+);
 
 export type TabType =
   | 'home'
   | 'world-clock'
   | 'compare'
+  | 'tz-converter'
+  | 'city-diff'
+  | 'dst'
+  | 'unix'
+  | 'date-calc'
+  | 'calendar'
+  | 'age'
+  | 'sun-moon'
   | 'stopwatch'
   | 'timer'
   | 'alarm'
@@ -76,6 +108,29 @@ const HASH_TO_TAB: Record<string, TabType> = {
   'meeting-planner': 'compare',
   'compare': 'compare',
   'comparador': 'compare',
+  'tz-converter': 'tz-converter',
+  'converter': 'tz-converter',
+  'convertidor': 'tz-converter',
+  'time-difference': 'city-diff',
+  'diferencia-horaria': 'city-diff',
+  'city-diff': 'city-diff',
+  'dst': 'dst',
+  'cambio-de-hora': 'dst',
+  'unix': 'unix',
+  'epoch': 'unix',
+  'timestamp': 'unix',
+  'date-calculator': 'date-calc',
+  'calculadora-fechas': 'date-calc',
+  'business-days': 'date-calc',
+  'calendar': 'calendar',
+  'calendario': 'calendar',
+  'holidays': 'calendar',
+  'feriados': 'calendar',
+  'age-calculator': 'age',
+  'edad': 'age',
+  'sun-moon': 'sun-moon',
+  'amanecer': 'sun-moon',
+  'astronomy': 'sun-moon',
   'stopwatch': 'stopwatch',
   'cronometro': 'stopwatch',
   'timer': 'timer',
@@ -93,6 +148,14 @@ const TAB_TO_HASH: Record<TabType, string | null> = {
   'home': null,
   'world-clock': 'world-clock',
   'compare': 'meeting-planner',
+  'tz-converter': 'tz-converter',
+  'city-diff': 'time-difference',
+  'dst': 'dst',
+  'unix': 'unix',
+  'date-calc': 'date-calculator',
+  'calendar': 'calendar',
+  'age': 'age-calculator',
+  'sun-moon': 'sun-moon',
   'stopwatch': 'stopwatch',
   'timer': 'timer',
   'alarm': 'alarm',
@@ -307,6 +370,14 @@ const AppContent: React.FC = () => {
       const titles: Record<Exclude<TabType, 'home' | 'blog'>, string> = {
         'world-clock': isEn ? 'World Clock — 9:41 AM' : 'Reloj Mundial — 9:41 AM',
         'compare': isEn ? 'Meeting Planner — 9:41 AM' : 'Comparador Horario — 9:41 AM',
+        'tz-converter': isEn ? 'Time Zone Converter (EST, PST, CET, UTC) — 9:41 AM' : 'Conversor de Husos Horarios (EST, PST, CET, UTC) — 9:41 AM',
+        'city-diff': isEn ? 'City-to-City Time Difference — 9:41 AM' : 'Diferencia Horaria entre Ciudades — 9:41 AM',
+        'dst': isEn ? 'Daylight Saving Time (DST) Countdown — 9:41 AM' : 'Detector de Cambio de Hora (DST) — 9:41 AM',
+        'unix': isEn ? 'Unix Timestamp & Epoch Converter — 9:41 AM' : 'Conversor Unix Timestamp / Epoch — 9:41 AM',
+        'date-calc': isEn ? 'Date & Business Days Calculator — 9:41 AM' : 'Calculadora de Fechas y Días Hábiles — 9:41 AM',
+        'calendar': isEn ? 'Calendar & Public Holidays — 9:41 AM' : 'Calendario y Feriados Oficiales — 9:41 AM',
+        'age': isEn ? 'Exact Age Calculator — 9:41 AM' : 'Calculadora de Edad Exacta — 9:41 AM',
+        'sun-moon': isEn ? 'Sunrise, Golden Hour & Moon Phases — 9:41 AM' : 'Amanecer, Hora Dorada y Fases Lunares — 9:41 AM',
         'stopwatch': isEn ? 'Stopwatch — 9:41 AM' : 'Cronómetro — 9:41 AM',
         'timer': isEn ? 'Timer — 9:41 AM' : 'Temporizador — 9:41 AM',
         'alarm': isEn ? 'Alarm — 9:41 AM' : 'Alarma — 9:41 AM',
@@ -598,6 +669,24 @@ const AppContent: React.FC = () => {
               }
             />
           )}
+
+          {activeTab === 'tz-converter' && <TzConverter is24Hour={is24Hour} />}
+          {activeTab === 'city-diff' && (
+            <CityDifference
+              is24Hour={is24Hour}
+              initialCityA={primaryCity}
+              onOpenInPlanner={(cityIds) => {
+                window.location.hash = `meeting-planner?c=${cityIds.join(',')}`;
+                handleNavigate('compare');
+              }}
+            />
+          )}
+          {activeTab === 'dst' && <DstTracker initialCity={primaryCity} />}
+          {activeTab === 'unix' && <UnixConverter />}
+          {activeTab === 'date-calc' && <DateCalculator />}
+          {activeTab === 'calendar' && <CalendarHolidays />}
+          {activeTab === 'age' && <AgeCalculator />}
+          {activeTab === 'sun-moon' && <SunMoonAstronomy initialCity={primaryCity} />}
 
           {activeTab === 'stopwatch' && <Stopwatch />}
           {activeTab === 'timer' && <Timer tools={timeTools} />}

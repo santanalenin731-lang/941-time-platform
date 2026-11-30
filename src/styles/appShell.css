@@ -44,22 +44,23 @@
 }
 
 .brand-logo-img {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(41, 163, 246, 0.28);
+  box-shadow: 0 2px 10px rgba(41, 163, 246, 0.28);
 }
 
 .brand-wordmark {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  line-height: 1.15;
+  justify-content: center;
+  line-height: 1.2;
   white-space: nowrap;
   min-width: 0;
-  max-width: 200px;
+  max-width: 210px;
   overflow: hidden;
 }
 
@@ -71,6 +72,14 @@
   color: var(--ink-primary);
 }
 
+.brand-tagline {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-secondary);
+}
+
 .brand-tagline,
 .brand-live-time {
   max-width: 100%;
@@ -79,10 +88,11 @@
 }
 
 .brand-live-time {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-clock);
+  font-size: 0.8125rem;
   color: var(--accent-primary);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .header-nav-desktop {
@@ -90,6 +100,18 @@
   align-items: center;
   gap: 0.25rem;
   flex-shrink: 0;
+}
+
+.header-nav-desktop .segmented-control {
+  overflow: visible;
+}
+
+.dropdown-chevron {
+  transition: transform 180ms var(--ease-out-expo);
+}
+
+[aria-expanded="true"] .dropdown-chevron {
+  transform: rotate(180deg);
 }
 
 .header-actions {
@@ -306,9 +328,12 @@
 }
 
 .desk-clock-seconds {
-  font-family: var(--font-mono);
+  font-family: var(--font-clock);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   font-size: clamp(2rem, 7vw, 5.5rem);
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.04em;
   color: var(--accent-primary);
 }
 
@@ -387,11 +412,16 @@
 }
 
 .hero-digits-seconds {
-  font-family: var(--font-mono);
+  font-family: var(--font-clock);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   font-size: clamp(1.75rem, 5vw, 3.6rem);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.04em;
   color: var(--accent-primary);
+  display: inline-block;
+  min-width: 2.3ch;
+  text-align: left;
 }
 
 .hero-period {
@@ -434,10 +464,12 @@
 }
 
 .solar-metric strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-clock);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   font-weight: 600;
   color: var(--ink-primary);
-  font-size: 0.8125rem;
+  font-size: 0.85rem;
 }
 
 /* Pinned Cities Strip */
@@ -504,7 +536,9 @@
 }
 
 .pinned-chip-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-clock);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--ink-primary);

@@ -565,3 +565,141 @@ export function formatCoordinates(lat: number, lng: number): {
     decimal: `${lat.toFixed(2)}°, ${lng.toFixed(2)}°`
   };
 }
+
+/**
+ * Great-circle Haversine distance in kilometers between two lat/lng coordinates.
+ */
+export function haversineDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+/**
+ * Estimate commercial direct flight duration from great-circle distance.
+ */
+export function estimateFlightDuration(distanceKm: number): { hours: number; minutes: number } {
+  if (distanceKm <= 0) return { hours: 0, minutes: 0 };
+  const totalMinutes = Math.round((distanceKm / 840) * 60 + 35);
+  return {
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60
+  };
+}
+
+export function formatOffsetMinutes(offsetMinutes: number): string {
+  const sign = offsetMinutes >= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMinutes);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return m > 0 ? `UTC${sign}${h}:${m.toString().padStart(2, '0')}` : `UTC${sign}${h}`;
+}
+
+export interface DstTransitionInfo {
+  hasDst: boolean;
+  isDstActive: boolean;
+  currentOffsetMinutes: number;
+  standardOffsetMinutes: number;
+  dstOffsetMinutes: number;
+  nextTransition: Date | null;
+  fromOffsetMinutes: number;
+  toOffsetMinutes: number;
+  deltaMinutes: number;
+  direction: 'forward' | 'backward' | null;
+}
+
+/**
+ * Finds the exact next DST transition (to the minute) for any IANA timezone
+ * by scanning forward week-by-week over the next 400 days and binary-searching.
+ */
+export function findNextDstTransition(timezone: string, fromDate: Date = new Date()): DstTransitionInfo {
+  const year = fromDate.getUTCFullYear();
+  const janOffset = getOffsetMinutesForTimezone(timezone, new Date(Date.UTC(year, 0, 15, 12)));
+  const julOffset = getOffsetMinutesForTimezone(timezone, new Date(Date.UTC(year, 6, 15, 12)));
+  const nowOffset = getOffsetMinutesForTimezone(timezone, fromDate);
+
+  const standardOffset = Math.min(janOffset, julOffset);
+  const dstOffset = Math.max(janOffset, julOffset);
+  const hasDst = janOffset !== julOffset;
+  const isDstActive = hasDst && nowOffset > standardOffset;
+
+  if (!hasDst) {
+    return {
+      hasDst: false,
+      isDstActive: false,
+      currentOffsetMinutes: nowOffset,
+      standardOffsetMinutes: nowOffset,
+      dstOffsetMinutes: nowOffset,
+      nextTransition: null,
+      fromOffsetMinutes: nowOffset,
+      toOffsetMinutes: nowOffset,
+      deltaMinutes: 0,
+      direction: null
+    };
+  }
+
+  const STEP_MS = 7 * 24 * 3600 * 1000; // 7 days
+  let low = fromDate.getTime();
+  let high = low;
+  let found = false;
+
+  for (let i = 1; i <= 58; i++) {
+    const probe = low + i * STEP_MS;
+    const probeOffset = getOffsetMinutesForTimezone(timezone, new Date(probe));
+    if (probeOffset !== nowOffset) {
+      high = probe;
+      low = probe - STEP_MS;
+      found = true;
+      break;
+    }
+  }
+
+  if (!found) {
+    return {
+      hasDst,
+      isDstActive,
+      currentOffsetMinutes: nowOffset,
+      standardOffsetMinutes: standardOffset,
+      dstOffsetMinutes: dstOffset,
+      nextTransition: null,
+      fromOffsetMinutes: nowOffset,
+      toOffsetMinutes: nowOffset,
+      deltaMinutes: 0,
+      direction: null
+    };
+  }
+
+  // Binary search down to 1-minute precision
+  while (high - low > 60_000) {
+    const mid = Math.floor((low + high) / 2);
+    const midOffset = getOffsetMinutesForTimezone(timezone, new Date(mid));
+    if (midOffset === nowOffset) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+
+  const transitionDate = new Date(high);
+  const toOffset = getOffsetMinutesForTimezone(timezone, transitionDate);
+  const delta = toOffset - nowOffset;
+
+  return {
+    hasDst: true,
+    isDstActive,
+    currentOffsetMinutes: nowOffset,
+    standardOffsetMinutes: standardOffset,
+    dstOffsetMinutes: dstOffset,
+    nextTransition: transitionDate,
+    fromOffsetMinutes: nowOffset,
+    toOffsetMinutes: toOffset,
+    deltaMinutes: delta,
+    direction: delta > 0 ? 'forward' : 'backward'
+  };
+}

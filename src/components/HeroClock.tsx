@@ -398,17 +398,12 @@ export const HeroClock: React.FC<HeroClockProps> = ({
               src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
               alt="9:41 AM"
               className="brand-logo-img"
-              width={32}
-              height={32}
+              width={34}
+              height={34}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.15 }}>
-              <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--ink-primary)' }}>
-                9:41 AM
-              </span>
-              <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent-primary)', fontWeight: 500 }}>
-                941.am
-              </span>
-            </div>
+            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
+              941.am
+            </span>
           </div>
         </div>
       )}
