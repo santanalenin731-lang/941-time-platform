@@ -94,6 +94,7 @@ export const Header: React.FC<HeaderProps> = ({
     activeTab === 'alarm' ||
     activeTab === 'timer' ||
     activeTab === 'stopwatch' ||
+    activeTab === 'tz-map' ||
     activeTab === 'tz-converter' ||
     activeTab === 'city-diff' ||
     activeTab === 'dst' ||
@@ -192,6 +193,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
                         {language === 'en' ? 'Time Zones & Dev' : 'Zonas y Dev'}
                       </div>
+                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <Globe size={14} aria-hidden="true" />
+                          {language === 'en' ? 'Time Zone Map' : 'Mapa de Husos'}
+                        </span>
+                      </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <ArrowLeftRight size={14} aria-hidden="true" />
@@ -408,6 +415,9 @@ export const Header: React.FC<HeaderProps> = ({
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {t.nav.compare}</span>
                 </button>
                 <div className="popover-divider" />
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Globe size={15} /> {language === 'en' ? 'Time Zone Map' : 'Mapa de Husos'}</span>
+                </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {language === 'en' ? 'TZ Converter' : 'Conversor (EST/CET)'}</span>
                 </button>

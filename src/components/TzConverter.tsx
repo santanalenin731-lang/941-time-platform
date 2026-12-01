@@ -5,6 +5,7 @@ import { getOffsetMinutesForTimezone, formatOffsetMinutes, getCityDstStatus } fr
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 interface TzConverterProps {
   is24Hour: boolean;
@@ -366,6 +367,7 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
           </table>
         </div>
       </div>
+      <ToolGuide toolId="tz-converter" />
     </section>
   );
 };

@@ -4,6 +4,7 @@ import { City, CITIES_DATABASE } from '../data/cities';
 import { getTimeInTimezoneAt, getTimeDifference, getBusinessStatus } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { ToolGuide } from './ToolGuide';
 
 interface WorldClockProps {
   primaryCity: City;
@@ -230,6 +231,7 @@ export const WorldClock: React.FC<WorldClockProps> = ({
           ))}
         </div>
       )}
+      <ToolGuide toolId="world-clock" />
     </section>
   );
 };

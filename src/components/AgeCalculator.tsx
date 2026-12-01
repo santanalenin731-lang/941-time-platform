@@ -4,6 +4,7 @@ import { parseLocalDate } from '../lib/dateAstronomy';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 export const AgeCalculator: React.FC = () => {
   const { language, languageInfo } = useLanguage();
@@ -252,6 +253,7 @@ export const AgeCalculator: React.FC = () => {
           </div>
         </>
       )}
+      <ToolGuide toolId="age" />
     </section>
   );
 };

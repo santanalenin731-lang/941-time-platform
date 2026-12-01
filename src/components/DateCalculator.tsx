@@ -9,6 +9,7 @@ import {
 } from '../lib/dateAstronomy';
 import { useLanguage } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 type CalcMode = 'duration' | 'add-sub' | 'business';
 
@@ -531,6 +532,7 @@ export const DateCalculator: React.FC = () => {
           )}
         </>
       )}
+      <ToolGuide toolId="date-calc" />
     </section>
   );
 };

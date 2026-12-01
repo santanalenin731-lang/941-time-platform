@@ -7,7 +7,8 @@ import {
   getWeekNumber,
   getCityDstStatus
 } from '../lib/timeEngine';
-import { useClock, useClockCalibration } from '../lib/useClock';
+import { useClock } from '../lib/useClock';
+import { AtomicSeal } from './AtomicSeal';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
 
 interface HeroClockProps {
@@ -71,7 +72,6 @@ export const HeroClock: React.FC<HeroClockProps> = ({
   const { language, languageInfo } = useLanguage();
   const isEn = language === 'en';
   const nowTs = useClock();
-  const calibration = useClockCalibration();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
   const [isDeskMode, setIsDeskMode] = useState(false);
@@ -184,14 +184,6 @@ export const HeroClock: React.FC<HeroClockProps> = ({
   const translatedCountry = getTranslatedCountry(city.countryCode, languageInfo.locale, city.country);
   const hhmm = `${timeInfo.hoursStr}:${timeInfo.minutesStr}`;
 
-  const calibrationTitle = calibration.synced
-    ? isEn
-      ? `Calibrated via network time (RTT ${calibration.rttMs}ms, device offset ${calibration.offsetMs >= 0 ? '+' : ''}${calibration.offsetMs}ms)`
-      : `Calibrado con hora de red (RTT ${calibration.rttMs}ms, desfase local ${calibration.offsetMs >= 0 ? '+' : ''}${calibration.offsetMs}ms)`
-    : isEn
-      ? 'Synchronized with local device clock'
-      : 'Sincronizado con el reloj del dispositivo';
-
   return (
     <>
       <section
@@ -205,17 +197,10 @@ export const HeroClock: React.FC<HeroClockProps> = ({
             {translatedCity}
             <span className="hero-country-sub"> · {translatedCountry}</span>
           </h1>
-          <span className="hero-meta-pill" title={calibrationTitle}>
-            <span
-              className="live-dot"
-              style={{ background: calibration.synced ? 'var(--status-open)' : 'var(--accent-primary)' }}
-              aria-hidden="true"
-            />
+          <span className="hero-meta-pill">
             <span>{dstInfo.utcOffsetString}</span>
-            {calibration.synced && (
-              <span style={{ opacity: 0.75 }}>· ±{Math.max(10, Math.round(calibration.rttMs / 2))}ms</span>
-            )}
           </span>
+          <AtomicSeal />
           {onOpenCompare && (
             <>
               <button
@@ -366,10 +351,16 @@ export const HeroClock: React.FC<HeroClockProps> = ({
             </div>
 
             <div className="tabular-nums" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '0.4rem' }}>
+              {/* Signature 9:41 AM brand logo — sized to 80% of the hour digit height, baseline-aligned */}
+              <img
+                src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
+                alt="9:41 AM"
+                className="desk-clock-logo"
+              />
               <span className="desk-clock-digits">{hhmm}</span>
               <span className="desk-clock-seconds">:{timeInfo.secondsStr}</span>
               {!is24Hour && timeInfo.period && (
-                <span className="hero-period" style={{ fontSize: 'clamp(1.5rem, 4vw, 3rem)' }}>
+                <span className="hero-period" style={{ fontSize: 'clamp(1rem, 3.2vw, 3rem)' }}>
                   {timeInfo.period}
                 </span>
               )}
@@ -378,32 +369,6 @@ export const HeroClock: React.FC<HeroClockProps> = ({
             <p style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)', color: 'var(--ink-muted)', marginTop: '1.25rem', textTransform: 'capitalize' }}>
               {timeInfo.dateString}
             </p>
-          </div>
-
-          {/* Signature 9:41 AM Brand Watermark */}
-          <div
-            style={{
-              position: 'fixed',
-              bottom: '2rem',
-              left: '50%',
-              transform: `translate3d(calc(-50% + ${pixelShift.x}px), ${pixelShift.y}px, 0)`,
-              transition: 'transform 1.2s ease',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              opacity: 0.9
-            }}
-          >
-            <img
-              src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-              alt="9:41 AM"
-              className="brand-logo-img"
-              width={34}
-              height={34}
-            />
-            <span className="mono" style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
-              941.am
-            </span>
           </div>
         </div>
       )}

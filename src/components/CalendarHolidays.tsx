@@ -10,6 +10,7 @@ import {
 import { getWeekNumber } from '../lib/timeEngine';
 import { useLanguage } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 function buildMonthGrid(year: number, month0: number): Array<{ isoWeek: number; days: Array<Date | null> }> {
   const firstDay = new Date(year, month0, 1, 12);
@@ -285,6 +286,7 @@ export const CalendarHolidays: React.FC = () => {
           </table>
         </div>
       </div>
+      <ToolGuide toolId="calendar" />
     </section>
   );
 };

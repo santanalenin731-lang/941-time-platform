@@ -2,6 +2,7 @@ import React from 'react';
 import { Play, Pause, RotateCcw, BellRing } from 'lucide-react';
 import { PersistentTimeTools, formatTimerCompact } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
+import { ToolGuide } from './ToolGuide';
 
 const PRESETS_SECONDS = [
   { label: '1m', seconds: 60 },
@@ -153,6 +154,7 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
           ))}
         </div>
       </div>
+      <ToolGuide toolId="timer" />
     </section>
   );
 };

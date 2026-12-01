@@ -257,6 +257,7 @@ export function downloadIcsFile(
  */
 export interface LunarPhaseInfo {
   phaseFraction: number; // 0 = New Moon, 0.25 = First Quarter, 0.5 = Full Moon, 0.75 = Last Quarter
+  phaseIndex: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
   illuminationPercent: number;
   ageDays: number;
   nameEn: string;
@@ -277,28 +278,37 @@ export function getLunarPhase(date: Date = new Date()): LunarPhaseInfo {
 
   let nameEn = 'New Moon';
   let nameEs = 'Luna Nueva';
+  let phaseIndex: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 = 0;
   if (phaseFraction < 0.03 || phaseFraction >= 0.97) {
+    phaseIndex = 0;
     nameEn = 'New Moon';
     nameEs = 'Luna Nueva';
   } else if (phaseFraction < 0.22) {
+    phaseIndex = 1;
     nameEn = 'Waxing Crescent';
     nameEs = 'Luna Creciente';
   } else if (phaseFraction < 0.28) {
+    phaseIndex = 2;
     nameEn = 'First Quarter';
     nameEs = 'Cuarto Creciente';
   } else if (phaseFraction < 0.47) {
+    phaseIndex = 3;
     nameEn = 'Waxing Gibbous';
     nameEs = 'Gibosa Creciente';
   } else if (phaseFraction < 0.53) {
+    phaseIndex = 4;
     nameEn = 'Full Moon';
     nameEs = 'Luna Llena';
   } else if (phaseFraction < 0.72) {
+    phaseIndex = 5;
     nameEn = 'Waning Gibbous';
     nameEs = 'Gibosa Menguante';
   } else if (phaseFraction < 0.78) {
+    phaseIndex = 6;
     nameEn = 'Last Quarter';
     nameEs = 'Cuarto Menguante';
   } else {
+    phaseIndex = 7;
     nameEn = 'Waning Crescent';
     nameEs = 'Luna Menguante';
   }
@@ -308,6 +318,7 @@ export function getLunarPhase(date: Date = new Date()): LunarPhaseInfo {
 
   return {
     phaseFraction,
+    phaseIndex,
     illuminationPercent,
     ageDays: Math.round(ageDays * 10) / 10,
     nameEn,
@@ -387,5 +398,154 @@ export function calculatePhotographyWindows(
     goldenHourMorning: `${fmt(sunrise)} – ${fmt(goldEndMorning)}`,
     goldenHourEvening: `${fmt(goldStartEvening)} – ${fmt(sunset)}`,
     blueHourEvening: `${fmt(sunset)} – ${fmt(civilDusk)}`
+  };
+}
+
+export interface LunarCycleMilestones {
+  newMoon: Date;
+  firstQuarter: Date;
+  fullMoon: Date;
+  lastQuarter: Date;
+  cycleProgress: number; // 0..1
+}
+
+export function getLunarCycleMilestones(date: Date = new Date()): LunarCycleMilestones {
+  const daysSinceRef = (date.getTime() - KNOWN_NEW_MOON_UTC) / 86_400_000;
+  const cycleIndex = Math.floor(daysSinceRef / SYNODIC_MONTH);
+  const cycleStartMs = KNOWN_NEW_MOON_UTC + cycleIndex * SYNODIC_MONTH * 86_400_000;
+  const cycleProgress = ((daysSinceRef / SYNODIC_MONTH) % 1 + 1) % 1;
+
+  return {
+    newMoon: new Date(cycleStartMs),
+    firstQuarter: new Date(cycleStartMs + 0.25 * SYNODIC_MONTH * 86_400_000),
+    fullMoon: new Date(cycleStartMs + 0.5 * SYNODIC_MONTH * 86_400_000),
+    lastQuarter: new Date(cycleStartMs + 0.75 * SYNODIC_MONTH * 86_400_000),
+    cycleProgress
+  };
+}
+
+export interface LunarDistanceInfo {
+  distanceKm: number;
+  isSupermoon: boolean;
+  isMicromoon: boolean;
+  fullMoonMonthIndex: number; // 0..11
+}
+
+export function getLunarDistanceInfo(date: Date = new Date()): LunarDistanceInfo {
+  const rad = Math.PI / 180;
+  const d = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86_400_000;
+  // Mean anomaly of Moon (M) and Sun (Ms), mean elongation (D)
+  const M = (134.963 + 13.064993 * d) * rad;
+  const D = (297.85 + 12.190749 * d) * rad;
+  const distanceKm = Math.round(385000 - 20905 * Math.cos(M) - 3699 * Math.cos(2 * D - M));
+  const phase = getLunarPhase(date);
+  const isSupermoon = distanceKm <= 362000 && phase.illuminationPercent >= 88;
+  const isMicromoon = distanceKm >= 403500 && phase.illuminationPercent >= 88;
+  return {
+    distanceKm,
+    isSupermoon,
+    isMicromoon,
+    fullMoonMonthIndex: phase.nextFullMoon.getUTCMonth()
+  };
+}
+
+function getMoonAltitudeDeg(latDeg: number, lngDeg: number, utcMs: number): number {
+  const rad = Math.PI / 180;
+  const d = (utcMs - Date.UTC(2000, 0, 1, 12, 0, 0)) / 86_400_000;
+
+  // Low-precision lunar ecliptic coordinates (Schlyter)
+  const L = (218.316 + 13.176396 * d) * rad;
+  const M = (134.963 + 13.064993 * d) * rad;
+  const F = (93.272 + 13.22935 * d) * rad;
+
+  const lon = L + 6.289 * rad * Math.sin(M);
+  const lat = 5.128 * rad * Math.sin(F);
+  const eps = (23.4393 - 3.563e-7 * d) * rad;
+
+  const ra = Math.atan2(
+    Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps),
+    Math.cos(lon)
+  );
+  const dec = Math.asin(
+    Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon)
+  );
+
+  // Greenwich Mean Sidereal Time
+  const gmstDeg = 280.46061837 + 360.98564736629 * d;
+  const lstRad = (gmstDeg + lngDeg) * rad;
+  const ha = lstRad - ra;
+  const phi = latDeg * rad;
+
+  const sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha);
+  return Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad;
+}
+
+export interface MoonRiseSetInfo {
+  moonrise: string;
+  moonset: string;
+  isMoonUp: boolean;
+  darkSkyWindow: string | null;
+}
+
+export function calculateMoonTimes(
+  lat: number,
+  lng: number,
+  offsetMinutes: number,
+  date: Date = new Date(),
+  is24Hour: boolean = false
+): MoonRiseSetInfo {
+  // Local midnight in UTC ms
+  const localWallMs = date.getTime() + offsetMinutes * 60_000;
+  const localMidnightWall = Math.floor(localWallMs / 86_400_000) * 86_400_000;
+  const localMidnightUtc = localMidnightWall - offsetMinutes * 60_000;
+
+  const formatMin = (mins: number): string => {
+    const norm = ((Math.round(mins) % 1440) + 1440) % 1440;
+    const h = Math.floor(norm / 60);
+    const m = norm % 60;
+    if (is24Hour) return `${pad2(h)}:${pad2(m)}`;
+    const period = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${pad2(m)} ${period}`;
+  };
+
+  // Apparent lunar horizon (~ +0.125 deg after refraction/parallax)
+  const horizon = 0.125;
+  let moonriseMin: number | null = null;
+  let moonsetMin: number | null = null;
+
+  let prevAlt = getMoonAltitudeDeg(lat, lng, localMidnightUtc) - horizon;
+  for (let m = 10; m <= 1440; m += 10) {
+    const alt = getMoonAltitudeDeg(lat, lng, localMidnightUtc + m * 60_000) - horizon;
+    if (prevAlt <= 0 && alt > 0 && moonriseMin === null) {
+      const frac = -prevAlt / (alt - prevAlt);
+      moonriseMin = (m - 10) + frac * 10;
+    } else if (prevAlt > 0 && alt <= 0 && moonsetMin === null) {
+      const frac = prevAlt / (prevAlt - alt);
+      moonsetMin = (m - 10) + frac * 10;
+    }
+    prevAlt = alt;
+  }
+
+  const isMoonUp = getMoonAltitudeDeg(lat, lng, date.getTime()) > horizon;
+
+  // Dark sky window: evening/night hours (after 20:00 or before 05:00) when Moon is below horizon or < 15% lit
+  const phase = getLunarPhase(date);
+  let darkSkyWindow: string | null = null;
+  if (phase.illuminationPercent < 15) {
+    darkSkyWindow = is24Hour ? '20:00 – 04:30' : '8:00 PM – 4:30 AM';
+  } else if (moonsetMin !== null && moonsetMin >= 1200) {
+    darkSkyWindow = `${formatMin(moonsetMin)} – ${is24Hour ? '04:30' : '4:30 AM'}`;
+  } else if (moonriseMin !== null && moonriseMin >= 1260) {
+    darkSkyWindow = `${is24Hour ? '20:00' : '8:00 PM'} – ${formatMin(moonriseMin)}`;
+  } else if (moonsetMin !== null && moonsetMin <= 240) {
+    darkSkyWindow = `${formatMin(moonsetMin)} – ${is24Hour ? '04:30' : '4:30 AM'}`;
+  }
+
+  return {
+    moonrise: moonriseMin !== null ? formatMin(moonriseMin) : '--:--',
+    moonset: moonsetMin !== null ? formatMin(moonsetMin) : '--:--',
+    isMoonUp,
+    darkSkyWindow
   };
 }

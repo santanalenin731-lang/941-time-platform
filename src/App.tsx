@@ -75,11 +75,15 @@ const AgeCalculator = lazy(() =>
 const SunMoonAstronomy = lazy(() =>
   import('./components/SunMoonAstronomy').then((m) => ({ default: m.SunMoonAstronomy }))
 );
+const TimeZoneMap = lazy(() =>
+  import('./components/TimeZoneMap').then((m) => ({ default: m.TimeZoneMap }))
+);
 
 export type TabType =
   | 'home'
   | 'world-clock'
   | 'compare'
+  | 'tz-map'
   | 'tz-converter'
   | 'city-diff'
   | 'dst'
@@ -108,6 +112,9 @@ const HASH_TO_TAB: Record<string, TabType> = {
   'meeting-planner': 'compare',
   'compare': 'compare',
   'comparador': 'compare',
+  'time-zone-map': 'tz-map',
+  'tz-map': 'tz-map',
+  'mapa-husos': 'tz-map',
   'tz-converter': 'tz-converter',
   'converter': 'tz-converter',
   'convertidor': 'tz-converter',
@@ -148,6 +155,7 @@ const TAB_TO_HASH: Record<TabType, string | null> = {
   'home': null,
   'world-clock': 'world-clock',
   'compare': 'meeting-planner',
+  'tz-map': 'time-zone-map',
   'tz-converter': 'tz-converter',
   'city-diff': 'time-difference',
   'dst': 'dst',
@@ -370,6 +378,7 @@ const AppContent: React.FC = () => {
       const titles: Record<Exclude<TabType, 'home' | 'blog'>, string> = {
         'world-clock': isEn ? 'World Clock — 9:41 AM' : 'Reloj Mundial — 9:41 AM',
         'compare': isEn ? 'Meeting Planner — 9:41 AM' : 'Comparador Horario — 9:41 AM',
+        'tz-map': isEn ? 'World Time Zone Map — 9:41 AM' : 'Mapa de Husos Horarios — 9:41 AM',
         'tz-converter': isEn ? 'Time Zone Converter (EST, PST, CET, UTC) — 9:41 AM' : 'Conversor de Husos Horarios (EST, PST, CET, UTC) — 9:41 AM',
         'city-diff': isEn ? 'City-to-City Time Difference — 9:41 AM' : 'Diferencia Horaria entre Ciudades — 9:41 AM',
         'dst': isEn ? 'Daylight Saving Time (DST) Countdown — 9:41 AM' : 'Detector de Cambio de Hora (DST) — 9:41 AM',
@@ -670,6 +679,13 @@ const AppContent: React.FC = () => {
             />
           )}
 
+          {activeTab === 'tz-map' && (
+            <TimeZoneMap
+              is24Hour={is24Hour}
+              activeCity={primaryCity}
+              onSelectCity={(c, src) => handleSelectCity(c, src)}
+            />
+          )}
           {activeTab === 'tz-converter' && <TzConverter is24Hour={is24Hour} />}
           {activeTab === 'city-diff' && (
             <CityDifference

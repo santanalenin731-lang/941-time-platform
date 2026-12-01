@@ -12,6 +12,7 @@ import {
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 interface CityDifferenceProps {
   is24Hour: boolean;
@@ -403,6 +404,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
           </table>
         </div>
       </div>
+      <ToolGuide toolId="city-diff" />
     </section>
   );
 };

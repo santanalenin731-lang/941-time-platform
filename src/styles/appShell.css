@@ -308,6 +308,8 @@
   justify-content: center;
   padding: 2rem;
   text-align: center;
+  /* Sized so logo + HH:MM + :SS + AM/PM always fit, even with two-digit hours (10/11/12) on small phones */
+  --desk-digit-size: clamp(3.25rem, 16.8vw, 17rem);
   animation: modalEnter 220ms var(--ease-out-expo) both;
 }
 
@@ -320,18 +322,29 @@
 
 .desk-clock-digits {
   font-family: var(--font-clock);
-  font-size: clamp(5rem, 22vw, 17rem);
+  font-size: var(--desk-digit-size);
   font-weight: 700;
   letter-spacing: -0.055em;
   line-height: 0.92;
   color: var(--ink-primary);
 }
 
+/* Brand logo beside the desk clock: exact same Y-axis height as the rendered digit glyphs (~0.73em of JetBrains Mono font-size) */
+.desk-clock-logo {
+  width: calc(var(--desk-digit-size) * 0.73);
+  height: calc(var(--desk-digit-size) * 0.73);
+  margin-right: clamp(0.75rem, 2.5vw, 2.25rem);
+  border-radius: 22%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 6px 28px rgba(41, 163, 246, 0.3);
+}
+
 .desk-clock-seconds {
   font-family: var(--font-clock);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
-  font-size: clamp(2rem, 7vw, 5.5rem);
+  font-size: clamp(1.4rem, 5.5vw, 5.5rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   color: var(--accent-primary);
@@ -343,6 +356,8 @@
 }
 
 .hero-location-row {
+  position: relative;
+  z-index: 30;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -386,6 +401,253 @@
   background: var(--accent-primary);
   display: inline-block;
   animation: pulse 2s ease-in-out infinite;
+}
+
+/* Sello Atómico (9:41 Atomic Time Seal & Deviation Gauge Panel) */
+.atomic-seal-wrap {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+}
+
+.atomic-seal {
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.atomic-seal[data-status="synced"] {
+  color: var(--accent-primary);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.atomic-seal[data-status="syncing"] {
+  color: var(--ink-secondary);
+}
+
+.atomic-seal[data-status="device"] {
+  color: var(--ink-muted);
+}
+
+.atomic-seal:hover {
+  border-color: var(--accent-primary);
+}
+
+.atomic-seal-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+.atomic-seal-tick {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-primary);
+  pointer-events: none;
+  animation: atomicTick 900ms var(--ease-out-expo) forwards;
+}
+
+@keyframes atomicTick {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.atomic-seal-acc {
+  opacity: 0.78;
+  font-size: 0.7rem;
+}
+
+.atomic-panel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 2rem));
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-modal);
+  z-index: 40;
+  text-align: left;
+  animation: modalEnter 180ms var(--ease-out-expo) both;
+}
+
+[dir="rtl"] .atomic-panel {
+  text-align: right;
+}
+
+.atomic-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+}
+
+.atomic-panel-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-border);
+  flex-shrink: 0;
+}
+
+.atomic-panel-badge[data-status="device"] {
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border-color: var(--border-subtle);
+}
+
+.atomic-panel-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.atomic-panel-verdict {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0 0 0.75rem;
+}
+
+.atomic-panel-verdict[data-exact="true"] {
+  color: var(--status-open);
+}
+
+.atomic-gauge {
+  margin-bottom: 0.9rem;
+}
+
+.atomic-gauge-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  overflow: visible;
+}
+
+.atomic-gauge-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+}
+
+.atomic-gauge-zero {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--border-strong);
+  border-radius: 1px;
+}
+
+.atomic-gauge-marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 2px solid var(--surface-card);
+  box-shadow: 0 0 0 1px var(--accent-border);
+  transform: translate(-50%, -50%);
+  transition: left var(--transition-smooth);
+}
+
+.atomic-gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.atomic-panel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem 0.75rem;
+  margin: 0 0 0.8rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.atomic-panel-grid dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 0.1rem;
+}
+
+.atomic-panel-grid dd {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.atomic-panel-foot {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.55rem;
+}
+
+.atomic-resync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.7rem;
+}
+
+.atomic-spin {
+  animation: atomicSpin 900ms linear infinite;
+}
+
+@keyframes atomicSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.atomic-panel-note {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atomic-seal-tick,
+  .atomic-spin {
+    animation: none;
+  }
 }
 
 .hero-clock-display {
@@ -885,5 +1147,604 @@
   .app-footer-inner {
     grid-template-columns: 1fr;
     gap: 1.75rem;
+  }
+}
+
+/* ── Flat 2D Time Zone Map Page (B4) ──────────────────────────────────── */
+.tzmap-section {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto 3.5rem;
+  padding: 1.5rem 1.25rem 0;
+}
+
+.tzmap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.tzmap-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  margin: 0 0 0.3rem;
+}
+
+.tzmap-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+.tzmap-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tzmap-readout-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.tzmap-readout-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.tzmap-band-badge {
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.tzmap-band-clock {
+  font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.tzmap-band-date {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  text-transform: capitalize;
+}
+
+.tzmap-hint {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.tzmap-frame {
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+
+.tzmap-ruler {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tzmap-ruler-cell {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.tzmap-ruler-cell:hover {
+  color: var(--accent-primary);
+  background: var(--surface-hover);
+}
+
+.tzmap-ruler-cell[data-active="true"] {
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+}
+
+.tzmap-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  cursor: crosshair;
+}
+
+.tzmap-cities-block {
+  margin-top: 0.5rem;
+}
+
+.tzmap-cities-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin: 0 0 0.85rem;
+}
+
+.tzmap-empty {
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.tzmap-cities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.tzmap-city-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tzmap-city-card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.tzmap-city-card[data-active="true"] {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.tzmap-city-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tzmap-city-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+.tzmap-city-offset {
+  font-size: 0.72rem;
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.tzmap-city-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.tzmap-city-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+}
+
+.tzmap-city-time {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.tzmap-city-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+@media (max-width: 640px) {
+  .tzmap-ruler-cell {
+    font-size: 0.52rem;
+    padding: 0.28rem 0;
+  }
+}
+
+/* ── Editorial Tool Guide (Below-the-fold SEO & Clarity) ──────────────── */
+.tool-guide {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+  text-align: left;
+}
+
+[dir="rtl"] .tool-guide {
+  text-align: right;
+}
+
+.tool-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.65rem;
+}
+
+.tool-guide-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.tool-guide-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.tool-guide-summary {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.tool-guide-points {
+  margin: 0 0 1.1rem;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.tool-guide-points li::marker {
+  color: var(--accent-primary);
+}
+
+.tool-guide-faqs {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.95rem;
+}
+
+.tool-guide-faq {
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 0.65rem 0.9rem;
+}
+
+.tool-guide-faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.tool-guide-faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.tool-guide-chevron {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.tool-guide-faq[open] .tool-guide-chevron {
+  transform: rotate(180deg);
+  color: var(--accent-primary);
+}
+
+.tool-guide-faq-a {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+/* ── 3D Meridian Night Lunar Showcase ───────────────────────────────────── */
+.moon-showcase {
+  border-radius: var(--radius-xl);
+  background-color: #061426;
+  background-image: radial-gradient(circle at 22% 45%, rgba(88, 188, 255, 0.16) 0%, rgba(6, 20, 38, 0.96) 62%);
+  border: 1px solid rgba(88, 188, 255, 0.22);
+  padding: 1.6rem;
+  margin-bottom: 1.25rem;
+  color: #f0f6fc;
+  box-shadow: 0 18px 46px -14px rgba(6, 20, 38, 0.45);
+}
+
+.moon-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 260px) 1fr;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.moon-stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.moon-3d-stage {
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+.moon-3d-fallback {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e2e8f0, #0f223d);
+}
+
+.moon-stage-hint {
+  font-size: 0.72rem;
+  color: #7e9bb8;
+  text-align: center;
+}
+
+.moon-info-col {
+  min-width: 0;
+}
+
+.moon-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.moon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: rgba(88, 188, 255, 0.14);
+  border: 1px solid rgba(88, 188, 255, 0.32);
+  color: #58bcff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.moon-pill-subtle {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #9bb4ce;
+}
+
+.moon-pill-super {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fbbf24;
+}
+
+.moon-phase-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #f0f6fc;
+}
+
+.moon-phase-meta {
+  margin: 0.3rem 0 1.05rem;
+  font-size: 0.85rem;
+  color: #85ceff;
+}
+
+.moon-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.moon-telemetry-card {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: rgba(17, 36, 62, 0.72);
+  border: 1px solid rgba(88, 188, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.moon-telemetry-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7e9bb8;
+}
+
+.moon-telemetry-val {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #f0f6fc;
+}
+
+.moon-sim-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.moon-sim-btn,
+.moon-sim-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: rgba(88, 188, 255, 0.14);
+  border: 1px solid rgba(88, 188, 255, 0.32);
+  color: #58bcff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moon-sim-reset {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #9bb4ce;
+}
+
+.moon-sim-slider {
+  flex: 1 1 150px;
+  accent-color: #58bcff;
+  cursor: pointer;
+}
+
+.moon-timeline {
+  margin-top: 1.4rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgba(88, 188, 255, 0.14);
+}
+
+.moon-timeline-track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+  margin-bottom: 0.75rem;
+}
+
+.moon-timeline-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #0284c7, #58bcff);
+}
+
+.moon-timeline-dot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #58bcff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px rgba(88, 188, 255, 0.75);
+}
+
+.moon-timeline-labels {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.moon-milestone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.moon-milestone-name {
+  font-size: 0.75rem;
+  color: #9bb4ce;
+}
+
+.moon-milestone-date {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f0f6fc;
+}
+
+@media (max-width: 720px) {
+  .moon-showcase-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .moon-badges-row {
+    justify-content: center;
+  }
+  .moon-telemetry-grid {
+    text-align: left;
+  }
+  .moon-timeline-labels {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
   }
 }

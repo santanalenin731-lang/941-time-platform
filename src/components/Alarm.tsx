@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlarmClock, Plus, Trash2, BellRing, Volume2 } from 'lucide-react';
 import { PersistentTimeTools } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
+import { ToolGuide } from './ToolGuide';
 
 interface AlarmProps {
   is24Hour: boolean;
@@ -285,6 +286,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
           ))}
         </div>
       )}
+      <ToolGuide toolId="alarm" />
     </section>
   );
 };

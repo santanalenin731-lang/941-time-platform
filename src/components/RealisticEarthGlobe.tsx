@@ -48,6 +48,8 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
   const prevPointerRef = useRef({ x: 0, y: 0 });
   const isSimulatingRef = useRef(false);
   const simOffsetHoursRef = useRef(0);
+  const cityRef = useRef<City>(city);
+  cityRef.current = city;
 
   const pinGroupRef = useRef<THREE.Group | null>(null);
   const sunDirRef = useRef<THREE.Vector3>(new THREE.Vector3(1, 0, 0));
@@ -167,7 +169,8 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
           vec3 sunLocal = normalize(uSunDir);
 
           float sunDot = dot(localN, sunLocal);
-          float dayFactor = smoothstep(-0.18, 0.24, sunDot);
+          // Tighter transition so the day/night boundary reads clearly
+          float dayFactor = smoothstep(-0.06, 0.10, sunDot);
 
           // Distinguish landmasses (vegetation, desert, snow) from ocean in Blue Marble texture
           float luma = dot(tex, vec3(0.299, 0.587, 0.114));
@@ -191,18 +194,23 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
           float spec = pow(max(dot(viewN, halfVec), 0.0), 28.0) * (1.0 - landMask) * smoothstep(0.0, 0.35, sunDot);
           dayColor += vec3(0.55, 0.78, 1.0) * spec * 0.26;
 
-          // Legible moonlit night side: deep sapphire oceans & clearly visible slate-blue continents
-          vec3 nightOcean = vec3(0.075, 0.155, 0.285) + tex * vec3(0.18, 0.26, 0.38);
-          vec3 nightLand = vec3(0.19, 0.30, 0.43) + tex * vec3(0.42, 0.48, 0.44);
-          float nightRelief = 0.82 + 0.22 * max(dot(viewN, normalize(vec3(0.15, 0.25, 1.0))), 0.0);
+          // Dark moonlit night side: deep navy oceans & dim (but still readable) continents
+          vec3 nightOcean = vec3(0.012, 0.028, 0.065) + tex * vec3(0.04, 0.06, 0.10);
+          vec3 nightLand = vec3(0.045, 0.075, 0.120) + tex * vec3(0.16, 0.18, 0.20);
+          float nightRelief = 0.85 + 0.15 * max(dot(viewN, normalize(vec3(0.15, 0.25, 1.0))), 0.0);
           vec3 nightColor = mix(nightOcean, nightLand, landMask) * nightRelief;
+
+          // Subtle warm "city glow" speckle on night-side land for extra contrast
+          float glowNoise = fract(sin(dot(floor(vUv * vec2(900.0, 450.0)), vec2(12.9898, 78.233))) * 43758.5453);
+          float cityGlow = step(0.985, glowNoise) * landMask * (1.0 - dayFactor) * smoothstep(0.25, 0.6, luma + 0.2);
+          nightColor += vec3(1.0, 0.72, 0.35) * cityGlow * 0.55;
 
           // Blend day and night across the real-time solar terminator
           vec3 color = mix(nightColor, dayColor, dayFactor);
 
-          // Warm amber/peach atmospheric twilight band right along the terminator
-          float twilight = exp(-pow(sunDot * 5.2, 2.0));
-          color += vec3(0.42, 0.20, 0.08) * twilight * (0.32 + 0.25 * landMask);
+          // Warm amber twilight band right along the terminator (narrower & brighter)
+          float twilight = exp(-pow(sunDot * 9.0, 2.0));
+          color += vec3(0.55, 0.26, 0.08) * twilight * (0.38 + 0.25 * landMask);
 
           // Soft sky-blue atmospheric Fresnel limb glow
           float fresnel = pow(1.0 - max(dot(viewDir, viewN), 0.0), 3.0);
@@ -445,6 +453,14 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
   const handlePointerUp = (e: React.PointerEvent) => {
     isDraggingRef.current = false;
     setIsDragging(false);
+    // Snap back: re-anchor the globe on the selected city (shortest path)
+    const { rotY: anchorY, rotX: anchorX } = getTargetAngles(cityRef.current);
+    let diffY = (anchorY - rotYRef.current) % (2 * Math.PI);
+    if (diffY > Math.PI) diffY -= 2 * Math.PI;
+    if (diffY < -Math.PI) diffY += 2 * Math.PI;
+    targetRotYRef.current = rotYRef.current + diffY;
+    targetRotXRef.current = anchorX;
+    velocityRef.current = { x: 0, y: 0 };
     try {
       (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, Flag } from 'lucide-react';
 import { useLanguage } from '../lib/i18n.tsx';
+import { ToolGuide } from './ToolGuide';
 
 function formatStopwatch(ms: number) {
   const totalCs = Math.floor(ms / 10);
@@ -160,6 +161,7 @@ export const Stopwatch: React.FC = () => {
           })}
         </div>
       )}
+      <ToolGuide toolId="stopwatch" />
     </section>
   );
 };

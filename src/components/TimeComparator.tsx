@@ -23,6 +23,7 @@ import {
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
 import '../styles/comparator.css';
+import { ToolGuide } from './ToolGuide';
 
 interface TimeComparatorProps {
   initialCityA: City;
@@ -509,6 +510,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
           {cities.length} / 4 {isEn ? 'cities active' : 'ciudades activas'}
         </span>
       </div>
+      <ToolGuide toolId="compare" />
     </section>
   );
 };

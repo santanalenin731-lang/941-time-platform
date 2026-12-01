@@ -3,6 +3,7 @@ import { Terminal, Copy, Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
 import '../styles/tools.css';
+import { ToolGuide } from './ToolGuide';
 
 type DetectedUnit = 'seconds' | 'milliseconds' | 'microseconds' | 'nanoseconds';
 
@@ -314,6 +315,7 @@ export const UnixConverter: React.FC = () => {
           ))}
         </div>
       </div>
+      <ToolGuide toolId="unix" />
     </section>
   );
 };
