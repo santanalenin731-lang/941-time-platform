@@ -13,8 +13,8 @@ export const firebaseConfig = {
   projectId: env.VITE_FIREBASE_PROJECT_ID || "platform-941-app",
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "platform-941-app.firebasestorage.app",
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "1018514208706",
-  appId: env.VITE_FIREBASE_APP_ID || "1:1018514208706:web:eb4e290de123d13446885b",
-  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-8X2ESZZSR7"
+  appId: env.VITE_FIREBASE_APP_ID || "1:1018514208706:web:c676c87a9995a31746885b",
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-Y4XBSHCLV8"
 };
 
 // Inicialización segura de la aplicación Firebase
