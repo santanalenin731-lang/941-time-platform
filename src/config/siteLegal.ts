@@ -14,7 +14,7 @@ export const SITE_LEGAL_CONFIG = {
    * Get one for free at https://web3forms.com/ using your final email.
    * When empty, the contact form falls back to opening the user's mail client (`mailto:`).
    */
-  web3formsAccessKey: '',
+  web3formsAccessKey: '07cf2813-1e33-453b-a0de-966277545e92',
   editorialLead: {
     es: 'Equipo Editorial y de Ingeniería de Time 941',
     en: 'Time 941 Editorial & Engineering Team',
