@@ -31,6 +31,9 @@ interface AtomicStrings {
   note: string;
   deviceNote: string;
   open: string;
+  secUnit: string;
+  minUnit: string;
+  msUnit: string;
 }
 
 const STRINGS: Record<LanguageCode, AtomicStrings> = {
@@ -53,9 +56,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `hace ${s}`,
     justNow: 'ahora mismo',
     resync: 'Volver a sincronizar',
-    note: 'Servidores NTP referenciados a relojes atómicos y GPS. Todas las horas de 9:41 se calculan con esta referencia.',
+    note: 'Servidores NTP referenciados a relojes atómicos y GPS. Todas las horas de Time 941 se calculan con esta referencia.',
     deviceNote: 'Mostrando la hora de tu dispositivo. Reintentaremos la sincronización automáticamente.',
-    open: 'Ver detalles de la hora atómica'
+    open: 'Ver detalles de la hora atómica',
+    secUnit: 's',
+    minUnit: 'min',
+    msUnit: 'ms'
   },
   en: {
     seal: 'Atomic time',
@@ -76,9 +82,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s} ago`,
     justNow: 'just now',
     resync: 'Sync again',
-    note: 'NTP servers referenced to atomic clocks and GPS. Every time on 9:41 is computed from this reference.',
+    note: 'NTP servers referenced to atomic clocks and GPS. Every time on Time 941 is computed from this reference.',
     deviceNote: 'Showing your device time. We will retry synchronization automatically.',
-    open: 'Show atomic time details'
+    open: 'Show atomic time details',
+    secUnit: 's',
+    minUnit: 'min',
+    msUnit: 'ms'
   },
   pt: {
     seal: 'Hora atômica',
@@ -99,9 +108,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `há ${s}`,
     justNow: 'agora mesmo',
     resync: 'Sincronizar novamente',
-    note: 'Servidores NTP referenciados a relógios atômicos e GPS. Todos os horários do 9:41 são calculados com esta referência.',
+    note: 'Servidores NTP referenciados a relógios atômicos e GPS. Todos os horários do Time 941 são calculados com esta referência.',
     deviceNote: 'Exibindo a hora do seu dispositivo. Tentaremos sincronizar novamente de forma automática.',
-    open: 'Ver detalhes da hora atômica'
+    open: 'Ver detalhes da hora atômica',
+    secUnit: 's',
+    minUnit: 'min',
+    msUnit: 'ms'
   },
   fr: {
     seal: 'Heure atomique',
@@ -122,9 +134,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `il y a ${s}`,
     justNow: "à l'instant",
     resync: 'Resynchroniser',
-    note: "Serveurs NTP référencés sur des horloges atomiques et le GPS. Toutes les heures de 9:41 sont calculées à partir de cette référence.",
+    note: "Serveurs NTP référencés sur des horloges atomiques et le GPS. Toutes les heures de Time 941 sont calculées à partir de cette référence.",
     deviceNote: "Affichage de l'heure de votre appareil. Nous réessaierons la synchronisation automatiquement.",
-    open: "Voir les détails de l'heure atomique"
+    open: "Voir les détails de l'heure atomique",
+    secUnit: 's',
+    minUnit: 'min',
+    msUnit: 'ms'
   },
   ru: {
     seal: 'Атомное время',
@@ -145,9 +160,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s} назад`,
     justNow: 'только что',
     resync: 'Синхронизировать снова',
-    note: 'NTP-серверы, привязанные к атомным часам и GPS. Всё время на 9:41 рассчитывается по этому эталону.',
+    note: 'NTP-серверы, привязанные к атомным часам и GPS. Всё время на Time 941 рассчитывается по этому эталону.',
     deviceNote: 'Показано время вашего устройства. Мы автоматически повторим синхронизацию.',
-    open: 'Подробности атомного времени'
+    open: 'Подробности атомного времени',
+    secUnit: 'с',
+    minUnit: 'мин',
+    msUnit: 'мс'
   },
   zh: {
     seal: '原子时间',
@@ -168,9 +186,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s}前`,
     justNow: '刚刚',
     resync: '重新同步',
-    note: '以原子钟和 GPS 为基准的 NTP 服务器。9:41 上的所有时间均依据此基准计算。',
+    note: '以原子钟和 GPS 为基准的 NTP 服务器。Time 941 上的所有时间均依据此基准计算。',
     deviceNote: '正在显示您设备的时间。我们将自动重试同步。',
-    open: '查看原子时间详情'
+    open: '查看原子时间详情',
+    secUnit: '秒',
+    minUnit: '分钟',
+    msUnit: '毫秒'
   },
   ja: {
     seal: '原子時刻',
@@ -191,9 +212,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s}前`,
     justNow: 'たった今',
     resync: '再同期',
-    note: '原子時計と GPS を基準とする NTP サーバー。9:41 のすべての時刻はこの基準で計算されます。',
+    note: '原子時計と GPS を基準とする NTP サーバー。Time 941 のすべての時刻はこの基準で計算されます。',
     deviceNote: '端末の時刻を表示しています。自動的に再同期を試みます。',
-    open: '原子時刻の詳細を表示'
+    open: '原子時刻の詳細を表示',
+    secUnit: '秒',
+    minUnit: '分',
+    msUnit: 'ミリ秒'
   },
   ar: {
     seal: 'التوقيت الذري',
@@ -214,9 +238,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `منذ ${s}`,
     justNow: 'الآن',
     resync: 'إعادة المزامنة',
-    note: 'خوادم NTP مرجعها الساعات الذرية ونظام GPS. تُحسب جميع الأوقات في 9:41 وفق هذا المرجع.',
+    note: 'خوادم NTP مرجعها الساعات الذرية ونظام GPS. تُحسب جميع الأوقات في Time 941 وفق هذا المرجع.',
     deviceNote: 'يتم عرض وقت جهازك. سنعيد محاولة المزامنة تلقائيًا.',
-    open: 'عرض تفاصيل التوقيت الذري'
+    open: 'عرض تفاصيل التوقيت الذري',
+    secUnit: 'ث',
+    minUnit: 'د',
+    msUnit: 'مللي ثانية'
   },
   hi: {
     seal: 'परमाणु समय',
@@ -237,9 +264,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s} पहले`,
     justNow: 'अभी',
     resync: 'फिर से सिंक करें',
-    note: 'परमाणु घड़ियों और GPS से संदर्भित NTP सर्वर। 9:41 पर हर समय इसी संदर्भ से गणना किया जाता है।',
+    note: 'परमाणु घड़ियों और GPS पर आधारित NTP सर्वर। Time 941 पर दिखाया जाने वाला हर समय इसी संदर्भ से परिकलित होता है।',
     deviceNote: 'आपके डिवाइस का समय दिखाया जा रहा है। हम स्वचालित रूप से फिर से सिंक करने का प्रयास करेंगे।',
-    open: 'परमाणु समय का विवरण देखें'
+    open: 'परमाणु समय का विवरण देखें',
+    secUnit: 'सेकंड',
+    minUnit: 'मिनट',
+    msUnit: 'मि.से.'
   },
   bn: {
     seal: 'পারমাণবিক সময়',
@@ -260,9 +290,12 @@ const STRINGS: Record<LanguageCode, AtomicStrings> = {
     ago: (s) => `${s} আগে`,
     justNow: 'এইমাত্র',
     resync: 'আবার সিঙ্ক করুন',
-    note: 'পারমাণবিক ঘড়ি ও GPS-ভিত্তিক NTP সার্ভার। 9:41-এর প্রতিটি সময় এই রেফারেন্স থেকে গণনা করা হয়।',
+    note: 'পারমাণবিক ঘড়ি ও GPS-ভিত্তিক NTP সার্ভার। Time 941-এর প্রতিটি সময় এই মানদণ্ড থেকে গণনা করা হয়।',
     deviceNote: 'আপনার ডিভাইসের সময় দেখানো হচ্ছে। আমরা স্বয়ংক্রিয়ভাবে আবার সিঙ্ক করার চেষ্টা করব।',
-    open: 'পারমাণবিক সময়ের বিবরণ দেখুন'
+    open: 'পারমাণবিক সময়ের বিবরণ দেখুন',
+    secUnit: 'সেকেন্ড',
+    minUnit: 'মিনিট',
+    msUnit: 'মিলিসেকেন্ড'
   }
 };
 
@@ -270,9 +303,9 @@ function formatAgo(ms: number, locale: string, t: AtomicStrings): string {
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 5) return t.justNow;
   const rtf = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  if (s < 60) return t.ago(`${rtf.format(s)} s`);
+  if (s < 60) return t.ago(`${rtf.format(s)} ${t.secUnit}`);
   const m = Math.round(s / 60);
-  return t.ago(`${rtf.format(m)} min`);
+  return t.ago(`${rtf.format(m)} ${t.minUnit}`);
 }
 
 export const AtomicSeal: React.FC = () => {
@@ -348,7 +381,7 @@ export const AtomicSeal: React.FC = () => {
           <Atom size={13} />
         </span>
         <span className="atomic-seal-text">{sealText}</span>
-        {status === 'synced' && <span className="atomic-seal-acc">±{cal.accuracyMs} ms</span>}
+        {status === 'synced' && <span className="atomic-seal-acc">±{cal.accuracyMs} {t.msUnit}</span>}
       </button>
 
       {open && (
@@ -379,20 +412,20 @@ export const AtomicSeal: React.FC = () => {
                   />
                 </div>
                 <div className="atomic-gauge-labels">
-                  <span>−{scaleLabel} s · {t.behindLabel}</span>
+                  <span>−{scaleLabel} {t.secUnit} · {t.behindLabel}</span>
                   <span>0</span>
-                  <span>{t.aheadLabel} · +{scaleLabel} s</span>
+                  <span>{t.aheadLabel} · +{scaleLabel} {t.secUnit}</span>
                 </div>
               </div>
 
               <dl className="atomic-panel-grid">
                 <div>
                   <dt>{t.precision}</dt>
-                  <dd className="mono">±{cal.accuracyMs} ms</dd>
+                  <dd className="mono">±{cal.accuracyMs} {t.msUnit}</dd>
                 </div>
                 <div>
                   <dt>{t.latency}</dt>
-                  <dd className="mono">{cal.rttMs} ms</dd>
+                  <dd className="mono">{cal.rttMs} {t.msUnit}</dd>
                 </div>
                 <div>
                   <dt>{t.source}</dt>

@@ -22,6 +22,7 @@ import {
 } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, TIME_COMPARATOR_UI, localizePeriod } from '../data/uiToolsTranslations';
 import '../styles/comparator.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -68,7 +69,8 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   onRequestCityPicker
 }) => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = TIME_COMPARATOR_UI[language] ?? TIME_COMPARATOR_UI.en;
   const nowTs = useClock();
 
   const [cities, setCities] = useState<City[]>(() => {
@@ -128,7 +130,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
           return next;
         });
       },
-      isEn ? 'Select city to compare' : 'Seleccionar ciudad para comparar'
+      ui.selectCityPrompt
     );
   };
 
@@ -138,7 +140,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
       (picked) => {
         setCities((prev) => (prev.some((c) => c.id === picked.id) ? prev : [...prev, picked]));
       },
-      isEn ? 'Add city to meeting planner' : 'Añadir ciudad al comparador'
+      ui.addCityPrompt
     );
   };
 
@@ -162,7 +164,8 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
       .map((c) => {
         const info = getTimeInTimezoneAt(c.timezone, activeDate, is24Hour, false, languageInfo.locale);
         const tName = getTranslatedCity(c, language);
-        return `${tName}: ${info.timeDigits}${!is24Hour && info.period ? ` ${info.period}` : ''} (${info.utcOffset}) — ${info.dateString}`;
+        const periodLabel = !is24Hour && info.period ? ` ${localizePeriod(info.period, language)}` : '';
+        return `${tName}: ${info.timeDigits}${periodLabel} (${info.utcOffset}) — ${info.dateString}`;
       })
       .join('\n');
 
@@ -195,14 +198,14 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
     const start = new Date(activeDate);
     start.setSeconds(0, 0);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
-    const title = `9:41 Meeting — ${cities.map((c) => getTranslatedCity(c, language)).join(' / ')}`;
+    const title = `${ui.icsMeetingPrefix} — ${cities.map((c) => getTranslatedCity(c, language)).join(' / ')}`;
     const description = buildSummaryText().replace(/\n/g, '\\n');
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//9:41 AM//Meeting Planner//EN',
+      'PRODID:-//Time 941//Meeting Planner//EN',
       'BEGIN:VEVENT',
-      `UID:941-${start.getTime()}@941.am`,
+      `UID:time941-${start.getTime()}@timenuevecuarentayuno.com`,
       `DTSTAMP:${toIcsUtcString(new Date())}`,
       `DTSTART:${toIcsUtcString(start)}`,
       `DTEND:${toIcsUtcString(end)}`,
@@ -216,7 +219,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = '941-meeting.ics';
+    a.download = 'time941-meeting.ics';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -228,7 +231,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
     const start = new Date(activeDate);
     start.setSeconds(0, 0);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
-    const title = `Meeting — ${cities.map((c) => getTranslatedCity(c, language)).join(' / ')}`;
+    const title = `${ui.gcalMeetingPrefix} — ${cities.map((c) => getTranslatedCity(c, language)).join(' / ')}`;
     const details = buildSummaryText();
     const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
       title
@@ -238,12 +241,12 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   };
 
   const formatOffsetLabel = (mins: number) => {
-    if (mins === 0) return isEn ? 'Live · Now' : 'En vivo · Ahora';
+    if (mins === 0) return ui.liveNow;
     const sign = mins > 0 ? '+' : '-';
     const abs = Math.abs(mins);
     const h = Math.floor(abs / 60);
     const m = abs % 60;
-    return m > 0 ? `${sign}${h}h ${m}m` : `${sign}${h}h`;
+    return m > 0 ? `${sign}${h}${common.units.h} ${m}${common.units.m}` : `${sign}${h}${common.units.h}`;
   };
 
   const getBand = (h: number): 'work' | 'extended' | 'night' => {
@@ -252,41 +255,30 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
     return 'night';
   };
 
-  const statusLabels: Record<string, string> = {
-    business: isEn ? 'Work hours' : 'Horario laboral',
-    afterHours: isEn ? 'Extended' : 'Extendido',
-    night: isEn ? 'Night' : 'Noche',
-    weekend: isEn ? 'Weekend' : 'Fin de semana'
-  };
+  const statusLabels = ui.statusLabels;
 
   const baseCity = cities[0];
   const baseDayKey = getLocalDayKey(activeDate, baseCity.timezone);
 
   return (
-    <section className="tc-container" aria-label={isEn ? 'Time Comparator' : 'Comparador de Horarios'}>
+    <section className="tc-container" aria-label={ui.ariaLabel}>
       <div className="tc-header">
         <div>
-          <h1 className="tc-title">
-            {isEn ? 'Meeting Planner & Time Scrubber' : 'Planificador y Comparador Horario'}
-          </h1>
-          <p className="tc-subtitle">
-            {isEn
-              ? 'Drag the timeline, share a live meeting link, or export straight to your calendar.'
-              : 'Arrastra la línea de tiempo, comparte el enlace exacto o exporta directo a tu calendario.'}
-          </p>
+          <h1 className="tc-title">{ui.title}</h1>
+          <p className="tc-subtitle">{ui.subtitle}</p>
         </div>
 
         <div className="tc-header-actions">
           {cities.length < 4 && onRequestCityPicker && (
             <button type="button" className="btn-secondary" onClick={handleAddCity}>
               <Plus size={15} aria-hidden="true" />
-              <span>{isEn ? 'Add city' : 'Añadir ciudad'}</span>
+              <span>{ui.addCity}</span>
             </button>
           )}
 
           <button type="button" className="btn-secondary" onClick={handleCopyShareLink}>
             {copiedMode === 'link' ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
-            <span>{copiedMode === 'link' ? (isEn ? 'Link copied' : 'Enlace copiado') : (isEn ? 'Share link' : 'Compartir enlace')}</span>
+            <span>{copiedMode === 'link' ? ui.linkCopied : ui.shareLink}</span>
           </button>
 
           <div className="header-dropdown-wrap">
@@ -298,7 +290,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
               onClick={() => setCalendarMenuOpen((prev) => !prev)}
             >
               <CalendarPlus size={15} aria-hidden="true" />
-              <span>{isEn ? 'Calendar' : 'Calendario'}</span>
+              <span>{ui.calendar}</span>
             </button>
 
             {calendarMenuOpen && (
@@ -306,7 +298,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                 <button type="button" role="menuitem" className="popover-item" onClick={handleDownloadIcs}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                     <CalendarPlus size={14} aria-hidden="true" />
-                    {isEn ? 'Download .ics file' : 'Descargar archivo .ics'}
+                    {ui.downloadIcs}
                   </span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" onClick={handleOpenGoogleCalendar}>
@@ -321,7 +313,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
 
           <button type="button" className="btn-primary" onClick={handleCopySummary}>
             {copiedMode === 'text' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span>{copiedMode === 'text' ? (isEn ? 'Copied' : 'Copiado') : (isEn ? 'Copy' : 'Copiar')}</span>
+            <span>{copiedMode === 'text' ? common.copied : common.copy}</span>
           </button>
         </div>
       </div>
@@ -347,7 +339,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                 onClick={handleJumpToOptimal}
               >
                 <Sparkles size={13} aria-hidden="true" />
-                <span>{isEn ? 'Best overlap' : 'Mejor ventana'}</span>
+                <span>{ui.bestOverlap}</span>
               </button>
             )}
             {offsetMinutes !== 0 && (
@@ -358,7 +350,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                 onClick={() => setOffsetMinutes(0)}
               >
                 <RotateCcw size={13} aria-hidden="true" />
-                <span>{isEn ? 'Return to now' : 'Volver a ahora'}</span>
+                <span>{ui.returnToNow}</span>
               </button>
             )}
           </div>
@@ -372,15 +364,15 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
           value={offsetMinutes}
           onChange={(e) => setOffsetMinutes(Number(e.target.value))}
           className="tc-range"
-          aria-label={isEn ? 'Scrub time offset in minutes' : 'Deslizar diferencia horaria en minutos'}
+          aria-label={ui.scrubberAria}
         />
 
         <div className="tc-scrubber-ticks">
-          <span>-12h</span>
-          <span>-6h</span>
-          <span>{isEn ? 'Now' : 'Ahora'}</span>
-          <span>+6h</span>
-          <span>+12h</span>
+          <span>-12{common.units.h}</span>
+          <span>-6{common.units.h}</span>
+          <span>{ui.nowTick}</span>
+          <span>+6{common.units.h}</span>
+          <span>+12{common.units.h}</span>
         </div>
       </div>
 
@@ -393,7 +385,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
           const isDay = info.hours >= 6 && info.hours < 19;
           const cityDayKey = getLocalDayKey(activeDate, city.timezone);
           const dayDeltaLabel =
-            cityDayKey > baseDayKey ? '+1d' : cityDayKey < baseDayKey ? '-1d' : null;
+            cityDayKey > baseDayKey ? common.units.plus1d : cityDayKey < baseDayKey ? common.units.minus1d : null;
 
           return (
             <div key={`${city.id}-${idx}`} className="surface-card tc-city-row">
@@ -439,7 +431,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                       {info.timeDigits}
                       {!is24Hour && info.period ? (
                         <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--ink-secondary)', marginLeft: '0.25rem' }}>
-                          {info.period}
+                          {localizePeriod(info.period, language)}
                         </span>
                       ) : null}
                     </div>
@@ -453,7 +445,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                       type="button"
                       className="btn-icon"
                       onClick={() => handleRemoveCity(idx)}
-                      aria-label={`${isEn ? 'Remove' : 'Quitar'} ${getTranslatedCity(city, language)}`}
+                      aria-label={ui.removeCityLabel(getTranslatedCity(city, language))}
                     >
                       <X size={15} aria-hidden="true" />
                     </button>
@@ -462,11 +454,11 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
               </div>
 
               {/* 24-hour clickable bar */}
-              <div className="tc-hours-strip" role="group" aria-label={`24h timeline ${city.name}`}>
+              <div className="tc-hours-strip" role="group" aria-label={ui.timelineAria(getTranslatedCity(city, language))}>
                 {Array.from({ length: 24 }, (_, slotIndex) => {
                   const slotOffset = (slotIndex - 12) * 60;
                   const slotDate = new Date(nowTs + slotOffset * 60000);
-                  const slotInfo = getTimeInTimezoneAt(city.timezone, slotDate, true, false, 'en-US');
+                  const slotInfo = getTimeInTimezoneAt(city.timezone, slotDate, true, false, languageInfo.locale);
                   const band = getBand(slotInfo.hours);
                   const isSelected = Math.round(offsetMinutes / 60) * 60 === slotOffset;
 
@@ -478,7 +470,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
                       data-band={band}
                       data-selected={isSelected}
                       onClick={() => setOffsetMinutes(slotOffset)}
-                      title={`${getTranslatedCity(city, language)}: ${slotInfo.hours}:00`}
+                      title={`${getTranslatedCity(city, language)}: ${slotInfo.hours.toString().padStart(2, '0')}:00`}
                     >
                       {slotInfo.hours.toString().padStart(2, '0')}
                     </button>
@@ -495,19 +487,19 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
         <div className="tc-legend">
           <span>
             <span className="tc-legend-dot" style={{ background: 'var(--status-open)' }} />
-            {isEn ? 'Work hours (09–18)' : 'Horario laboral (09–18)'}
+            {ui.legendWork}
           </span>
           <span>
             <span className="tc-legend-dot" style={{ background: 'var(--status-solar)' }} />
-            {isEn ? 'Extended (07–09, 18–22)' : 'Horario extendido'}
+            {ui.legendExtended}
           </span>
           <span>
             <span className="tc-legend-dot" style={{ background: 'var(--border-strong)' }} />
-            {isEn ? 'Night (22–07)' : 'Noche (22–07)'}
+            {ui.legendNight}
           </span>
         </div>
         <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-          {cities.length} / 4 {isEn ? 'cities active' : 'ciudades activas'}
+          {ui.citiesActive(cities.length, 4)}
         </span>
       </div>
       <ToolGuide toolId="compare" />

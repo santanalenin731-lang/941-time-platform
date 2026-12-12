@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BLOG_POSTS, BLOG_CATEGORIES, BlogCategory } from '../data/blogPosts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import '../styles/blog.css';
 
 interface BlogListPageProps {
@@ -11,6 +12,7 @@ interface BlogListPageProps {
 
 export const BlogListPage: React.FC<BlogListPageProps> = ({ onSelectPost }) => {
   const { language, t } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).blog;
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory | 'all'>('all');
 
   const filteredPosts = BLOG_POSTS.filter(
@@ -23,16 +25,16 @@ export const BlogListPage: React.FC<BlogListPageProps> = ({ onSelectPost }) => {
       <header className="blog-hero">
         <span className="blog-hero-eyebrow">
           <span className="live-dot" aria-hidden="true" />
-          <span>9:41 AM · {t.nav.blog}</span>
+          <span>Time 941 · {t.nav.blog}</span>
         </span>
         <h1 className="blog-hero-title">
-          {language === 'en' ? 'Time Intelligence & Culture' : 'Inteligencia Horaria y Cultura'}
+          {ui.heroTitle}
         </h1>
         <p className="blog-hero-subtitle">{t.blog.subtitle}</p>
       </header>
 
       {/* Category Filter Pills */}
-      <div className="blog-categories" role="tablist" aria-label="Filtrar artículos por categoría">
+      <div className="blog-categories" role="tablist" aria-label={ui.filterCategoryAria}>
         <button
           type="button"
           role="tab"

@@ -28,6 +28,7 @@ import { ToolGuide } from './ToolGuide';
 
 interface SunMoonAstronomyProps {
   initialCity?: City;
+  is24Hour?: boolean;
 }
 
 interface AstroStrings {
@@ -49,7 +50,13 @@ interface AstroStrings {
   currentLunar: string;
   illuminated: string;
   age: string;
+  colon: string;
   days: string;
+  kmUnit: string;
+  hourUnit: string;
+  minUnit: string;
+  amLabel: string;
+  pmLabel: string;
   dragHint: string;
   hemisphereN: string;
   hemisphereS: string;
@@ -88,7 +95,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: 'Fase Lunar en 3D',
     illuminated: 'iluminada',
     age: 'Edad',
+    colon: ':',
     days: 'días',
+    kmUnit: 'km',
+    hourUnit: 'h',
+    minUnit: 'm',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'Arrastra la Luna para explorar cráteres · Al soltar vuelve a la cara visible',
     hemisphereN: 'Vista Hemisferio Norte',
     hemisphereS: 'Vista Hemisferio Sur',
@@ -125,7 +138,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D Lunar Phase',
     illuminated: 'illuminated',
     age: 'Age',
+    colon: ':',
     days: 'days',
+    kmUnit: 'km',
+    hourUnit: 'h',
+    minUnit: 'm',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'Drag the Moon to inspect craters · Snaps back on release',
     hemisphereN: 'Northern Hemisphere View',
     hemisphereS: 'Southern Hemisphere View',
@@ -162,11 +181,17 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: 'Fase Lunar em 3D',
     illuminated: 'iluminada',
     age: 'Idade',
+    colon: ':',
     days: 'dias',
+    kmUnit: 'km',
+    hourUnit: 'h',
+    minUnit: 'm',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'Arraste a Lua para ver crateras · Ao soltar retorna à face visível',
     hemisphereN: 'Vista Hemisfério Norte',
     hemisphereS: 'Vista Hemisfério Sul',
-    simulate: 'Simular ciclo (29.5d)',
+    simulate: 'Simular ciclo (29,5d)',
     stopSim: 'Pausar ciclo',
     resetToday: 'Hoje',
     moonrise: 'Nascer da Lua',
@@ -199,11 +224,17 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: 'Phase Lunaire 3D',
     illuminated: 'éclairée',
     age: 'Âge',
+    colon: ' :',
     days: 'jours',
+    kmUnit: 'km',
+    hourUnit: 'h',
+    minUnit: 'min',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'Faites pivoter la Lune pour explorer les cratères',
     hemisphereN: 'Vue Hémisphère Nord',
     hemisphereS: 'Vue Hémisphère Sud',
-    simulate: 'Simuler le cycle (29.5j)',
+    simulate: 'Simuler le cycle (29,5 j)',
     stopSim: 'Pause',
     resetToday: 'Aujourd’hui',
     moonrise: 'Lever de Lune',
@@ -236,11 +267,17 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D-фаза Луны',
     illuminated: 'освещено',
     age: 'Возраст',
+    colon: ':',
     days: 'дн.',
+    kmUnit: 'км',
+    hourUnit: 'ч',
+    minUnit: 'мин',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'Вращайте Луну, чтобы рассмотреть кратеры',
     hemisphereN: 'Северное полушарие',
     hemisphereS: 'Южное полушарие',
-    simulate: 'Симуляция (29.5д)',
+    simulate: 'Симуляция (29.5 дн.)',
     stopSim: 'Пауза',
     resetToday: 'Сегодня',
     moonrise: 'Восход Луны',
@@ -252,11 +289,11 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     micromoon: 'Микролуние (Апогей)',
     cycleTimeline: 'Текущий лунный цикл',
     phases: ['Новолуние', 'Молодая Луна', 'Первая четверть', 'Прибывающая Луна', 'Полнолуние', 'Убывающая Луна', 'Последняя четверть', 'Старая Луна'],
-    fullMoonNames: ['Волчья Луна', 'Снежная Луна', 'Червячная Луна', 'Розовая Луна', 'Цветочная Луна', 'Клубничная Луна', 'Оленья Луна', 'Осетровая Луна', 'Урожайная Луна', 'Охотничья Луна', 'Бобровая Луна', 'Холодная Луна']
+    fullMoonNames: ['Волчья Луна', 'Снежная Луна', 'Луна Червя', 'Розовая Луна', 'Цветочная Луна', 'Клубничная Луна', 'Оленья Луна', 'Осетровая Луна', 'Урожайная Луна', 'Охотничья Луна', 'Бобровая Луна', 'Холодная Луна']
   },
   zh: {
     badge: '太阳与月球天文',
-    title: (c) => `${c}日出、黄金时段与月相`,
+    title: (c) => `${c}的日出、黄金时段与月相`,
     subtitle: 'NOAA 太阳历表、摄影光线窗口、交互式 3D 月球、月出月落及观星暗夜窗口。',
     selectLocation: '选择城市',
     daylightNow: '当前白天',
@@ -273,7 +310,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D 月相实景',
     illuminated: '照明度',
     age: '月龄',
+    colon: '：',
     days: '天',
+    kmUnit: '公里',
+    hourUnit: '小时',
+    minUnit: '分钟',
+    amLabel: '上午',
+    pmLabel: '下午',
     dragHint: '拖动月球即可近距离观察环形山 · 松手自动复位',
     hemisphereN: '北半球视角',
     hemisphereS: '南半球视角',
@@ -294,7 +337,7 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
   ja: {
     badge: '太陽・月の天体データ',
     title: (c) => `${c}の日の出・ゴールデンアワー・月相`,
-    subtitle: 'NOAA 太陽暦、撮影マジックアワー、インタラクティブ 3D 月球、月の出・月の入り、暗夜ウィンドウ。',
+    subtitle: 'NOAA 太陽暦、撮影マジックアワー、インタラクティブ 3D 月面、月の出・月の入り、暗夜ウィンドウ。',
     selectLocation: '都市を選択',
     daylightNow: '現在は昼',
     nighttimeNow: '現在は夜',
@@ -310,7 +353,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D 月相ビュー',
     illuminated: '輝面比',
     age: '月齢',
+    colon: '：',
     days: '日',
+    kmUnit: 'km',
+    hourUnit: '時間',
+    minUnit: '分',
+    amLabel: '午前',
+    pmLabel: '午後',
     dragHint: '月をドラッグしてクレーターを観察・離すと正面に戻ります',
     hemisphereN: '北半球からの見え方',
     hemisphereS: '南半球からの見え方',
@@ -347,11 +396,17 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: 'القمر ثلاثي الأبعاد',
     illuminated: 'مضاء',
     age: 'العمر',
+    colon: ':',
     days: 'يوم',
+    kmUnit: 'كم',
+    hourUnit: 'س',
+    minUnit: 'د',
+    amLabel: 'ص',
+    pmLabel: 'م',
     dragHint: 'اسحب القمر لاستكشاف الفوهات · يعود تلقائيًا عند الإفلات',
     hemisphereN: 'منظور نصف الكرة الشمالي',
     hemisphereS: 'منظور نصف الكرة الجنوبي',
-    simulate: 'محاكاة الدورة (29.5 ي)',
+    simulate: 'محاكاة الدورة (29.5 يوم)',
     stopSim: 'إيقاف مؤقت',
     resetToday: 'اليوم',
     moonrise: 'شروق القمر',
@@ -368,7 +423,7 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
   hi: {
     badge: 'सूर्य और चंद्र खगोल विज्ञान',
     title: (c) => `${c} में सूर्योदय, गोल्डन ऑवर और चंद्र कला`,
-    subtitle: 'NOAA सौर गणना, फोटोग्राफी लाइट विंडो, इंटरैक्टिव 3D चंद्रमा, चंद्रोदय/चंद्रास्त और डार्क-स्काई समय।',
+    subtitle: 'NOAA सौर पंचांग, फोटोग्राफी प्रकाश समय, इंटरैक्टिव 3D चंद्रमा, चंद्रोदय/चंद्रास्त और अंधेरे आकाश का पूर्वानुमान।',
     selectLocation: 'स्थान चुनें',
     daylightNow: 'अभी दिन है',
     nighttimeNow: 'अभी रात है',
@@ -384,7 +439,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D चंद्र कला',
     illuminated: 'प्रकाशित',
     age: 'आयु',
+    colon: ':',
     days: 'दिन',
+    kmUnit: 'किमी',
+    hourUnit: 'घं',
+    minUnit: 'मि',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'क्रेटर देखने के लिए चंद्रमा को घुमाएँ · छोड़ने पर वापस केंद्रित होगा',
     hemisphereN: 'उत्तरी गोलार्ध दृश्य',
     hemisphereS: 'दक्षिणी गोलार्ध दृश्य',
@@ -394,12 +455,12 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     moonrise: 'चंद्रोदय',
     moonset: 'चंद्रास्त',
     distance: 'पृथ्वी–चंद्र दूरी',
-    darkSky: 'आदर्श डार्क-स्काई समय',
+    darkSky: 'आदर्श अंधेरा आकाश',
     darkSkyNone: 'पूरी रात तेज़ चाँदनी',
     supermoon: 'सुपरमून (उपभू)',
     micromoon: 'माइक्रोमून (अपभू)',
     cycleTimeline: 'वर्तमान चंद्र चक्र',
-    phases: ['अमावस्या', 'शुक्ल पक्ष बाला चंद्र', 'शुक्ल अष्टमी', 'शुक्ल पक्ष वर्धमान', 'पूर्णिमा', 'कृष्ण पक्ष क्षयमान', 'कृष्ण अष्टमी', 'कृष्ण पक्ष अंतिम चंद्र'],
+    phases: ['अमावस्या', 'शुक्ल बालचंद्र', 'शुक्ल अष्टमी', 'शुक्ल वर्धमान चंद्र', 'पूर्णिमा', 'कृष्ण क्षयमान चंद्र', 'कृष्ण अष्टमी', 'कृष्ण क्षीण चंद्र'],
     fullMoonNames: ['वुल्फ मून', 'स्नो मून', 'वर्म मून', 'पिंक मून', 'फ्लावर मून', 'स्ट्रॉबेरी मून', 'बक मून', 'स्टर्जन मून', 'हार्वेस्ट मून', 'हंटर्स मून', 'बीवर मून', 'कोल्ड मून']
   },
   bn: {
@@ -421,7 +482,13 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     currentLunar: '3D চন্দ্রকলা',
     illuminated: 'আলোকিত',
     age: 'বয়স',
+    colon: ':',
     days: 'দিন',
+    kmUnit: 'কিমি',
+    hourUnit: 'ঘণ্টা',
+    minUnit: 'মিনিট',
+    amLabel: 'AM',
+    pmLabel: 'PM',
     dragHint: 'গর্ত দেখতে চাঁদটি ঘোরান · ছেড়ে দিলে সামনে ফিরে আসবে',
     hemisphereN: 'উত্তর গোলার্ধের দৃশ্য',
     hemisphereS: 'দক্ষিণ গোলার্ধের দৃশ্য',
@@ -436,12 +503,43 @@ const ASTRO_STRINGS: Record<LanguageCode, AstroStrings> = {
     supermoon: 'সুপারমুন (অনুভূ)',
     micromoon: 'মাইক্রোমুন (অপভূ)',
     cycleTimeline: 'বর্তমান চান্দ্র চক্র',
-    phases: ['অমাবস্যা', 'শুক্ল প্রতিপদ', 'শুক্লা অষ্টমী', 'শুক্লপক্ষ', 'পূর্ণিমা', 'কৃষ্ণপক্ষ', 'কৃষ্ণা অষ্টমী', 'ক্ষয়িষ্ণু চাঁদ'],
+    phases: ['অমাবস্যা', 'শুক্ল প্রতিপদ', 'শুক্লা অষ্টমী', 'শুক্লপক্ষের বর্ধিত চাঁদ', 'পূর্ণিমা', 'কৃষ্ণপক্ষের ক্ষয়মান চাঁদ', 'কৃষ্ণা অষ্টমী', 'ক্ষয়িষ্ণু চাঁদ'],
     fullMoonNames: ['উলফ মুন', 'স্নো মুন', 'ওয়ার্ম মুন', 'পিংক মুন', 'ফ্লাওয়ার মুন', 'স্ট্রবেরি মুন', 'বাক মুন', 'স্টার্জন মুন', 'হার্ভেস্ট মুন', 'হান্টার্স মুন', 'বিভার মুন', 'কোল্ড মুন']
   }
 };
 
-export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity }) => {
+function formatAstroClockText(raw: string, is24Hour: boolean, t: AstroStrings): string {
+  return raw.replace(/(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/gi, (_match, hStr: string, mStr: string, period?: string) => {
+    const hRaw = parseInt(hStr, 10);
+    const m = mStr.padStart(2, '0');
+    let h24 = hRaw;
+    if (period) {
+      const upper = period.toUpperCase();
+      if (upper === 'PM' && hRaw < 12) h24 += 12;
+      if (upper === 'AM' && hRaw === 12) h24 = 0;
+    }
+    if (is24Hour) {
+      return `${h24.toString().padStart(2, '0')}:${m}`;
+    }
+    const isPm = h24 >= 12;
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    const pLabel = isPm ? t.pmLabel : t.amLabel;
+    return `${h12}:${m} ${pLabel}`;
+  });
+}
+
+function formatDayLengthText(raw: string, locale: string, t: AstroStrings): string {
+  const m = raw.match(/(\d+)\s*h\s*(\d+)\s*m/i);
+  if (!m) return raw;
+  const intFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const hNum = intFmt.format(parseInt(m[1], 10));
+  const mNum = intFmt.format(parseInt(m[2], 10));
+  return t.hourUnit === 'h' && t.minUnit === 'm'
+    ? `${hNum}h ${mNum}m`
+    : `${hNum} ${t.hourUnit} ${mNum} ${t.minUnit}`;
+}
+
+export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity, is24Hour = false }) => {
   const { language, languageInfo } = useLanguage();
   const t = ASTRO_STRINGS[language] ?? ASTRO_STRINGS.en;
   const now = useMemo(() => new Date(), []);
@@ -493,14 +591,16 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
   const milestones = useMemo(() => getLunarCycleMilestones(activeDate), [activeDate]);
   const distanceInfo = useMemo(() => getLunarDistanceInfo(activeDate), [activeDate]);
   const moonTimes = useMemo(
-    () => calculateMoonTimes(city.lat, city.lng, offsetMins, activeDate, false),
-    [city.lat, city.lng, offsetMins, activeDate]
+    () => calculateMoonTimes(city.lat, city.lng, offsetMins, activeDate, is24Hour),
+    [city.lat, city.lng, offsetMins, activeDate, is24Hour]
   );
 
   const cityName = getTranslatedCity(city, language);
   const formatShortDate = (d: Date) =>
     new Intl.DateTimeFormat(languageInfo.locale, { month: 'short', day: 'numeric' }).format(d);
   const kmFormatted = new Intl.NumberFormat(languageInfo.locale).format(distanceInfo.distanceKm);
+  const ageFormatted = new Intl.NumberFormat(languageInfo.locale, { maximumFractionDigits: 1 }).format(lunar.ageDays);
+  const illuminationFormatted = new Intl.NumberFormat(languageInfo.locale, { maximumFractionDigits: 0 }).format(lunar.illuminationPercent);
 
   return (
     <section className="tool-page" aria-label={t.title(cityName)}>
@@ -520,7 +620,7 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
             <RealisticMoon3D
               phaseFraction={lunar.phaseFraction}
               latitude={city.lat}
-              ariaLabel={`${t.phases[lunar.phaseIndex]} — ${lunar.illuminationPercent}%`}
+              ariaLabel={`${t.phases[lunar.phaseIndex]} — ${illuminationFormatted}%`}
             />
             <span className="moon-stage-hint">{t.dragHint}</span>
           </div>
@@ -545,22 +645,22 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
 
             <h2 className="moon-phase-title">{t.phases[lunar.phaseIndex]}</h2>
             <p className="moon-phase-meta mono">
-              {lunar.illuminationPercent}% {t.illuminated} · {t.age}: {lunar.ageDays} {t.days} · {t.fullMoonNames[distanceInfo.fullMoonMonthIndex]}
+              {illuminationFormatted}% {t.illuminated} · {t.age}{t.colon} {ageFormatted} {t.days} · {t.fullMoonNames[distanceInfo.fullMoonMonthIndex]}
             </p>
 
             {/* 4-card Lunar Telemetry */}
             <div className="moon-telemetry-grid">
               <div className="moon-telemetry-card">
                 <span className="moon-telemetry-label">{t.moonrise}</span>
-                <span className="moon-telemetry-val mono">{moonTimes.moonrise}</span>
+                <span className="moon-telemetry-val mono">{formatAstroClockText(moonTimes.moonrise, is24Hour, t)}</span>
               </div>
               <div className="moon-telemetry-card">
                 <span className="moon-telemetry-label">{t.moonset}</span>
-                <span className="moon-telemetry-val mono">{moonTimes.moonset}</span>
+                <span className="moon-telemetry-val mono">{formatAstroClockText(moonTimes.moonset, is24Hour, t)}</span>
               </div>
               <div className="moon-telemetry-card">
                 <span className="moon-telemetry-label">{t.distance}</span>
-                <span className="moon-telemetry-val mono">{kmFormatted} km</span>
+                <span className="moon-telemetry-val mono">{kmFormatted} {t.kmUnit}</span>
               </div>
               <div className="moon-telemetry-card">
                 <span className="moon-telemetry-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
@@ -568,7 +668,7 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
                   {t.darkSky}
                 </span>
                 <span className="moon-telemetry-val mono" style={{ fontSize: '0.86rem' }}>
-                  {moonTimes.darkSkyWindow ?? t.darkSkyNone}
+                  {moonTimes.darkSkyWindow ? formatAstroClockText(moonTimes.darkSkyWindow, is24Hour, t) : t.darkSkyNone}
                 </span>
               </div>
             </div>
@@ -693,7 +793,7 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
             <Sunrise size={14} style={{ color: 'var(--status-solar)' }} aria-hidden="true" />
             {t.sunrise}
           </span>
-          <span className="tool-metric-value">{sunTimes.sunrise}</span>
+          <span className="tool-metric-value">{formatAstroClockText(sunTimes.sunrise, is24Hour, t)}</span>
         </div>
 
         <div className="tool-metric-card">
@@ -701,7 +801,7 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
             <Sun size={14} style={{ color: 'var(--status-solar)' }} aria-hidden="true" />
             {t.solarNoon}
           </span>
-          <span className="tool-metric-value">{sunTimes.solarNoon}</span>
+          <span className="tool-metric-value">{formatAstroClockText(sunTimes.solarNoon, is24Hour, t)}</span>
         </div>
 
         <div className="tool-metric-card">
@@ -709,12 +809,12 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
             <Sunset size={14} style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
             {t.sunset}
           </span>
-          <span className="tool-metric-value">{sunTimes.sunset}</span>
+          <span className="tool-metric-value">{formatAstroClockText(sunTimes.sunset, is24Hour, t)}</span>
         </div>
 
         <div className="tool-metric-card">
           <span className="tool-metric-label">{t.dayLength}</span>
-          <span className="tool-metric-value">{sunTimes.dayLength}</span>
+          <span className="tool-metric-value">{formatDayLengthText(sunTimes.dayLength, languageInfo.locale, t)}</span>
         </div>
       </div>
 
@@ -730,19 +830,19 @@ export const SunMoonAstronomy: React.FC<SunMoonAstronomyProps> = ({ initialCity 
         <div className="tool-metrics-grid" style={{ marginBottom: 0 }}>
           <div className="tool-metric-card" style={{ background: 'var(--surface-subtle)' }}>
             <span className="tool-metric-label">{t.blueMorning}</span>
-            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{photoWindows.blueHourMorning}</span>
+            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{formatAstroClockText(photoWindows.blueHourMorning, is24Hour, t)}</span>
           </div>
           <div className="tool-metric-card" style={{ background: 'var(--status-solar-soft)' }}>
             <span className="tool-metric-label">{t.goldMorning}</span>
-            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{photoWindows.goldenHourMorning}</span>
+            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{formatAstroClockText(photoWindows.goldenHourMorning, is24Hour, t)}</span>
           </div>
           <div className="tool-metric-card" style={{ background: 'var(--status-solar-soft)' }}>
             <span className="tool-metric-label">{t.goldEvening}</span>
-            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{photoWindows.goldenHourEvening}</span>
+            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{formatAstroClockText(photoWindows.goldenHourEvening, is24Hour, t)}</span>
           </div>
           <div className="tool-metric-card" style={{ background: 'var(--surface-subtle)' }}>
             <span className="tool-metric-label">{t.blueEvening}</span>
-            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{photoWindows.blueHourEvening}</span>
+            <span className="tool-metric-value" style={{ fontSize: '1rem' }}>{formatAstroClockText(photoWindows.blueHourEvening, is24Hour, t)}</span>
           </div>
         </div>
       </div>

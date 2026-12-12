@@ -1,4 +1,29 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import type { LanguageCode } from './i18n';
+
+const ALARM_FALLBACK_LABELS: Record<LanguageCode, string> = {
+  es: 'Alarma',
+  en: 'Alarm',
+  zh: '闹钟',
+  hi: 'अलार्म',
+  ar: 'المنبّه',
+  fr: 'Alarme',
+  bn: 'অ্যালার্ম',
+  pt: 'Alarme',
+  ru: 'Будильник',
+  ja: 'アラーム'
+};
+
+function getDefaultAlarmLabel(): string {
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('941_language') : null;
+    const nav = typeof navigator !== 'undefined' ? navigator.language?.split('-')[0] : null;
+    const code = (saved || nav || 'en') as LanguageCode;
+    return ALARM_FALLBACK_LABELS[code] || ALARM_FALLBACK_LABELS.en;
+  } catch {
+    return ALARM_FALLBACK_LABELS.en;
+  }
+}
 
 export interface AlarmItem {
   id: string;
@@ -75,7 +100,7 @@ export interface PersistentTimeTools {
   // Alarms
   alarms: AlarmItem[];
   ringingAlarm: AlarmItem | null;
-  addAlarm: (hours: number, minutes: number, label: string) => void;
+  addAlarm: (hours: number, minutes: number, label: string, fallbackLabel?: string) => void;
   toggleAlarm: (id: string) => void;
   removeAlarm: (id: string) => void;
   dismissAlarm: () => void;
@@ -191,13 +216,14 @@ export function useTimeTools(): PersistentTimeTools {
     setTimerFinished(false);
   }, []);
 
-  const addAlarm = useCallback((hours: number, minutes: number, label: string) => {
+  const addAlarm = useCallback((hours: number, minutes: number, label: string = '', fallbackLabel?: string) => {
     getAudioContext(); // Unlock audio on user gesture
+    const cleanLabel = (label || '').trim() || (fallbackLabel || '').trim() || getDefaultAlarmLabel();
     const item: AlarmItem = {
       id: `${Date.now()}`,
       hours: Math.max(0, Math.min(23, hours)),
       minutes: Math.max(0, Math.min(59, minutes)),
-      label: label.trim() || 'Alarm',
+      label: cleanLabel,
       enabled: true
     };
     setAlarms((prev) => [...prev, item]);

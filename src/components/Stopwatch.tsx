@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, RotateCcw, Flag } from 'lucide-react';
 import { useLanguage } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, STOPWATCH_UI } from '../data/uiToolsTranslations';
 import { ToolGuide } from './ToolGuide';
 
 function formatStopwatch(ms: number) {
@@ -19,8 +20,9 @@ function formatStopwatch(ms: number) {
 }
 
 export const Stopwatch: React.FC = () => {
-  const { language } = useLanguage();
-  const isEn = language === 'en';
+  const { language, t } = useLanguage();
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = STOPWATCH_UI[language] ?? STOPWATCH_UI.en;
 
   const [elapsedMs, setElapsedMs] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
@@ -64,7 +66,7 @@ export const Stopwatch: React.FC = () => {
         padding: '3rem 1.25rem 4.5rem',
         textAlign: 'center'
       }}
-      aria-label={isEn ? 'Stopwatch' : 'Cronómetro'}
+      aria-label={t.tools.stopwatch}
     >
       <h1
         style={{
@@ -76,7 +78,7 @@ export const Stopwatch: React.FC = () => {
           marginBottom: '1.5rem'
         }}
       >
-        {isEn ? 'Stopwatch' : 'Cronómetro'}
+        {t.tools.stopwatch}
       </h1>
 
       <div className="surface-card" style={{ padding: '2.25rem 1.75rem', marginBottom: '1.25rem' }}>
@@ -106,7 +108,7 @@ export const Stopwatch: React.FC = () => {
             onClick={() => setIsRunning((prev) => !prev)}
           >
             {isRunning ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            <span>{isRunning ? (isEn ? 'Pause' : 'Pausar') : (isEn ? 'Start' : 'Iniciar')}</span>
+            <span>{isRunning ? common.pause : common.start}</span>
           </button>
 
           <button
@@ -117,12 +119,12 @@ export const Stopwatch: React.FC = () => {
             style={{ opacity: !isRunning && elapsedMs === 0 ? 0.5 : 1 }}
           >
             <Flag size={15} aria-hidden="true" />
-            <span>{isEn ? 'Lap' : 'Vuelta'}</span>
+            <span>{ui.lap}</span>
           </button>
 
           <button type="button" className="btn-secondary" onClick={handleReset}>
             <RotateCcw size={15} aria-hidden="true" />
-            <span>{isEn ? 'Reset' : 'Reiniciar'}</span>
+            <span>{common.reset}</span>
           </button>
         </div>
       </div>

@@ -18,6 +18,7 @@ import {
   getCitySeoSlug
 } from './lib/i18n.tsx';
 import { trackPageView, trackCitySelect, trackToolUsage } from './lib/firebase';
+import { UI_SHELL_TRANSLATIONS } from './data/uiShellTranslations';
 import './styles/appShell.css';
 
 // Lazy-loaded heavy modules (Three.js Globe + Blog + secondary tools)
@@ -44,6 +45,12 @@ const AboutPage = lazy(() =>
 );
 const PrivacyPage = lazy(() =>
   import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./components/TermsPage').then((m) => ({ default: m.TermsPage }))
+);
+const ContactPage = lazy(() =>
+  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
 );
 const BlogListPage = lazy(() =>
   import('./components/BlogListPage').then((m) => ({ default: m.BlogListPage }))
@@ -97,6 +104,8 @@ export type TabType =
   | 'alarm'
   | 'about'
   | 'privacy'
+  | 'terms'
+  | 'contact'
   | 'blog';
 
 interface ParsedRoute {
@@ -146,8 +155,13 @@ const HASH_TO_TAB: Record<string, TabType> = {
   'alarma': 'alarm',
   'about': 'about',
   'acerca-de': 'about',
+  'sobre-nosotros': 'about',
   'privacy': 'privacy',
   'privacidad': 'privacy',
+  'terms': 'terms',
+  'terminos': 'terms',
+  'contact': 'contact',
+  'contacto': 'contact',
   'blog': 'blog'
 };
 
@@ -169,6 +183,8 @@ const TAB_TO_HASH: Record<TabType, string | null> = {
   'alarm': 'alarm',
   'about': 'about',
   'privacy': 'privacy',
+  'terms': 'terms',
+  'contact': 'contact',
   'blog': 'blog'
 };
 
@@ -213,8 +229,10 @@ function parseRouteFromLocation(): ParsedRoute {
   return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
 }
 
-const ViewFallback: React.FC = () => (
+const ViewFallback: React.FC<{ label?: string }> = ({ label }) => (
   <div
+    role="status"
+    aria-label={label}
     style={{
       maxWidth: 'var(--max-width)',
       margin: '2rem auto',
@@ -229,7 +247,8 @@ const ViewFallback: React.FC = () => (
 );
 
 const AppContent: React.FC = () => {
-  const { languageInfo } = useLanguage();
+  const { language, languageInfo } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).app;
   const initialRoute = useRef<ParsedRoute>(parseRouteFromLocation()).current;
 
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
@@ -355,19 +374,16 @@ const AppContent: React.FC = () => {
 
   // Dynamic SEO Title (including live Timer countdown in tab title!) & Hash sync
   useEffect(() => {
-    let pageTitle = '9:41 AM — Time, beautifully simple';
-    const isEn = languageInfo.code === 'en';
+    let pageTitle = ui.homeTitle;
 
     if (activeTab === 'blog') {
       if (activeBlogSlug) {
         const targetHash = `blog/${activeBlogSlug}`;
         if (window.location.hash !== `#${targetHash}`) window.location.hash = targetHash;
-        pageTitle = `Blog — 9:41 AM`;
+        pageTitle = ui.blogPostFallbackTitle;
       } else {
         if (window.location.hash !== '#blog') window.location.hash = 'blog';
-        pageTitle = isEn
-          ? 'Blog 9:41 AM — Time Intelligence & Tech Culture'
-          : 'Blog 9:41 AM — Inteligencia Horaria, Tiempo & Cultura Tech';
+        pageTitle = ui.blogListTitle;
       }
     } else if (activeTab !== 'home') {
       const targetHash = TAB_TO_HASH[activeTab];
@@ -375,25 +391,7 @@ const AppContent: React.FC = () => {
       if (targetHash && currentBaseHash !== targetHash) {
         window.location.hash = targetHash;
       }
-      const titles: Record<Exclude<TabType, 'home' | 'blog'>, string> = {
-        'world-clock': isEn ? 'World Clock — 9:41 AM' : 'Reloj Mundial — 9:41 AM',
-        'compare': isEn ? 'Meeting Planner — 9:41 AM' : 'Comparador Horario — 9:41 AM',
-        'tz-map': isEn ? 'World Time Zone Map — 9:41 AM' : 'Mapa de Husos Horarios — 9:41 AM',
-        'tz-converter': isEn ? 'Time Zone Converter (EST, PST, CET, UTC) — 9:41 AM' : 'Conversor de Husos Horarios (EST, PST, CET, UTC) — 9:41 AM',
-        'city-diff': isEn ? 'City-to-City Time Difference — 9:41 AM' : 'Diferencia Horaria entre Ciudades — 9:41 AM',
-        'dst': isEn ? 'Daylight Saving Time (DST) Countdown — 9:41 AM' : 'Detector de Cambio de Hora (DST) — 9:41 AM',
-        'unix': isEn ? 'Unix Timestamp & Epoch Converter — 9:41 AM' : 'Conversor Unix Timestamp / Epoch — 9:41 AM',
-        'date-calc': isEn ? 'Date & Business Days Calculator — 9:41 AM' : 'Calculadora de Fechas y Días Hábiles — 9:41 AM',
-        'calendar': isEn ? 'Calendar & Public Holidays — 9:41 AM' : 'Calendario y Feriados Oficiales — 9:41 AM',
-        'age': isEn ? 'Exact Age Calculator — 9:41 AM' : 'Calculadora de Edad Exacta — 9:41 AM',
-        'sun-moon': isEn ? 'Sunrise, Golden Hour & Moon Phases — 9:41 AM' : 'Amanecer, Hora Dorada y Fases Lunares — 9:41 AM',
-        'stopwatch': isEn ? 'Stopwatch — 9:41 AM' : 'Cronómetro — 9:41 AM',
-        'timer': isEn ? 'Timer — 9:41 AM' : 'Temporizador — 9:41 AM',
-        'alarm': isEn ? 'Alarm — 9:41 AM' : 'Alarma — 9:41 AM',
-        'about': isEn ? 'About 9:41 AM' : 'Acerca de 9:41 AM',
-        'privacy': isEn ? 'Privacy Policy — 9:41 AM' : 'Política de Privacidad — 9:41 AM'
-      };
-      pageTitle = titles[activeTab];
+      pageTitle = ui.tabTitles[activeTab];
     } else if (isSpecificCitySelected && primaryCity) {
       const cityName = getTranslatedCity(primaryCity, languageInfo.code);
       const countryName = getTranslatedCountry(primaryCity.countryCode, languageInfo.locale, primaryCity.country);
@@ -401,20 +399,16 @@ const AppContent: React.FC = () => {
       if (slug && window.location.hash !== `#${slug}`) {
         window.location.hash = slug;
       }
-      pageTitle = isEn
-        ? `Exact time in ${cityName}, ${countryName} — 9:41 AM`
-        : `Hora exacta en ${cityName}, ${countryName} — 9:41 AM`;
+      pageTitle = ui.exactTimeInCityTitle(cityName, countryName);
     } else {
       if (window.location.hash) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
       }
-      pageTitle = isEn
-        ? '9:41 AM — Time, beautifully simple'
-        : '9:41 AM — Hora exacta, hermosa y simple';
+      pageTitle = ui.homeTitle;
     }
 
     if (timeTools.timerRunning) {
-      document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · 9:41 AM`;
+      document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · Time 941`;
     } else {
       document.title = pageTitle;
     }
@@ -424,6 +418,7 @@ const AppContent: React.FC = () => {
     activeTab,
     activeBlogSlug,
     languageInfo,
+    ui,
     isSpecificCitySelected,
     timeTools.timerRunning,
     timeTools.timerRemainingMs
@@ -566,6 +561,7 @@ const AppContent: React.FC = () => {
       {timeTools.ringingAlarm && activeTab !== 'alarm' && (
         <div
           role="alert"
+          aria-label={ui.alarmAlertAria}
           style={{
             position: 'fixed',
             bottom: '1.25rem',
@@ -585,7 +581,7 @@ const AppContent: React.FC = () => {
           <BellRing size={20} style={{ color: 'var(--status-danger)', flexShrink: 0, animation: 'pulse 1s infinite' }} aria-hidden="true" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--ink-primary)' }}>
-              {timeTools.ringingAlarm.label}
+              {timeTools.ringingAlarm.label || ui.alarmDefaultLabel}
             </div>
             <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
               {timeTools.ringingAlarm.hours.toString().padStart(2, '0')}:
@@ -598,7 +594,7 @@ const AppContent: React.FC = () => {
             style={{ minHeight: 34, padding: '0 0.85rem', fontSize: '0.8rem' }}
             onClick={timeTools.dismissAlarm}
           >
-            {languageInfo.code === 'en' ? 'Dismiss' : 'Detener'}
+            {ui.dismissAlarm}
           </button>
         </div>
       )}
@@ -614,7 +610,7 @@ const AppContent: React.FC = () => {
               onOpenAddPin={() =>
                 setSearchModalState({
                   isOpen: true,
-                  title: languageInfo.code === 'en' ? 'Pin a city to Home' : 'Fijar ciudad en el inicio',
+                  title: ui.pinCityModalTitle,
                   onPick: handleAddSavedCity
                 })
               }
@@ -626,7 +622,7 @@ const AppContent: React.FC = () => {
             />
 
             <ErrorBoundary fallback={null}>
-              <Suspense fallback={<ViewFallback />}>
+              <Suspense fallback={<ViewFallback label={ui.loadingAria} />}>
                 <RealisticEarthGlobe
                   city={primaryCity}
                   onSelectCity={handleSelectCity}
@@ -648,7 +644,7 @@ const AppContent: React.FC = () => {
           </>
         )}
 
-        <Suspense fallback={<ViewFallback />}>
+        <Suspense fallback={<ViewFallback label={ui.loadingAria} />}>
           {activeTab === 'world-clock' && (
             <WorldClock
               primaryCity={primaryCity}
@@ -659,7 +655,7 @@ const AppContent: React.FC = () => {
               onRequestAddCity={() =>
                 setSearchModalState({
                   isOpen: true,
-                  title: languageInfo.code === 'en' ? 'Add city to World Clock' : 'Añadir ciudad al Reloj Mundial',
+                  title: ui.addWorldClockCityModalTitle,
                   onPick: handleAddSavedCity
                 })
               }
@@ -726,8 +722,10 @@ const AppContent: React.FC = () => {
               />
             ))}
 
-          {activeTab === 'about' && <AboutPage onGoHome={() => handleNavigate('home')} />}
-          {activeTab === 'privacy' && <PrivacyPage onGoHome={() => handleNavigate('home')} />}
+          {activeTab === 'about' && <AboutPage onGoHome={() => handleNavigate('home')} onNavigate={handleNavigate} />}
+          {activeTab === 'privacy' && <PrivacyPage onGoHome={() => handleNavigate('home')} onNavigate={handleNavigate} />}
+          {activeTab === 'terms' && <TermsPage onGoHome={() => handleNavigate('home')} onNavigate={handleNavigate} />}
+          {activeTab === 'contact' && <ContactPage onGoHome={() => handleNavigate('home')} onNavigate={handleNavigate} />}
         </Suspense>
       </main>
 

@@ -10,6 +10,7 @@ import {
 import { useClock } from '../lib/useClock';
 import { AtomicSeal } from './AtomicSeal';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface HeroClockProps {
   city: City;
@@ -70,7 +71,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
   isTransitioning = false
 }) => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).hero;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -189,7 +190,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
       <section
         className="hero-section"
         data-solar-phase={solarPhase}
-        aria-label={isEn ? 'Primary clock' : 'Reloj principal'}
+        aria-label={ui.primaryClockAria}
       >
         {/* Active City & Telemetry Pills */}
         <div className="hero-location-row">
@@ -215,15 +216,15 @@ export const HeroClock: React.FC<HeroClockProps> = ({
                 }}
               >
                 <ArrowLeftRight size={12} aria-hidden="true" />
-                <span>{isEn ? 'Compare' : 'Comparar'}</span>
+                <span>{ui.compare}</span>
               </button>
               <button
                 type="button"
                 className="hero-meta-pill"
                 onClick={toggleDeskMode}
                 style={{ cursor: 'pointer' }}
-                title={isEn ? 'Ambient Desk Clock Mode (F)' : 'Modo Reloj de Escritorio (F)'}
-                aria-label={isEn ? 'Open Desk Clock Mode' : 'Abrir modo pantalla completa'}
+                title={ui.deskModeTitle}
+                aria-label={ui.openDeskModeAria}
               >
                 <Maximize2 size={12} aria-hidden="true" />
               </button>
@@ -248,7 +249,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
 
         {/* Date & ISO Week */}
         <p className="hero-date-line">
-          {timeInfo.dateString} · {isEn ? `Week ${weekNum}` : `Semana ${weekNum}`}
+          {timeInfo.dateString} · {ui.weekLabel(weekNum)}
         </p>
 
         {/* Minimalist Solar Telemetry Pill */}
@@ -269,7 +270,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
 
         {/* Pinned Cities Strip — Single-Tab-Stop Accessible Chips */}
         {pinnedCities.length > 0 && (
-          <div className="pinned-strip" aria-label={isEn ? 'Saved cities' : 'Ciudades guardadas'}>
+          <div className="pinned-strip" aria-label={ui.savedCitiesAria}>
             {pinnedCities.map((pCity) => {
               const pInfo = getTimeInTimezoneAt(pCity.timezone, nowDate, is24Hour, false, languageInfo.locale);
               const isActive = pCity.id === city.id;
@@ -308,7 +309,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
                         e.stopPropagation();
                         onRemovePinnedCity(pCity.id);
                       }}
-                      aria-label={`${isEn ? 'Remove' : 'Quitar'} ${getTranslatedCity(pCity, language)}`}
+                      aria-label={ui.removeCityAria(getTranslatedCity(pCity, language))}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -320,7 +321,7 @@ export const HeroClock: React.FC<HeroClockProps> = ({
             {pinnedCities.length < 5 && onOpenAddPin && (
               <button type="button" className="pinned-add-btn" onClick={onOpenAddPin}>
                 <Plus size={15} aria-hidden="true" />
-                <span>{isEn ? 'Pin city' : 'Fijar ciudad'}</span>
+                <span>{ui.pinCity}</span>
               </button>
             )}
           </div>
@@ -329,12 +330,12 @@ export const HeroClock: React.FC<HeroClockProps> = ({
 
       {/* Ambient / Desk Clock Fullscreen Mode */}
       {isDeskMode && (
-        <div className="desk-clock-overlay" role="dialog" aria-modal="true" aria-label="Ambient Desk Clock">
+        <div className="desk-clock-overlay" role="dialog" aria-modal="true" aria-label={ui.ambientDeskClockAria}>
           <button
             type="button"
             className="btn-secondary desk-clock-exit"
             onClick={toggleDeskMode}
-            aria-label={isEn ? 'Exit Desk Clock Mode' : 'Salir de pantalla completa'}
+            aria-label={ui.exitDeskModeAria}
           >
             <Minimize2 size={15} aria-hidden="true" />
             <span>ESC</span>
@@ -351,12 +352,15 @@ export const HeroClock: React.FC<HeroClockProps> = ({
             </div>
 
             <div className="tabular-nums" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '0.4rem' }}>
-              {/* Signature 9:41 AM brand logo — sized to 80% of the hour digit height, baseline-aligned */}
-              <img
-                src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-                alt="9:41 AM"
-                className="desk-clock-logo"
-              />
+              {/* Signature Time 941 brand lockup — sized to 80% of the hour digit height */}
+              <span className="desk-clock-brand-lockup">
+                <span className="desk-clock-time-prefix">Time</span>
+                <img
+                  src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
+                  alt="Time 941"
+                  className="desk-clock-logo"
+                />
+              </span>
               <span className="desk-clock-digits">{hhmm}</span>
               <span className="desk-clock-seconds">:{timeInfo.secondsStr}</span>
               {!is24Hour && timeInfo.period && (

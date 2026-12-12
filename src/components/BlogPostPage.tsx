@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Share2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { BlogPost, getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogPosts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import { City, CITIES_DATABASE } from '../data/cities';
 import { TimeComparator } from './TimeComparator';
 import { HeroClock } from './HeroClock';
@@ -21,6 +22,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
   is24Hour
 }) => {
   const { language, t } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).blog;
   const [copied, setCopied] = useState(false);
 
   const post = getBlogPostBySlug(slug);
@@ -41,9 +43,9 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
     CITIES_DATABASE.find((c) => c.id === post.targetCityId) || CITIES_DATABASE[0];
 
   useEffect(() => {
-    document.title = `${langPost.title} — Blog 9:41 AM`;
+    document.title = `${langPost.title} — ${ui.blogTitleSuffix}`;
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [slug, language, langPost.title]);
+  }, [slug, language, langPost.title, ui.blogTitleSuffix]);
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -57,7 +59,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
     <article className="article-shell">
       {/* Top Bar: Breadcrumb + Share */}
       <div className="article-topbar">
-        <nav className="article-breadcrumb" aria-label="Breadcrumb">
+        <nav className="article-breadcrumb" aria-label={ui.breadcrumbAria}>
           <button type="button" className="article-back-btn" onClick={onBackToBlog}>
             <ChevronLeft size={15} aria-hidden="true" />
             <span>{t.nav.blog}</span>

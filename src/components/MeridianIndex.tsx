@@ -4,6 +4,7 @@ import { CITIES_DATABASE, City } from '../data/cities';
 import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface MeridianIndexProps {
   onSelectCity: (city: City, source?: string) => void;
@@ -97,23 +98,23 @@ export const MeridianIndex: React.FC<MeridianIndexProps> = ({ onSelectCity, is24
 
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
-  const isEn = language === 'en';
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).meridian;
   const regionLabels: { key: RegionKey; label: string }[] = [
-    { key: 'all', label: isEn ? 'Featured' : 'Destacadas' },
-    { key: 'americas', label: isEn ? 'Americas' : 'América' },
-    { key: 'europe', label: isEn ? 'Europe' : 'Europa' },
-    { key: 'asia', label: isEn ? 'Asia-Pacific' : 'Asia-Pacífico' },
-    { key: 'mea', label: isEn ? 'MEA' : 'Oriente y África' }
+    { key: 'all', label: ui.regions.all },
+    { key: 'americas', label: ui.regions.americas },
+    { key: 'europe', label: ui.regions.europe },
+    { key: 'asia', label: ui.regions.asia },
+    { key: 'mea', label: ui.regions.mea }
   ];
 
   return (
-    <section className="meridian-section" aria-label={isEn ? 'World Meridians Index' : 'Índice de Meridianos'}>
+    <section className="meridian-section" aria-label={ui.sectionAria}>
       <div className="meridian-header">
         <h2 className="meridian-title">
-          {isEn ? 'World Meridians' : 'Meridianos del Mundo'}
+          {ui.title}
         </h2>
 
-        <div className="segmented-control" role="tablist" aria-label="Filtrar por región">
+        <div className="segmented-control" role="tablist" aria-label={ui.filterByRegionAria}>
           {regionLabels.map((item) => (
             <button
               key={item.key}

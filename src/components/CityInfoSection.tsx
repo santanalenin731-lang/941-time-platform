@@ -7,6 +7,7 @@ import {
   formatCoordinates
 } from '../lib/timeEngine';
 import { useLanguage, getTranslatedCity } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import '../styles/cityDetail.css';
 
 interface CityInfoSectionProps {
@@ -23,8 +24,8 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
   city,
   onOpenMeetingPlanner
 }) => {
-  const { language } = useLanguage();
-  const isEn = language === 'en';
+  const { t, language } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).cityInfo;
 
   const sunTimes = useMemo(
     () => calculateSunTimes(city.lat, city.lng, city.timezone, new Date()),
@@ -36,20 +37,14 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
 
   const dstLabel = dstInfo.hasDst
     ? dstInfo.isDstActive
-      ? isEn
-        ? 'DST active'
-        : 'Verano (DST)'
-      : isEn
-        ? 'Standard'
-        : 'Estándar'
-    : isEn
-      ? 'No DST'
-      : 'Sin DST';
+      ? ui.dstActive
+      : ui.dstStandard
+    : ui.noDst;
 
   return (
     <section
       className="city-info-section"
-      aria-label={`${isEn ? 'Telemetry for' : 'Telemetría de'} ${getTranslatedCity(city, language)}`}
+      aria-label={ui.telemetryForAria(getTranslatedCity(city, language))}
     >
       <div
         className="surface-card"
@@ -68,7 +63,7 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
         </div>
 
         <div style={{ minWidth: 0 }}>
-          <div className="city-metric-label">{isEn ? 'Offset / DST' : 'Desfase / DST'}</div>
+          <div className="city-metric-label">{ui.offsetDst}</div>
           <div className="city-metric-value" style={{ whiteSpace: 'nowrap' }}>
             {dstInfo.utcOffsetString}{' '}
             <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--ink-muted)' }}>
@@ -80,7 +75,7 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
         <div style={{ minWidth: 0 }}>
           <div className="city-metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
             <Sun size={12} aria-hidden="true" />
-            {isEn ? 'Solar Noon' : 'Mediodía solar'}
+            {t.cityDetail.solarNoon}
           </div>
           <div className="city-metric-value tabular-nums" style={{ whiteSpace: 'nowrap' }}>{sunTimes.solarNoon}</div>
         </div>
@@ -88,7 +83,7 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
         <div style={{ minWidth: 0 }}>
           <div className="city-metric-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
             <Compass size={12} aria-hidden="true" />
-            {isEn ? 'Coordinates' : 'Coordenadas'}
+            {t.cityDetail.coordinates}
           </div>
           <div className="city-metric-value tabular-nums" style={{ fontSize: '0.84rem', whiteSpace: 'nowrap' }}>
             {coords.decimal}
@@ -113,7 +108,7 @@ export const CityInfoSection: React.FC<CityInfoSectionProps> = ({
             onClick={() => onOpenMeetingPlanner(city)}
           >
             <ArrowLeftRight size={13} aria-hidden="true" />
-            <span>{isEn ? 'Plan meeting' : 'Planificar'}</span>
+            <span>{ui.planMeeting}</span>
           </button>
         </div>
       </div>

@@ -9,8 +9,8 @@ export default defineConfig(({ command }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['logo.png', '941am.PNG', 'earth-blue-marble.jpg'],
       manifest: {
-        name: '9:41 AM — Time, beautifully simple',
-        short_name: '9:41 AM',
+        name: 'Time 941 — Time, beautifully simple',
+        short_name: 'Time 941',
         description: 'La hora exacta con el diseño más puro y minimalista.',
         theme_color: '#0A0D12',
         background_color: '#F8FAFC',

@@ -4,6 +4,7 @@ import { Sun, Compass, Play, Pause } from 'lucide-react';
 import { City } from '../data/cities';
 import { getSubsolarPoint } from '../lib/timeEngine';
 import { useLanguage, getTranslatedCity } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface RealisticEarthGlobeProps {
   city: City;
@@ -20,8 +21,8 @@ function latLngToVector3(lat: number, lng: number, radius: number): THREE.Vector
 }
 
 export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }) => {
-  const { language } = useLanguage();
-  const isEn = language === 'en';
+  const { t, language } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).globe;
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isSimulating24h, setIsSimulating24h] = useState(false);
@@ -471,13 +472,13 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
   if (webglFailed) return null;
 
   return (
-    <section className="globe-section" aria-label={isEn ? 'Interactive Solar Earth Globe' : 'Globo Solar Interactivo'}>
+    <section className="globe-section" aria-label={ui.ariaLabel}>
       <div className="globe-frame">
         <div className="globe-hud-top">
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
             <span className="globe-pill">
               <Sun size={13} style={{ color: 'var(--status-solar)' }} aria-hidden="true" />
-              <span>{isEn ? 'Real-time Solar Terminator' : 'Terminador solar en vivo'}</span>
+              <span>{ui.solarTerminator}</span>
             </span>
             <button
               type="button"
@@ -490,7 +491,7 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
               }}
             >
               {isSimulating24h ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
-              <span>{isSimulating24h ? (isEn ? 'Stop 24h' : 'Detener 24h') : (isEn ? 'Simulate 24h' : 'Simular 24h')}</span>
+              <span>{isSimulating24h ? ui.stop24h : ui.simulate24h}</span>
             </button>
           </div>
 
@@ -512,7 +513,7 @@ export const RealisticEarthGlobe: React.FC<RealisticEarthGlobeProps> = ({ city }
           style={{
             cursor: isDragging ? 'grabbing' : 'grab'
           }}
-          title={isEn ? 'Drag to rotate Earth in 3D' : 'Arrastra para rotar la Tierra en 3D'}
+          title={t.hero.dragGlobe}
         />
       </div>
     </section>

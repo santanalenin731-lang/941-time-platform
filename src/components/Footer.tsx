@@ -1,6 +1,8 @@
 import React from 'react';
 import { TabType } from '../App';
 import { useLanguage } from '../lib/i18n.tsx';
+import { SITE_LEGAL_CONFIG } from '../config/siteLegal';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface FooterProps {
   onNavigate: (tab: TabType) => void;
@@ -8,7 +10,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { t, language } = useLanguage();
-  const isEn = language === 'en';
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).footer;
 
   return (
     <footer className="app-footer">
@@ -19,11 +21,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             className="brand-btn"
             onClick={() => onNavigate('home')}
             style={{ marginBottom: '0.6rem' }}
-            aria-label="9:41 AM — Home"
+            aria-label={ui.homeAria}
           >
+            <span className="brand-time-prefix">Time</span>
             <img
               src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-              alt="9:41 AM"
+              alt="Time 941"
               className="brand-logo-img"
               width={40}
               height={40}
@@ -32,6 +35,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </button>
           <p style={{ fontSize: '0.875rem', color: 'var(--ink-secondary)', maxWidth: '300px', lineHeight: 1.6 }}>
             {t.footer.tagline}
+          </p>
+          <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', marginTop: '0.55rem' }}>
+            {ui.contactPrefix}
+            <a
+              href={`mailto:${SITE_LEGAL_CONFIG.contactEmail}`}
+              style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}
+            >
+              {SITE_LEGAL_CONFIG.contactEmail}
+            </a>
           </p>
         </div>
 
@@ -54,43 +66,48 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </button>
             </li>
             <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('tz-map')}>
+                {ui.tzMap}
+              </button>
+            </li>
+            <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('tz-converter')}>
-                {isEn ? 'Time Zone Converter' : 'Conversor de Husos'}
+                {ui.tzConverter}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('city-diff')}>
-                {isEn ? 'City Time Difference' : 'Diferencia entre Ciudades'}
+                {ui.cityDiff}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('dst')}>
-                {isEn ? 'DST Clock Change' : 'Cambio de Hora (DST)'}
+                {ui.dstChange}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('unix')}>
-                {isEn ? 'Unix / Epoch Converter' : 'Conversor Unix / Epoch'}
+                {ui.unixConverter}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('date-calc')}>
-                {isEn ? 'Date & Business Days' : 'Calculadora de Fechas'}
+                {ui.dateCalc}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('calendar')}>
-                {isEn ? 'Calendar & Holidays' : 'Calendario y Feriados'}
+                {ui.calendarHolidays}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('age')}>
-                {isEn ? 'Exact Age Calculator' : 'Calculadora de Edad'}
+                {ui.ageCalc}
               </button>
             </li>
             <li>
               <button type="button" className="footer-link-btn" onClick={() => onNavigate('sun-moon')}>
-                {isEn ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}
+                {ui.sunMoon}
               </button>
             </li>
             <li>
@@ -129,15 +146,30 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 {t.privacy.title}
               </button>
             </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('terms')}>
+                {ui.termsConditions}
+              </button>
+            </li>
+            <li>
+              <button type="button" className="footer-link-btn" onClick={() => onNavigate('contact')}>
+                {ui.directContact}
+              </button>
+            </li>
           </ul>
         </div>
       </div>
 
-      <div className="app-footer-bottom">
-        <span>© {new Date().getFullYear()} 9:41 AM</span>
-        <span className="mono" style={{ fontSize: '0.75rem' }}>
-          {isEn ? 'Precision World Time' : 'Tiempo Mundial de Precisión'}
-        </span>
+      <div className="app-footer-bottom" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
+        <p style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', lineHeight: 1.5, margin: 0 }}>
+          {ui.disclaimer}
+        </p>
+        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <span>© {new Date().getFullYear()} Time 941 · {ui.allRightsReserved}</span>
+          <span className="mono" style={{ fontSize: '0.75rem' }}>
+            {ui.precisionWorldTime}
+          </span>
+        </div>
       </div>
     </footer>
   );

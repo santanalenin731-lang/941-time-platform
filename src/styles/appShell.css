@@ -43,6 +43,17 @@
   background: var(--surface-subtle);
 }
 
+.brand-time-prefix {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--accent-primary);
+  line-height: 1;
+  flex-shrink: 0;
+  margin-right: -0.2rem;
+}
+
 .brand-logo-img {
   width: 38px;
   height: 38px;
@@ -329,11 +340,27 @@
   color: var(--ink-primary);
 }
 
-/* Brand logo beside the desk clock: exact same Y-axis height as the rendered digit glyphs (~0.73em of JetBrains Mono font-size) */
+/* Brand lockup beside the desk clock: "Time" + 941 logo matching digit height */
+.desk-clock-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.35rem, 1vw, 0.85rem);
+  margin-right: clamp(0.75rem, 2.5vw, 2.25rem);
+  flex-shrink: 0;
+}
+
+.desk-clock-time-prefix {
+  font-family: var(--font-display);
+  font-size: calc(var(--desk-digit-size) * 0.42);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--accent-primary);
+}
+
 .desk-clock-logo {
   width: calc(var(--desk-digit-size) * 0.73);
   height: calc(var(--desk-digit-size) * 0.73);
-  margin-right: clamp(0.75rem, 2.5vw, 2.25rem);
   border-radius: 22%;
   object-fit: cover;
   flex-shrink: 0;
@@ -480,7 +507,18 @@
   box-shadow: var(--shadow-modal);
   z-index: 40;
   text-align: left;
-  animation: modalEnter 180ms var(--ease-out-expo) both;
+  animation: atomicPanelEnter 180ms var(--ease-out-expo) both;
+}
+
+@keyframes atomicPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
 }
 
 [dir="rtl"] .atomic-panel {
@@ -645,7 +683,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atomic-seal-tick,
-  .atomic-spin {
+  .atomic-spin,
+  .atomic-panel {
     animation: none;
   }
 }
@@ -1250,7 +1289,7 @@
 
 .tzmap-ruler {
   display: grid;
-  grid-template-columns: repeat(25, minmax(0, 1fr));
+  grid-template-columns: 0.5fr repeat(23, minmax(0, 1fr)) 0.5fr;
   background: var(--surface-subtle);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -1264,7 +1303,15 @@
   color: var(--ink-muted);
   cursor: pointer;
   text-align: center;
+  min-width: 0;
+  overflow: hidden;
   transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.tzmap-ruler-cell--edge {
+  font-size: 0.48rem;
+  letter-spacing: -0.06em;
+  padding-inline: 1px;
 }
 
 .tzmap-ruler-cell:hover {
@@ -1277,12 +1324,66 @@
   color: var(--ink-inverse);
 }
 
+.tzmap-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .tzmap-canvas {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 2 / 1;
   cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.tzmap-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 0.42rem 0.68rem;
+  border-radius: var(--radius-md);
+  background: rgba(6, 16, 30, 0.92);
+  border: 1px solid rgba(88, 188, 255, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.tzmap-tooltip-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tzmap-tooltip-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tzmap-zone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
 }
 
 .tzmap-cities-block {
@@ -1392,8 +1493,12 @@
 
 @media (max-width: 640px) {
   .tzmap-ruler-cell {
-    font-size: 0.52rem;
+    font-size: 0.5rem;
     padding: 0.28rem 0;
+  }
+  .tzmap-ruler-cell--edge {
+    font-size: 0.36rem;
+    letter-spacing: -0.08em;
   }
 }
 

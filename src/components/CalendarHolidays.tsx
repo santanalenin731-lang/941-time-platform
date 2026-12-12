@@ -8,7 +8,11 @@ import {
   downloadIcsFile
 } from '../lib/dateAstronomy';
 import { getWeekNumber } from '../lib/timeEngine';
-import { useLanguage } from '../lib/i18n.tsx';
+import { useLanguage, getTranslatedCountry } from '../lib/i18n.tsx';
+import {
+  CALENDAR_HOLIDAYS_UI,
+  getTranslatedHolidayName
+} from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -33,7 +37,7 @@ function buildMonthGrid(year: number, month0: number): Array<{ isoWeek: number; 
 
 export const CalendarHolidays: React.FC = () => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const ui = CALENDAR_HOLIDAYS_UI[language] ?? CALENDAR_HOLIDAYS_UI.en;
   const now = useMemo(() => new Date(), []);
   const todayIso = formatIsoDate(now);
 
@@ -53,16 +57,16 @@ export const CalendarHolidays: React.FC = () => {
     [languageInfo.locale, year]
   );
 
-  const dayHeaders = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   const countryObj = HOLIDAY_COUNTRIES.find((c) => c.code === countryCode) || HOLIDAY_COUNTRIES[0];
+  const localizedCountryName = getTranslatedCountry(countryObj.code, languageInfo.locale, countryObj.nameEn);
 
   const handleDownloadYearIcs = () => {
     downloadIcsFile(
-      `941am-holidays-${countryCode.toLowerCase()}-${year}.ics`,
+      `time941-holidays-${countryCode.toLowerCase()}-${year}.ics`,
       holidays.map((h) => ({
         date: h.date,
-        summary: isEn ? h.nameEn : h.nameEs,
-        description: `${isEn ? countryObj.nameEn : countryObj.nameEs} Public Holiday (${year})`
+        summary: getTranslatedHolidayName(h, language),
+        description: ui.icsDescription(localizedCountryName, year)
       }))
     );
   };
@@ -81,11 +85,11 @@ export const CalendarHolidays: React.FC = () => {
           <thead>
             <tr>
               <th style={{ padding: '0.3rem 0.2rem', color: 'var(--ink-muted)', fontSize: '0.68rem', fontFamily: 'var(--font-mono)' }}>
-                W
+                {ui.isoWeekHeader}
               </th>
-              {dayHeaders.map((dh) => (
-                <th key={dh} style={{ padding: '0.3rem 0.2rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-                  {compact ? dh.slice(0, 2) : dh}
+              {ui.dayHeaders.map((dh) => (
+                <th key={dh.short} style={{ padding: '0.3rem 0.2rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
+                  {compact ? dh.compact : dh.short}
                 </th>
               ))}
             </tr>
@@ -105,7 +109,7 @@ export const CalendarHolidays: React.FC = () => {
                   return (
                     <td key={dIdx} style={{ padding: compact ? '0.2rem' : '0.25rem' }}>
                       <div
-                        title={hol ? (isEn ? hol.nameEn : hol.nameEs) : undefined}
+                        title={hol ? getTranslatedHolidayName(hol, language) : undefined}
                         className="mono"
                         style={{
                           padding: compact ? '0.22rem 0' : '0.45rem 0',
@@ -140,21 +144,17 @@ export const CalendarHolidays: React.FC = () => {
   };
 
   return (
-    <section className="tool-page" aria-label={isEn ? 'Calendar & Public Holidays' : 'Calendario y Feriados Oficiales'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <Calendar size={13} aria-hidden="true" />
-          <span>{isEn ? 'ISO Calendar & Public Holidays' : 'Calendario ISO y Feriados Oficiales'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {isEn
-            ? `${year} Calendar & Holidays — ${countryObj.nameEn}`
-            : `Calendario ${year} y Feriados — ${countryObj.nameEs}`}
+          {ui.title(year, localizedCountryName)}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Monthly and annual calendar with ISO week numbers, official public holidays, long-weekend highlights, 1-click .ics export, and print-ready layout.'
-            : 'Calendario mensual y anual con número de semana ISO, feriados oficiales, puentes largos resaltados, descarga .ics del año completo y vista lista para imprimir.'}
+          {ui.subtitle}
         </p>
       </header>
 
@@ -166,11 +166,11 @@ export const CalendarHolidays: React.FC = () => {
             style={{ width: 'auto', minWidth: '185px' }}
             value={countryCode}
             onChange={(e) => setCountryCode(e.target.value)}
-            aria-label={isEn ? 'Select country' : 'Seleccionar país'}
+            aria-label={ui.selectCountryAria}
           >
             {HOLIDAY_COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
-                {isEn ? c.nameEn : c.nameEs}
+                {getTranslatedCountry(c.code, languageInfo.locale, c.nameEn)}
               </option>
             ))}
           </select>
@@ -180,7 +180,7 @@ export const CalendarHolidays: React.FC = () => {
             style={{ width: 'auto' }}
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            aria-label={isEn ? 'Select year' : 'Seleccionar año'}
+            aria-label={ui.selectYearAria}
           >
             {[year - 1, year, year + 1, year + 2].map((y) => (
               <option key={y} value={y}>{y}</option>
@@ -193,7 +193,7 @@ export const CalendarHolidays: React.FC = () => {
               style={{ width: 'auto', textTransform: 'capitalize' }}
               value={month0}
               onChange={(e) => setMonth0(Number(e.target.value))}
-              aria-label={isEn ? 'Select month' : 'Seleccionar mes'}
+              aria-label={ui.selectMonthAria}
             >
               {monthNames.map((mn, i) => (
                 <option key={mn} value={i}>{mn}</option>
@@ -205,16 +205,16 @@ export const CalendarHolidays: React.FC = () => {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
           <div className="segmented-control">
             <button type="button" className="segmented-item" data-active={view === 'monthly'} onClick={() => setView('monthly')}>
-              {isEn ? 'Monthly' : 'Mensual'}
+              {ui.monthly}
             </button>
             <button type="button" className="segmented-item" data-active={view === 'annual'} onClick={() => setView('annual')}>
-              {isEn ? 'Annual' : 'Anual'}
+              {ui.annual}
             </button>
           </div>
 
           <button type="button" className="btn-secondary" style={{ minHeight: '36px', padding: '0 0.75rem', fontSize: '0.8rem' }} onClick={() => window.print()}>
             <Printer size={14} aria-hidden="true" />
-            <span>{isEn ? 'Print' : 'Imprimir'}</span>
+            <span>{ui.print}</span>
           </button>
 
           <button type="button" className="btn-primary" style={{ minHeight: '36px', padding: '0 0.85rem', fontSize: '0.8rem' }} onClick={handleDownloadYearIcs}>
@@ -240,12 +240,10 @@ export const CalendarHolidays: React.FC = () => {
         <div className="tool-table-header">
           <div>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-              {isEn
-                ? `Official Public Holidays in ${countryObj.nameEn} (${year})`
-                : `Feriados Oficiales en ${countryObj.nameEs} (${year})`}
+              {ui.holidaysTableTitle(localizedCountryName, year)}
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-              {holidays.length} {isEn ? 'holidays · Long weekends (Mon/Fri) highlighted' : 'feriados · Puentes largos (Lun/Vie) resaltados'}
+              {ui.holidaysTableSubtitle(holidays.length)}
             </p>
           </div>
         </div>
@@ -254,10 +252,10 @@ export const CalendarHolidays: React.FC = () => {
           <table className="tool-table">
             <thead>
               <tr>
-                <th>{isEn ? 'Date' : 'Fecha'}</th>
-                <th>{isEn ? 'Day' : 'Día'}</th>
-                <th>{isEn ? 'Holiday' : 'Festivo'}</th>
-                <th>{isEn ? 'Note' : 'Nota'}</th>
+                <th>{ui.colDate}</th>
+                <th>{ui.colDay}</th>
+                <th>{ui.colHoliday}</th>
+                <th>{ui.colNote}</th>
               </tr>
             </thead>
             <tbody>
@@ -268,12 +266,12 @@ export const CalendarHolidays: React.FC = () => {
                   <tr key={h.date}>
                     <td className="mono" style={{ fontWeight: 600 }}>{h.date}</td>
                     <td style={{ textTransform: 'capitalize', color: 'var(--ink-secondary)' }}>{weekday}</td>
-                    <td style={{ fontWeight: 600 }}>{isEn ? h.nameEn : h.nameEs}</td>
+                    <td style={{ fontWeight: 600 }}>{getTranslatedHolidayName(h, language)}</td>
                     <td>
                       {h.isLongWeekend ? (
                         <span className="tool-badge tool-badge--solar">
                           <Sparkles size={11} aria-hidden="true" />
-                          {isEn ? 'Long weekend' : 'Puente largo'}
+                          {ui.longWeekend}
                         </span>
                       ) : (
                         <span style={{ color: 'var(--ink-muted)', fontSize: '0.76rem' }}>—</span>

@@ -1,4 +1,6 @@
 import React from 'react';
+import { detectBestLanguage, type LanguageCode } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -7,6 +9,14 @@ interface ErrorBoundaryProps {
 
 interface ErrorBoundaryState {
   hasError: boolean;
+}
+
+function getSafeLanguage(): LanguageCode {
+  try {
+    return detectBestLanguage();
+  } catch {
+    return 'en';
+  }
 }
 
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
@@ -28,10 +38,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
+      const lang = getSafeLanguage();
+      const ui = (UI_SHELL_TRANSLATIONS[lang] ?? UI_SHELL_TRANSLATIONS.en).errorBoundary;
+
       return (
         <div
           role="alert"
           style={{
+            direction: lang === 'ar' ? 'rtl' : 'ltr',
             maxWidth: '480px',
             margin: '4rem auto',
             padding: '2rem',
@@ -42,17 +56,17 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           }}
         >
           <p style={{ fontFamily: 'var(--font-display)', fontSize: '1.125rem', fontWeight: 600, color: 'var(--ink-primary)', marginBottom: '0.5rem' }}>
-            Algo salió mal al renderizar esta vista.
+            {ui.heading}
           </p>
           <p style={{ fontSize: '0.875rem', color: 'var(--ink-secondary)', marginBottom: '1.25rem' }}>
-            Recarga la página para restablecer el reloj.
+            {ui.description}
           </p>
           <button
             type="button"
             className="btn-primary"
             onClick={() => window.location.reload()}
           >
-            Recargar 9:41
+            {ui.reloadBtn}
           </button>
         </div>
       );

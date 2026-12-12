@@ -179,37 +179,37 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       add: 'Añadir',
       quickSuggestions: 'Sugerencias rápidas para añadir:'
     },
-        blog: {
-      title: 'Blog 9:41 AM',
-      subtitle: 'Inteligencia horaria, guías internacionales, productividad y cultura tech.',
+    blog: {
+      title: 'Blog Time 941',
+      subtitle: 'Inteligencia horaria, guías internacionales, productividad y cultura tecnológica.',
       allCategories: 'Todas las Categorías',
       searchPlaceholder: 'Buscar artículos...',
       readMore: 'Leer Artículo Completo',
       backToBlog: '← Volver al Blog',
       publishedOn: 'Publicado el',
       relatedPosts: 'Artículos Relacionados',
-      featuredSnippetTitle: 'Respuesta Rápida (Featured Snippet)',
+      featuredSnippetTitle: 'Respuesta Rápida (Resumen Destacado)',
       noResults: 'No se encontraron artículos que coincidan con tu búsqueda.',
       share: 'Compartir',
       linkCopied: '¡Enlace copiado!',
-      liveWidgetTitle: 'Herramienta Interactiva en Vivo — 9:41 AM'
+      liveWidgetTitle: 'Herramienta Interactiva en Vivo — Time 941'
     },
     about: {
       title: 'Acerca de Nosotros',
       storyTitle: 'Inspiración & Homenaje a Apple',
-      storyBody: 'Como fanáticos de Apple, la inspiración de nuestra plataforma surge de la mítica hora 9:41 AM. El 9 de enero de 2007 a las 9:41 a.m., Steve Jobs presentó el iPhone original al mundo. Desde aquel hito histórico, las 9:41 AM ha permanecido como la hora oficial fijada en las imágenes y anuncios de los productos de Apple.',
+      storyBody: 'Como fanáticos de Apple, la inspiración de nuestra plataforma surge de la mítica hora 9:41 AM. El 9 de enero de 2007 a las 9:41 AM, Steve Jobs presentó el iPhone original al mundo. Desde aquel hito histórico, las 9:41 AM han permanecido como la hora oficial fijada en las imágenes y anuncios de los productos de Apple.',
       missionTitle: 'Nuestra Misión',
-      missionBody: 'Inspirados en esa búsqueda de simetría, elegancia y máxima precisión, creamos 9:41 AM: una plataforma temporal global de alta precisión sincronizada a ±14ms, diseñada bajo la filosofía "Time, beautifully simple."'
+      missionBody: 'Inspirados en esa búsqueda de simetría, elegancia y máxima precisión, creamos Time 941: una plataforma temporal global de alta precisión sincronizada a ±14ms, diseñada bajo la filosofía "Time, beautifully simple."'
     },
     privacy: {
       title: 'Política de Privacidad y Seguridad',
-      rightsReserved: '© 2026 9:41 AM — Todos los derechos reservados.',
+      rightsReserved: '© 2026 Time 941 — Todos los derechos reservados.',
       noCookiesTitle: 'Cero Cookies Invasivas y Cero Rastreo',
-      noCookiesBody: 'En 9:41 AM la privacidad es nuestra máxima prioridad. No recopilamos, compartimos ni vendemos ningún tipo de datos personales, historial de navegación ni información del usuario a terceros. No utilizamos cookies de rastreo publicitario.',
+      noCookiesBody: 'En Time 941 la privacidad es nuestra máxima prioridad. No recopilamos, compartimos ni vendemos ningún tipo de datos personales, historial de navegación ni información del usuario a terceros. No utilizamos cookies de rastreo publicitario.',
       localProcessingTitle: 'Procesamiento 100% Local y Seguro',
       localProcessingBody: 'Todas las configuraciones, zonas horarias y ciudades preferidas se gestionan exclusivamente de forma local en tu navegador para garantizar una experiencia 100% privada, rápida y segura.'
     },
-    footer: { tagline: '9:41 AM es una plataforma global de información temporal de alta precisión. Time, beautifully simple.', legalTitle: 'Información y Legal' },
+    footer: { tagline: 'Time 941 es una plataforma global de información temporal de alta precisión. Time, beautifully simple.', legalTitle: 'Información y Legal' },
     cityDetail: {
       officialTime: 'Hora Oficial Exacta',
       solarCycleTitle: 'Ciclo Solar & Medición Astronómica NOAA',
@@ -222,7 +222,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       dstTitle: 'Horario de Verano (DST)',
       dstActive: 'Activo actualmente',
       dstInactive: 'Inactivo (Horario estándar)',
-      dstNone: 'Sin cambio de hora (Offset fijo anual)',
+      dstNone: 'Sin cambio de hora (Desfase fijo anual)',
       coordinates: 'Coordenadas Geográficas',
       population: 'Población Metropolitana',
       airportTitle: 'Aeropuerto Principal de Conexión',
@@ -265,7 +265,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       quickSuggestions: 'Quick suggestions to add:'
     },
         blog: {
-      title: '9:41 AM Blog',
+      title: 'Time 941 Blog',
       subtitle: 'Time intelligence, international guides, productivity & tech culture.',
       allCategories: 'All Categories',
       searchPlaceholder: 'Search articles...',
@@ -277,21 +277,21 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       noResults: 'No articles found matching your search.',
       share: 'Share',
       linkCopied: 'Link copied!',
-      liveWidgetTitle: 'Live Interactive Tool — 9:41 AM'
+      liveWidgetTitle: 'Live Interactive Tool — Time 941'
     },
-    footer: { tagline: '9:41 AM is a global high-precision time information platform. Time, beautifully simple.', legalTitle: 'Information & Legal' },
+    footer: { tagline: 'Time 941 is a global high-precision time information platform. Time, beautifully simple.', legalTitle: 'Information & Legal' },
     about: {
       title: 'About Us',
       storyTitle: 'Inspiration & Apple Tribute',
       storyBody: 'As avid Apple fans, the inspiration for our platform stems from the iconic 9:41 AM time. On January 9, 2007, at 9:41 AM, Steve Jobs introduced the original iPhone to the world. Ever since that historic moment, 9:41 AM has remained the legendary time shown on official Apple product imagery.',
       missionTitle: 'Our Mission',
-      missionBody: 'Inspired by that relentless pursuit of elegance, symmetry, and high precision, we created 9:41 AM: a global high-precision time platform synchronized to ±14ms, crafted under the philosophy "Time, beautifully simple."'
+      missionBody: 'Inspired by that relentless pursuit of elegance, symmetry, and high precision, we created Time 941: a global high-precision time platform synchronized to ±14ms, crafted under the philosophy "Time, beautifully simple."'
     },
     privacy: {
       title: 'Privacy & Security Policy',
-      rightsReserved: '© 2026 9:41 AM — All rights reserved.',
+      rightsReserved: '© 2026 Time 941 — All rights reserved.',
       noCookiesTitle: 'Zero Tracking & Zero Invasiveness',
-      noCookiesBody: 'At 9:41 AM, user privacy is our top priority. We do not collect, share, or sell any personal data, browsing history, or user information to third parties. We do not use advertising tracking cookies.',
+      noCookiesBody: 'At Time 941, user privacy is our top priority. We do not collect, share, or sell any personal data, browsing history, or user information to third parties. We do not use advertising tracking cookies.',
       localProcessingTitle: '100% Local & Secure Processing',
       localProcessingBody: 'All settings, timezones, and city preferences are managed strictly locally within your browser to guarantee a 100% private, fast, and secure experience.'
     },
@@ -335,7 +335,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       dragGlobe: '拖动以3D旋转地球'
     },
     search: { title: '搜索城市或国家', placeholder: '输入城市名称...', suggested: '推荐城市', noResults: '未找到匹配城市' },
-    comparator: { title: '会议计划', addCity: '添加城市', overlap: '推荐工作重叠时间 (9:00 AM - 5:00 PM)', difference: '时差:', mutualWindow: '推荐会议时间窗口', noOverlap: '工作时间内 (9:00 AM - 5:00 PM) 无直接重叠', hoursOverlap: '小时工作重叠', hourOverlap: '小时工作重叠', scrollHint: '水平滑动查看24小时', swapCities: '切换城市', mutualTag: '共同工作时间', singleTag: '工作时间 (单城)', offTag: '非工作时间', currentTag: '当前时间' },
+    comparator: { title: '会议计划', addCity: '添加城市', overlap: '推荐工作重叠时间 (上午9:00 - 下午5:00)', difference: '时差：', mutualWindow: '推荐会议时间窗口', noOverlap: '工作时间内 (上午9:00 - 下午5:00) 无直接重叠', hoursOverlap: '小时工作重叠', hourOverlap: '小时工作重叠', scrollHint: '水平滑动查看24小时', swapCities: '切换城市', mutualTag: '共同工作时间', singleTag: '工作时间 (单城)', offTag: '非工作时间', currentTag: '当前时间' },
     tools: { title: '时间工具', meetingPlanner: '会议计划', stopwatch: '秒表', timer: '倒计时', alarm: '闹钟', converter: 'UTC转换器' },
     worldClock: {
       title: '世界时钟',
@@ -350,7 +350,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       quickSuggestions: '快速添加建议：'
     },
         blog: {
-      title: '9:41 AM 博客',
+      title: 'Time 941 博客',
       subtitle: '时间智能、跨国指南、生产力与科技文化。',
       allCategories: '所有分类',
       searchPlaceholder: '搜索文章...',
@@ -358,25 +358,25 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: '← 返回博客',
       publishedOn: '发布于',
       relatedPosts: '相关文章',
-      featuredSnippetTitle: '快速解答 (Featured Snippet)',
+      featuredSnippetTitle: '快速解答（精选摘要）',
       noResults: '未找到符合搜索条件的文章。',
       share: '分享',
       linkCopied: '链接已复制！',
-      liveWidgetTitle: '实时互动工具 — 9:41 AM'
+      liveWidgetTitle: '实时互动工具 — Time 941'
     },
-    footer: { tagline: '9:41 AM 是一个全球高精度时间信息平台。Time, beautifully simple.', legalTitle: '法律与相关信息' },
+    footer: { tagline: 'Time 941 是一个全球高精度时间信息平台。Time, beautifully simple.', legalTitle: '法律与相关信息' },
     about: {
       title: '关于我们',
       storyTitle: '灵感与向苹果致敬',
-      storyBody: '作为苹果公司的忠实粉丝，我们平台的灵感源于标志性的 9:41 AM。2007年1月9日上午9:41，史蒂夫·乔布斯向世界发布了第一代iPhone。自那一历史时刻起，9:41 AM 成为苹果官方产品展示图上的传奇时间。',
+      storyBody: '作为苹果公司的忠实粉丝，我们平台的灵感源于标志性的 9:41 AM。2007年1月9日上午9:41，史蒂夫·乔布斯向世界发布了第一代 iPhone。自那一历史时刻起，9:41 AM 成为苹果官方产品展示图上的传奇时间。',
       missionTitle: '我们的使命',
-      missionBody: '受极致优雅、对称与高精度追求的启发，我们打造了 9:41 AM：一个同步精度达 ±14毫秒的全球高精度时间平台，秉承“Time, beautifully simple.”的理念。'
+      missionBody: '受极致优雅、对称与高精度追求的启发，我们打造了 Time 941：一个同步精度达 ±14毫秒的全球高精度时间平台，秉承“Time, beautifully simple.”的理念。'
     },
     privacy: {
       title: '隐私与安全政策',
-      rightsReserved: '© 2026 9:41 AM — 保留所有权利。',
+      rightsReserved: '© 2026 Time 941 — 保留所有权利。',
       noCookiesTitle: '零追踪与零侵入',
-      noCookiesBody: '在 9:41 AM，用户隐私是我们的首要任务。我们绝不收集、共享或向第三方出售任何个人数据、浏览历史或用户信息。我们不使用任何广告追踪 Cookie。',
+      noCookiesBody: '在 Time 941，用户隐私是我们的首要任务。我们绝不收集、共享或向第三方出售任何个人数据、浏览历史或用户信息。我们不使用任何广告追踪 Cookie。',
       localProcessingTitle: '100% 本地安全处理',
       localProcessingBody: '所有设置、时区和偏好城市均在您的浏览器本地进行严格管理，以确保 100% 私密、快速和安全的体验。'
     },
@@ -411,7 +411,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     header: { format12h: '12 घंटे', format24h: '24 घंटे', searchPlaceholder: 'शहर खोजें...', selectLanguage: 'भाषा चुनें' },
     hero: {
       exactTime: 'आपका समय बिल्कुल सटीक है!',
-      syncedWith: 'उच्च-सटीक सर्वर के साथ समन्वयित (±14ms)',
+      syncedWith: 'उच्च-सटीकता वाले सर्वर के साथ समन्वयित (±14ms)',
       sunrise: 'सूर्योदय',
       sunset: 'सूर्यास्त',
       dayLength: 'दिन की अवधि',
@@ -420,22 +420,22 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       dragGlobe: '3D पृथ्वी घुमाने के लिए खींचें'
     },
     search: { title: 'शहर या देश खोजें', placeholder: 'शहर का नाम लिखें...', suggested: 'सुझाए गए शहर', noResults: 'कोई शहर नहीं मिला' },
-    comparator: { title: 'बैठक योजनाकार', addCity: 'शहर जोड़ें', overlap: 'अनुशंसित कार्य समय (9:00 AM - 5:00 PM)', difference: 'अंतर:', mutualWindow: 'अनुशंसित बैठक समय', noOverlap: 'कार्य घंटों (9:00 AM - 5:00 PM) में कोई सीधा ओवरलैप नहीं', hoursOverlap: 'घंटे कार्य ओवरलैप', hourOverlap: 'घंटा कार्य ओवरलैप', scrollHint: '24 घंटे देखने के लिए स्क्रॉल करें', swapCities: 'शहर बदलें', mutualTag: 'साझा कार्य समय', singleTag: 'कार्यालय समय (1 शहर)', offTag: 'कार्य समय से बाहर', currentTag: 'वर्तमान समय' },
+    comparator: { title: 'बैठक योजनाकार', addCity: 'शहर जोड़ें', overlap: 'अनुशंसित कार्य समय (सुबह 9:00 - शाम 5:00)', difference: 'अंतर:', mutualWindow: 'अनुशंसित बैठक समय', noOverlap: 'कार्य घंटों (सुबह 9:00 - शाम 5:00) में कोई सीधा साझा समय नहीं', hoursOverlap: 'घंटे साझा कार्य समय', hourOverlap: 'घंटा साझा कार्य समय', scrollHint: '24 घंटे देखने के लिए स्क्रॉल करें', swapCities: 'शहर बदलें', mutualTag: 'साझा कार्य समय', singleTag: 'कार्यालय समय (1 शहर)', offTag: 'कार्य समय से बाहर', currentTag: 'वर्तमान समय' },
     tools: { title: 'समय उपकरण', meetingPlanner: 'बैठक योजनाकार', stopwatch: 'स्टॉपवॉच', timer: 'टाइमर', alarm: 'अलार्म', converter: 'UTC कनवर्टर' },
     worldClock: {
       title: 'विश्व घड़ी',
       subtitle: 'एक साथ कई शहरों में सटीक समय की निगरानी करें।',
       primaryLocation: 'आपका मुख्य स्थान',
-      emptyList: 'आपने अपनी विश्व घड़ी में अतिरिक्त शहर नहीं जोड़े हैं। कोई भी शहर जोड़ने के लिए नीचे दिए गए खोज का उपयोग करें।',
+      emptyList: 'आपने अपनी विश्व घड़ी में अतिरिक्त शहर नहीं जोड़े हैं। कोई भी शहर जोड़ने के लिए नीचे दिए गए खोज बॉक्स का उपयोग करें।',
       removeCity: 'मेरी विश्व घड़ी से हटाएं',
       searchTitle: 'अपनी विश्व घड़ी में कोई भी शहर खोजें और जोड़ें:',
       searchPlaceholder: 'किसी भी शहर को खोजने के लिए टाइप करें (जैसे सैन फ्रांसिस्को, पेरिस, टोक्यो, मियामी, शिकागो)...',
-      noResults: 'के लिए कोई शहर उपलब्ध नहीं मिला',
+      noResults: 'इस खोज के लिए कोई शहर उपलब्ध नहीं मिला:',
       add: 'जोड़ें',
       quickSuggestions: 'जोड़ने के लिए त्वरित सुझाव:'
     },
         blog: {
-      title: '9:41 AM ब्लॉग',
+      title: 'Time 941 ब्लॉग',
       subtitle: 'समय बुद्धिमत्ता, अंतर्राष्ट्रीय गाइड, उत्पादकता और तकनीकी संस्कृति।',
       allCategories: 'सभी श्रेणियां',
       searchPlaceholder: 'लेख खोजें...',
@@ -443,25 +443,25 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: '← ब्लॉग पर वापस जाएं',
       publishedOn: 'प्रकाशित',
       relatedPosts: 'संबंधित लेख',
-      featuredSnippetTitle: 'त्वरित उत्तर (Featured Snippet)',
+      featuredSnippetTitle: 'त्वरित उत्तर (मुख्य अंश)',
       noResults: 'आपकी खोज से मेल खाने वाला कोई लेख नहीं मिला।',
       share: 'शेयर करें',
       linkCopied: 'लिंक कॉपी हो गया!',
-      liveWidgetTitle: 'लाइव इंटरएक्टिव टूल — 9:41 AM'
+      liveWidgetTitle: 'लाइव इंटरएक्टिव टूल — Time 941'
     },
-    footer: { tagline: '9:41 AM एक वैश्विक उच्च-सटीकता समय मंच है। Time, beautifully simple.', legalTitle: 'जानकारी और कानूनी' },
+    footer: { tagline: 'Time 941 एक वैश्विक उच्च-सटीकता समय मंच है। Time, beautifully simple.', legalTitle: 'जानकारी और कानूनी' },
     about: {
       title: 'हमारे बारे में',
       storyTitle: 'प्रेरणा और एप्पल को श्रद्धांजलि',
-      storyBody: 'एप्पल के उत्साही प्रशंसकों के रूप में, हमारे प्लेटफॉर्म की प्रेरणा प्रतिष्ठित 9:41 AM समय से आती है। 9 जनवरी 2007 को सुबह 9:41 बजे, स्टीव जॉब्स ने दुनिया के सामने पहला आईफोन पेश किया था। उस ऐतिहासिक क्षण के बाद से, 9:41 AM एप्पल के आधिकारिक उत्पादों पर दिखाई देने वाला समय बना हुआ है।',
+      storyBody: 'एप्पल के उत्साही प्रशंसकों के रूप में, हमारे प्लेटफॉर्म की प्रेरणा प्रतिष्ठित 9:41 AM समय से आती है। 9 जनवरी 2007 को सुबह 9:41 बजे, स्टीव जॉब्स ने दुनिया के सामने पहला आईफोन पेश किया था। उस ऐतिहासिक क्षण के बाद से, 9:41 AM एप्पल के आधिकारिक उत्पादों की छवियों पर दिखाई देने वाला समय बना हुआ है।',
       missionTitle: 'हमारा उद्देश्य',
-      missionBody: 'लालित्य, समरूपता और उच्च सटीकता की उस खोज से प्रेरित होकर, हमने 9:41 AM बनाया: ±14ms पर समन्वयित एक वैश्विक उच्च-सटीकता समय मंच, जो "Time, beautifully simple." के दर्शन पर आधारित है।'
+      missionBody: 'लालित्य, समरूपता और उच्च सटीकता की उस खोज से प्रेरित होकर, हमने Time 941 बनाया: ±14ms पर समन्वयित एक वैश्विक उच्च-सटीकता समय मंच, जो "Time, beautifully simple." के दर्शन पर आधारित है।'
     },
     privacy: {
       title: 'गोपनीयता और सुरक्षा नीति',
-      rightsReserved: '© 2026 9:41 AM — सर्वाधिकार सुरक्षित।',
+      rightsReserved: '© 2026 Time 941 — सर्वाधिकार सुरक्षित।',
       noCookiesTitle: 'शून्य ट्रैकिंग और शून्य कुकीज़',
-      noCookiesBody: '9:41 AM पर, आपकी गोपनीयता हमारी सर्वोच्च प्राथमिकता है। हम तीसरे पक्ष को किसी भी व्यक्तिगत डेटा, ब्राउज़िंग इतिहास या उपयोगकर्ता की जानकारी को एकत्र, साझा या बेचते नहीं हैं। हम विज्ञापन ट्रैकिंग कुकीज़ का उपयोग नहीं करते हैं।',
+      noCookiesBody: 'Time 941 में, आपकी गोपनीयता हमारी सर्वोच्च प्राथमिकता है। हम कोई भी व्यक्तिगत डेटा, ब्राउज़िंग इतिहास या उपयोगकर्ता जानकारी एकत्र नहीं करते हैं और न ही किसी तीसरे पक्ष के साथ साझा करते हैं या बेचते हैं। हम विज्ञापन ट्रैकिंग कुकीज़ का उपयोग नहीं करते हैं।',
       localProcessingTitle: '100% स्थानीय और सुरक्षित प्रसंस्करण',
       localProcessingBody: '100% निजी, तेज़ और सुरक्षित अनुभव की गारंटी के लिए सभी सेटिंग्स, समय क्षेत्र और शहर की प्राथमिकताएं आपके ब्राउज़र में पूरी तरह स्थानीय रूप से प्रबंधित की जाती हैं।'
     },
@@ -492,21 +492,21 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   ar: {
-    nav: { home: 'الوقت الحالي', worldClock: 'الساعة العالمية', compare: 'مقارنة الأوقات', tools: 'مخطط الاجتماعات', blog: 'المدونة' },
+    nav: { home: 'الوقت الحالي', worldClock: 'الساعة العالمية', compare: 'مخطط الاجتماعات', tools: 'أدوات الوقت', blog: 'المدونة' },
     header: { format12h: '12 ساعة', format24h: '24 ساعة', searchPlaceholder: 'البحث عن مدينة...', selectLanguage: 'اختر اللغة' },
     hero: {
       exactTime: 'وقتك دقيق تماماً!',
-      syncedWith: 'مزامن مع خادم عال الدقة (±14ms)',
+      syncedWith: 'متزامن مع خادم عالي الدقة (±14 مللي ثانية)',
       sunrise: 'الشروق',
       sunset: 'الغروب',
       dayLength: 'طول النهار',
       day: 'نهار',
       night: 'ليل',
-      dragGlobe: 'اسحب لتدوير الأرض 3D'
+      dragGlobe: 'اسحب لتدوير الأرض ثلاثية الأبعاد'
     },
     search: { title: 'البحث عن مدينة أو دولة', placeholder: 'اكتب اسم المدينة...', suggested: 'المدن المقترحة', noResults: 'لم يتم العثور على مدن' },
-    comparator: { title: 'مقارنة الأوقات', addCity: 'إضافة مدينة', overlap: 'تداخل العمل الموصى به (9:00 AM - 5:00 PM)', difference: 'الفرق:', mutualWindow: 'نافذة الاجتماع الموصى بها', noOverlap: 'لا يوجد تداخل مباشر خلال ساعات العمل (9:00 AM - 5:00 PM)', hoursOverlap: 'ساعات تداخل العمل', hourOverlap: 'ساعة تداخل العمل', scrollHint: 'اسحب أفقيًا لعرض 24 ساعة', swapCities: 'تبديل المدن', mutualTag: 'أوقات عمل مشتركة', singleTag: 'ساعات عمل (مدينة واحدة)', offTag: 'خارج ساعات العمل', currentTag: 'الوقت الحالي' },
-    tools: { title: 'مخطط الاجتماعات', meetingPlanner: 'مخطط الاجتماعات', stopwatch: 'ساعة إيقاف', timer: 'مؤقت', alarm: 'إنذار', converter: 'محول UTC' },
+    comparator: { title: 'مخطط الاجتماعات', addCity: 'إضافة مدينة', overlap: 'تداخل العمل الموصى به (9:00 صباحاً - 5:00 مساءً)', difference: 'الفرق:', mutualWindow: 'نافذة الاجتماع الموصى بها', noOverlap: 'لا يوجد تداخل مباشر خلال ساعات العمل (9:00 صباحاً - 5:00 مساءً)', hoursOverlap: 'ساعات تداخل العمل', hourOverlap: 'ساعة تداخل العمل', scrollHint: 'اسحب أفقيًا لعرض 24 ساعة', swapCities: 'تبديل المدن', mutualTag: 'أوقات عمل مشتركة', singleTag: 'ساعات عمل (مدينة واحدة)', offTag: 'خارج ساعات العمل', currentTag: 'الوقت الحالي' },
+    tools: { title: 'أدوات الوقت', meetingPlanner: 'مخطط الاجتماعات', stopwatch: 'ساعة إيقاف', timer: 'مؤقت', alarm: 'المنبّه', converter: 'محول UTC' },
     worldClock: {
       title: 'الساعة العالمية',
       subtitle: 'مراقبة الوقت الدقيق في مدن متعددة في وقت واحد.',
@@ -520,7 +520,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       quickSuggestions: 'اقتراحات سريعة للإضافة:'
     },
         blog: {
-      title: 'مدونة 9:41 AM',
+      title: 'مدونة Time 941',
       subtitle: 'ذكاء الوقت، الأدلة الدولية، الإنتاجية وثقافة التكنولوجيا.',
       allCategories: 'جميع الفئات',
       searchPlaceholder: 'البحث في المقالات...',
@@ -528,27 +528,27 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: 'العودة للمدونة ←',
       publishedOn: 'تم النشر في',
       relatedPosts: 'مقالات ذات صلة',
-      featuredSnippetTitle: 'إجابة سريعة (Featured Snippet)',
+      featuredSnippetTitle: 'إجابة سريعة (مقتطف مميز)',
       noResults: 'لم يتم العثور على مقالات تطابق بحثك.',
       share: 'مشاركة',
       linkCopied: 'تم نسخ الرابط!',
-      liveWidgetTitle: 'أداة تفاعلية مباشرة — 9:41 AM'
+      liveWidgetTitle: 'أداة تفاعلية مباشرة — Time 941'
     },
-    footer: { tagline: '9:41 AM هي منصة عالمية لمعلومات الوقت عالية الدقة. Time, beautifully simple.', legalTitle: 'معلومات وقانوني' },
+    footer: { tagline: 'Time 941 هي منصة عالمية لمعلومات الوقت عالية الدقة. Time, beautifully simple.', legalTitle: 'معلومات وشؤون قانونية' },
     about: {
       title: 'عن مشروعنا',
       storyTitle: 'الإلهام والتكريم لشركة Apple',
-      storyBody: 'بصفتنا عشاقاً لشركة Apple، نبع إلهام منصتنا من الوقت الأيقوني 9:41 AM. في 9 يناير 2007 الساعة 9:41 صباحاً، قدم ستيف جوبز أول هاتف iPhone للعالم. ومنذ تلك اللحظة التاريخية، تظل الساعة 9:41 صباحاً هي الوقت الرسمي المعروض على صور منتجات Apple.',
+      storyBody: 'بصفتنا عشاقاً لشركة Apple، نبع إلهام منصتنا من الوقت الأيقوني 9:41 AM. في 9 يناير 2007 الساعة 9:41 صباحاً، قدم ستيف جوبز أول هاتف iPhone للعالم. ومنذ تلك اللحظة التاريخية، تظل الساعة 9:41 AM هي الوقت الرسمي المعروض على صور منتجات Apple.',
       missionTitle: 'مهمتنا',
-      missionBody: 'مستلهمين من السعي وراء الأناقة والتناسق والدقة العالية، أنشأنا 9:41 AM: منصة عالمية عالية الدقة للوقت بدقة ±14 مللي ثانية، تم تصميمها تحت شعار "Time, beautifully simple."'
+      missionBody: 'مستلهمين من السعي وراء الأناقة والتناسق والدقة العالية، أنشأنا Time 941: منصة عالمية عالية الدقة للوقت بدقة ±14 مللي ثانية، تم تصميمها تحت شعار "Time, beautifully simple."'
     },
     privacy: {
       title: 'سياسة الخصوصية والأمان',
-      rightsReserved: '© 2026 9:41 AM — جميع الحقوق محفوظة.',
-      noCookiesTitle: 'صفر تتبع وصفر كوكيز إعلانية',
-      noCookiesBody: 'في 9:41 AM، تعتبر خصوصية المستخدم أولوية قصوى. نحن لا نجمع أو نشارك أو نبيع أي بيانات شخصية أو سجل تصفح أو معلومات خاصة بالمستخدم لأطراف ثالثة. نحن لا نستخدم كوكيز التتبع الإعلاني.',
+      rightsReserved: '© 2026 Time 941 — جميع الحقوق محفوظة.',
+      noCookiesTitle: 'بلا تتبع وبلا ملفات تعريف ارتباط إعلانية',
+      noCookiesBody: 'في Time 941، تعتبر خصوصية المستخدم أولوية قصوى. نحن لا نجمع أو نشارك أو نبيع أي بيانات شخصية أو سجل تصفح أو معلومات خاصة بالمستخدم لأطراف ثالثة. نحن لا نستخدم ملفات تعريف ارتباط إعلانية أو ملفات تتبع.',
       localProcessingTitle: 'معالجة محلية وآمنة 100%',
-      localProcessingBody: 'يتم إدارة جميع الإعدادات والمناطق الزمنية والمدن المفضلة محلياً وبشكل صارم داخل متصفحك لضمان تجربة خاصة وسريعة وآمنة 100%.'
+      localProcessingBody: 'تتم إدارة جميع الإعدادات والمناطق الزمنية والمدن المفضلة محلياً وبشكل صارم داخل متصفحك لضمان تجربة خاصة وسريعة وآمنة 100%.'
     },
     cityDetail: {
       officialTime: 'الوقت الرسمي الدقيق',
@@ -577,7 +577,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   fr: {
-    nav: { home: 'Heure Actuelle', worldClock: 'Horloge Mondiale', compare: 'Comparateur d\'Horaires', tools: 'Planificateur de Réunions', blog: 'Blog' },
+    nav: { home: 'Heure Actuelle', worldClock: 'Horloge Mondiale', compare: 'Planificateur de Réunions', tools: 'Outils Temporels', blog: 'Blog' },
     header: { format12h: '12H', format24h: '24H', searchPlaceholder: 'Rechercher une ville...', selectLanguage: 'Choisir la langue' },
     hero: {
       exactTime: 'Votre heure est exacte !',
@@ -605,33 +605,33 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       quickSuggestions: 'Suggestions rapides à ajouter :'
     },
         blog: {
-      title: 'Blog 9:41 AM',
+      title: 'Blog Time 941',
       subtitle: 'Intelligence temporelle, guides internationaux, productivité & culture tech.',
       allCategories: 'Toutes les Catégories',
       searchPlaceholder: 'Rechercher des articles...',
-      readMore: 'Lire l’Article Complet',
+      readMore: 'Lire l\'Article Complet',
       backToBlog: '← Retour au Blog',
       publishedOn: 'Publié le',
       relatedPosts: 'Articles Similaires',
-      featuredSnippetTitle: 'Réponse Rapide (Featured Snippet)',
+      featuredSnippetTitle: 'Réponse Rapide (Extrait en vedette)',
       noResults: 'Aucun article ne correspond à votre recherche.',
       share: 'Partager',
       linkCopied: 'Lien copié !',
-      liveWidgetTitle: 'Outil Interactif en Direct — 9:41 AM'
+      liveWidgetTitle: 'Outil Interactif en Direct — Time 941'
     },
-    footer: { tagline: '9:41 AM est une plateforme mondiale d\'information temporelle haute précision. Time, beautifully simple.', legalTitle: 'Informations & Légal' },
+    footer: { tagline: 'Time 941 est une plateforme mondiale d\'information temporelle haute précision. Time, beautifully simple.', legalTitle: 'Informations & Légal' },
     about: {
       title: 'À Propos de Nous',
       storyTitle: 'Inspiration et Hommage à Apple',
       storyBody: 'En tant que passionnés d\'Apple, l\'inspiration de notre plateforme provient de l\'heure mythique 9:41 AM. Le 9 janvier 2007 à 9h41, Steve Jobs a présenté le premier iPhone au monde. Depuis ce moment historique, 9:41 AM est restée l\'heure emblématique affichée sur les visuels officiels d\'Apple.',
       missionTitle: 'Notre Mission',
-      missionBody: 'Inspirés par cette recherche d\'élégance, de symétrie et de haute précision, nous avons créé 9:41 AM : une plateforme temporelle mondiale de haute précision synchronisée à ±14ms, sous la philosophie "Time, beautifully simple."'
+      missionBody: 'Inspirés par cette recherche d\'élégance, de symétrie et de haute précision, nous avons créé Time 941 : une plateforme temporelle mondiale de haute précision synchronisée à ±14ms, sous la philosophie "Time, beautifully simple."'
     },
     privacy: {
       title: 'Politique de Confidentialité et Sécurité',
-      rightsReserved: '© 2026 9:41 AM — Tous droits réservés.',
+      rightsReserved: '© 2026 Time 941 — Tous droits réservés.',
       noCookiesTitle: 'Zéro Traçage et Zéro Cookies Invasifs',
-      noCookiesBody: 'Chez 9:41 AM, la confidentialité est notre priorité absolue. Nous ne collectons, ne partageons ni ne vendons aucune donnée personnelle, historique de navigation ou information utilisateur à des tiers. Aucun cookie publicitaire n\'est utilisé.',
+      noCookiesBody: 'Chez Time 941, la confidentialité est notre priorité absolue. Nous ne collectons, ne partageons ni ne vendons aucune donnée personnelle, historique de navigation ou information utilisateur à des tiers. Aucun cookie publicitaire n\'est utilisé.',
       localProcessingTitle: 'Traitement 100% Local et Sécurisé',
       localProcessingBody: 'Tous les paramètres, fuseaux horaires et villes préférées sont gérés exclusivement en local dans votre navigateur pour garantir une expérience 100% privée, rapide et sécurisée.'
     },
@@ -645,8 +645,8 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       ianaTimezone: 'Fuseau Horaire Officiel',
       utcOffset: 'Décalage UTC/GMT',
       dstTitle: 'Heure d\'Été (DST)',
-      dstActive: 'Actuellement Actif',
-      dstInactive: 'Inactif (Heure standard)',
+      dstActive: 'Actuellement active',
+      dstInactive: 'Inactive (Heure standard)',
       dstNone: 'Pas d\'heure d\'été (Décalage fixe toute l\'année)',
       coordinates: 'Coordonnées Géographiques',
       population: 'Population Métropolitaine',
@@ -662,8 +662,8 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   bn: {
-    nav: { home: 'বর্তমান সময়', worldClock: 'বিশ্ব ঘড়ি', compare: 'সময় তুলনাকারী', tools: 'মিটিং প্ল্যানার', blog: 'ব্লগ' },
-    header: { format12h: '১২ ঘণ্টা', format24h: '২৪ ঘণ্টা', searchPlaceholder: 'شهر खोजें...', selectLanguage: 'ভাষা নির্বাচন করুন' },
+    nav: { home: 'বর্তমান সময়', worldClock: 'বিশ্ব ঘড়ি', compare: 'মিটিং প্ল্যানার', tools: 'সময়ের সরঞ্জাম', blog: 'ব্লগ' },
+    header: { format12h: '১২ ঘণ্টা', format24h: '২৪ ঘণ্টা', searchPlaceholder: 'শহর খুঁজুন...', selectLanguage: 'ভাষা নির্বাচন করুন' },
     hero: {
       exactTime: 'আপনার সময় একদম সঠিক!',
       syncedWith: 'উচ্চ-সঠিকতা সার্ভারের সাথে সিঙ্ক করা হয়েছে (±14ms)',
@@ -674,9 +674,9 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       night: 'রাত',
       dragGlobe: '3D পৃথিবী ঘোরাতে ড্র্যাগ করুন'
     },
-    search: { title: 'শহর বা দেশ অনুসন্ধান করুন', placeholder: 'একটি শহরের নাম লিখুন...', suggested: 'সুপারিশকৃত শহর', noResults: 'কোন শহর পাওয়া যায়নি' },
-    comparator: { title: 'মিটিং প্ল্যানার', addCity: 'শহর যোগ করুন', overlap: 'সুপারিশকৃত কর্মঘণ্টা (9:00 AM - 5:00 PM)', difference: 'পার্থক্য:', mutualWindow: 'সুপারিশকৃত মিটিং সময়', noOverlap: 'অফিস সময়ে (9:00 AM - 5:00 PM) কোনো সরাসরি মিল নেই', hoursOverlap: 'ঘণ্টা কাজের মিল', hourOverlap: 'ঘণ্টা কাজের মিল', scrollHint: '২৪ ঘণ্টা দেখতে স্ক্রল করুন', swapCities: 'শহর অদলবদল করুন', mutualTag: 'যৌথ কাজের সময়', singleTag: 'অফিস সময় (১টি শহর)', offTag: 'কাজের বাইরের সময়', currentTag: 'বর্তমান সময়' },
-    tools: { title: 'মিটিং প্ল্যানার', meetingPlanner: 'মিটিং প্ল্যানার', stopwatch: 'স্টপওয়াচ', timer: 'টাইমার', alarm: 'অ্যালার্ম', converter: 'UTC কনভার্টার' },
+    search: { title: 'শহর বা দেশ অনুসন্ধান করুন', placeholder: 'একটি শহরের নাম লিখুন...', suggested: 'সুপারিশকৃত শহর', noResults: 'কোনো শহর পাওয়া যায়নি' },
+    comparator: { title: 'মিটিং প্ল্যানার', addCity: 'শহর যোগ করুন', overlap: 'সুপারিশকৃত কর্মঘণ্টা (সকাল ৯:০০ - বিকেল ৫:০০)', difference: 'পার্থক্য:', mutualWindow: 'সুপারিশকৃত মিটিং সময়', noOverlap: 'অফিস সময়ে (সকাল ৯:০০ - বিকেল ৫:০০) কোনো সরাসরি মিল নেই', hoursOverlap: 'ঘণ্টা কাজের মিল', hourOverlap: 'ঘণ্টা কাজের মিল', scrollHint: '২৪ ঘণ্টা দেখতে স্ক্রল করুন', swapCities: 'শহর অদলবদল করুন', mutualTag: 'যৌথ কাজের সময়', singleTag: 'অফিস সময় (১টি শহর)', offTag: 'কাজের বাইরের সময়', currentTag: 'বর্তমান সময়' },
+    tools: { title: 'সময়ের সরঞ্জাম', meetingPlanner: 'মিটিং প্ল্যানার', stopwatch: 'স্টপওয়াচ', timer: 'টাইমার', alarm: 'অ্যালার্ম', converter: 'UTC কনভার্টার' },
     worldClock: {
       title: 'বিশ্ব ঘড়ি',
       subtitle: 'একসাথে একাধিক শহরের সঠিক সময় পর্যবেক্ষণ করুন।',
@@ -684,13 +684,13 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       emptyList: 'আপনি আপনার বিশ্ব ঘড়িতে অতিরিক্ত শহর যুক্ত করেননি। যেকোনো শহর যোগ করতে নীচের অনুসন্ধান ব্যবহার করুন।',
       removeCity: 'আমার বিশ্ব ঘড়ি থেকে সরান',
       searchTitle: 'আপনার বিশ্ব ঘড়িতে যেকোনো শহর খুঁজুন এবং যোগ করুন:',
-      searchPlaceholder: 'যেকোনো শহর খুঁজতে টাইপ করুন (যেমন সান ফ্রানসিসকো, প্যারিস, টোকিও, মায়ামি, শিকাগো)...',
-      noResults: 'এর জন্য কোনো শহর পাওয়া যায়নি',
+      searchPlaceholder: 'যেকোনো শহর খুঁজতে টাইপ করুন (যেমন সান ফ্রান্সিসকো, প্যারিস, টোকিও, মিয়ামি, শিকাগো)...',
+      noResults: 'এই অনুসন্ধানের জন্য কোনো শহর পাওয়া যায়নি:',
       add: 'যোগ করুন',
       quickSuggestions: 'যোগ করার জন্য দ্রুত পরামর্শ:'
     },
-        blog: {
-      title: '৯:৪১ AM ব্লগ',
+    blog: {
+      title: 'Time 941 ব্লগ',
       subtitle: 'সময় বুদ্ধিমত্তা, আন্তর্জাতিক গাইড, উৎপাদনশীলতা ও প্রযুক্তি সংস্কৃতি।',
       allCategories: 'সমস্ত বিভাগ',
       searchPlaceholder: 'নিবন্ধ খুঁজুন...',
@@ -698,31 +698,31 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: '← ব্লগে ফিরে যান',
       publishedOn: 'প্রকাশিত',
       relatedPosts: 'সম্পর্কিত নিবন্ধ',
-      featuredSnippetTitle: 'দ্রুত উত্তর (Featured Snippet)',
+      featuredSnippetTitle: 'দ্রুত উত্তর (মূল সারাংশ)',
       noResults: 'আপনার অনুসন্ধানের সাথে মিলে এমন কোনো নিবন্ধ পাওয়া যায়নি।',
       share: 'শেয়ার করুন',
       linkCopied: 'লিঙ্ক কপি করা হয়েছে!',
-      liveWidgetTitle: 'লাইভ ইন্টারঅ্যাক্টিভ টুল — 9:41 AM'
+      liveWidgetTitle: 'লাইভ ইন্টারঅ্যাক্টিভ টুল — Time 941'
     },
-    footer: { tagline: '9:41 AM হল একটি বিশ্বব্যাপী উচ্চ-সঠিকতা সময় তথ্য প্ল্যাটফর্ম। Time, beautifully simple.', legalTitle: 'তথ্য ও আইনি' },
+    footer: { tagline: 'Time 941 হল একটি বিশ্বব্যাপী উচ্চ-সঠিকতা সময় তথ্য প্ল্যাটফর্ম। Time, beautifully simple.', legalTitle: 'তথ্য ও আইনি' },
     about: {
       title: 'আমাদের সম্পর্কে',
       storyTitle: 'অনুপ্রেরণা ও অ্যাপল শ্রদ্ধাঞ্জলি',
-      storyBody: 'অ্যাপল-এর ভক্ত হিসেবে, আমাদের প্ল্যাটফর্মের অনুপ্রেরণা এসেছে আইকনিক 9:41 AM সময় থেকে। ৯ জানুয়ারী ২০০৭ সকাল ৯:৪১ মিনিটে স্টিভ জবস বিশ্বের সামনে প্রথম আইফোন উন্মোচন করেছিলেন। সেই ঐতিহাসিক মুহূর্ত থেকে 9:41 AM অ্যাপলের অফিশিয়াল ছবিতে প্রদর্শিত সময় হিসেবে রয়েছে।',
+      storyBody: 'অ্যাপল-এর ভক্ত হিসেবে, আমাদের প্ল্যাটফর্মের অনুপ্রেরণা এসেছে আইকনিক ৯:৪১ AM সময় থেকে। ৯ জানুয়ারি ২০০৭ সকাল ৯:৪১ মিনিটে স্টিভ জবস বিশ্বের সামনে প্রথম আইফোন উন্মোচন করেছিলেন। সেই ঐতিহাসিক মুহূর্ত থেকে ৯:৪১ AM অ্যাপলের অফিশিয়াল ছবিতে প্রদর্শিত সময় হিসেবে রয়েছে।',
       missionTitle: 'আমাদের লক্ষ্য',
-      missionBody: 'নান্দনিকতা, সামঞ্জস্য ও উচ্চ সঠিকতার সেই অন্বেষণ থেকে অনুপ্রাণিত হয়ে আমরা 9:41 AM তৈরি করেছি: ±14ms সিঙ্ক করা একটি বিশ্বব্যাপী সময় প্ল্যাটফর্ম, যা "Time, beautifully simple." দর্শনে নির্মিত।'
+      missionBody: 'নান্দনিকতা, সামঞ্জস্য ও উচ্চ সঠিকতার সেই অন্বেষণ থেকে অনুপ্রাণিত হয়ে আমরা Time 941 তৈরি করেছি: ±14ms সিঙ্ক করা একটি বিশ্বব্যাপী সময় প্ল্যাটফর্ম, যা "Time, beautifully simple." দর্শনে নির্মিত।'
     },
     privacy: {
       title: 'গোপনীয়তা ও সুরক্ষা নীতি',
-      rightsReserved: '© 2026 9:41 AM — সর্বস্বত্ব সংরক্ষিত।',
+      rightsReserved: '© 2026 Time 941 — সর্বস্বত্ব সংরক্ষিত।',
       noCookiesTitle: 'শূন্য ট্র্যাকিং ও শূন্য কুকিজ',
-      noCookiesBody: '9:41 AM এ ব্যবহারকারীর গোপনীয়তা আমাদের সর্বোচ্চ অগ্রাধিকার। আমরা কোনো ব্যক্তিগত ডেটা, ব্রাউজিং ইতিহাস বা তথ্য সংগ্রহ, শেয়ার বা বিক্রি করি না। আমরা বিজ্ঞাপন ট্র্যাকিং কুকিজ ব্যবহার করি না।',
+      noCookiesBody: 'Time 941 এ ব্যবহারকারীর গোপনীয়তা আমাদের সর্বোচ্চ অগ্রাধিকার। আমরা কোনো ব্যক্তিগত ডেটা, ব্রাউজিং ইতিহাস বা তথ্য সংগ্রহ, শেয়ার বা বিক্রি করি না। আমরা বিজ্ঞাপন ট্র্যাকিং কুকিজ ব্যবহার করি না।',
       localProcessingTitle: '১০০% স্থানীয় ও নিরাপদ প্রক্রিয়া',
       localProcessingBody: '১০০% ব্যক্তিগত, দ্রুত ও নিরাপদ অভিজ্ঞতা নিশ্চিত করতে সমস্ত পছন্দ ও সময় অঞ্চল শুধুমাত্র আপনার ব্রাউজারে স্থানীয়ভাবে সংরক্ষিত হয়।'
     },
     cityDetail: {
       officialTime: 'অফিসিয়াল সঠিক সময়',
-      solarCycleTitle: 'সৌর চক্র ও NOAA জ্যোতির্বিদ্যা পরিমাপ',
+      solarCycleTitle: 'সৌর চক্র ও NOAA জ্যোতির্বৈজ্ঞানিক পরিমাপ',
       solarNoon: 'সৌর মধ্যাহ্ন (শীর্ষ)',
       daylightProgress: 'দিনের আলোর অগ্রগতি',
       techSheetTitle: 'প্রযুক্তিগত ও ভৌগোলিক তথ্য পত্র',
@@ -739,7 +739,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       worldDiffTitle: 'বিশ্বের রাজধানীগুলোর সাথে সময়ের পার্থক্য',
       planMeetingWith: 'এর সাথে বৈঠকের পরিকল্পনা করুন',
       businessOpen: 'কর্মঘণ্টা সক্রিয় (সকাল ৯:০০ - সন্ধ্যা ৬:০০)',
-      businessClosed: 'অফিসের সময় পর',
+      businessClosed: 'অফিস সময়ের বাইরে',
       businessWeekend: 'সাপ্তাহিক ছুটি',
       businessNight: 'রাতের বিশ্রাম',
       exploreOtherCities: 'অন্যান্য বৈশ্বিক শহর অন্বেষণ করুন',
@@ -747,7 +747,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   pt: {
-    nav: { home: 'Hora Atual', worldClock: 'Relógio Mundial', compare: 'Comparador de Horários', tools: 'Planejador de Reuniões', blog: 'Blog' },
+    nav: { home: 'Hora Atual', worldClock: 'Relógio Mundial', compare: 'Planejador de Reuniões', tools: 'Ferramentas de Tempo', blog: 'Blog' },
     header: { format12h: '12H', format24h: '24H', searchPlaceholder: 'Buscar cidade...', selectLanguage: 'Selecionar Idioma' },
     hero: {
       exactTime: 'Seu horário está exato!',
@@ -760,8 +760,8 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       dragGlobe: 'Arraste para girar a Terra em 3D'
     },
     search: { title: 'Buscar Cidade ou País', placeholder: 'Digite o nome de uma cidade...', suggested: 'Cidades Sugeridas', noResults: 'Nenhuma cidade encontrada' },
-    comparator: { title: 'Planejador de Reuniões', addCity: 'Adicionar Cidade', overlap: 'Horário de Trabalho Recomendado (9:00 AM - 5:00 PM)', difference: 'Diferença:', mutualWindow: 'Janela de Reunião Recomendada', noOverlap: 'Sem sobreposição direta no horário comercial (9:00 AM - 5:00 PM)', hoursOverlap: 'horas de sobreposição de trabalho', hourOverlap: 'hora de sobreposição de trabalho', scrollHint: 'Deslize para ver as 24 horas', swapCities: 'Inverter cidades', mutualTag: 'Horário mútuo de trabalho', singleTag: 'Horário comercial (1 cidade)', offTag: 'Fora do expediente', currentTag: 'Hora atual' },
-    tools: { title: 'Planejador de Reuniões', meetingPlanner: 'Planejador de Reuniões', stopwatch: 'Cronômetro', timer: 'Temporizador', alarm: 'Alarme', converter: 'Conversor UTC' },
+    comparator: { title: 'Planejador de Reuniões', addCity: 'Adicionar Cidade', overlap: 'Horário de Trabalho Recomendado (09:00 - 17:00)', difference: 'Diferença:', mutualWindow: 'Janela de Reunião Recomendada', noOverlap: 'Sem sobreposição direta no horário comercial (09:00 - 17:00)', hoursOverlap: 'horas de sobreposição de trabalho', hourOverlap: 'hora de sobreposição de trabalho', scrollHint: 'Deslize para ver as 24 horas', swapCities: 'Inverter cidades', mutualTag: 'Horário mútuo de trabalho', singleTag: 'Horário comercial (1 cidade)', offTag: 'Fora do expediente', currentTag: 'Hora atual' },
+    tools: { title: 'Ferramentas de Tempo', meetingPlanner: 'Planejador de Reuniões', stopwatch: 'Cronômetro', timer: 'Temporizador', alarm: 'Alarme', converter: 'Conversor UTC' },
     worldClock: {
       title: 'Relógio Mundial',
       subtitle: 'Monitore a hora exata em várias cidades simultaneamente.',
@@ -775,7 +775,7 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       quickSuggestions: 'Sugestões rápidas para adicionar:'
     },
         blog: {
-      title: 'Blog 9:41 AM',
+      title: 'Blog Time 941',
       subtitle: 'Inteligência temporal, guias internacionais, produtividade e cultura tech.',
       allCategories: 'Todas as Categorias',
       searchPlaceholder: 'Pesquisar artigos...',
@@ -783,25 +783,25 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: '← Voltar ao Blog',
       publishedOn: 'Publicado em',
       relatedPosts: 'Artigos Relacionados',
-      featuredSnippetTitle: 'Resposta Rápida (Featured Snippet)',
+      featuredSnippetTitle: 'Resposta Rápida (Trecho em Destaque)',
       noResults: 'Nenhum artigo encontrado para sua pesquisa.',
       share: 'Compartilhar',
       linkCopied: 'Link copiado!',
-      liveWidgetTitle: 'Ferramenta Interativa ao Vivo — 9:41 AM'
+      liveWidgetTitle: 'Ferramenta Interativa ao Vivo — Time 941'
     },
-    footer: { tagline: '9:41 AM é uma plataforma global de informação temporal de alta precisão. Time, beautifully simple.', legalTitle: 'Informações & Legal' },
+    footer: { tagline: 'Time 941 é uma plataforma global de informação temporal de alta precisão. Time, beautifully simple.', legalTitle: 'Informações & Legal' },
     about: {
       title: 'Sobre Nós',
       storyTitle: 'Inspiração e Homenagem à Apple',
-      storyBody: 'Como fãs fervorosos da Apple, a inspiração da nossa plataforma surge do horário icônico 9:41 AM. Em 9 de janeiro de 2007, às 9:41 a.m., Steve Jobs apresentou o iPhone original ao mundo. Desde esse marco histórico, 9:41 AM permanece como o horário oficial exibido nas imagens dos produtos Apple.',
+      storyBody: 'Como fãs fervorosos da Apple, a inspiração da nossa plataforma surge do horário icônico 9:41 AM. Em 9 de janeiro de 2007, às 9h41, Steve Jobs apresentou o iPhone original ao mundo. Desde esse marco histórico, 9:41 AM permanece como o horário oficial exibido nas imagens dos produtos Apple.',
       missionTitle: 'Nossa Missão',
-      missionBody: 'Inspirados por essa busca por elegância, simetria e alta precisão, criamos o 9:41 AM: uma plataforma temporal global de alta precisão sincronizada a ±14ms, desenvolvida sob a filosofia "Time, beautifully simple."'
+      missionBody: 'Inspirados por essa busca por elegância, simetria e alta precisão, criamos o Time 941: uma plataforma temporal global de alta precisão sincronizada a ±14ms, desenvolvida sob a filosofia "Time, beautifully simple."'
     },
     privacy: {
       title: 'Política de Privacidade e Segurança',
-      rightsReserved: '© 2026 9:41 AM — Todos os direitos reservados.',
+      rightsReserved: '© 2026 Time 941 — Todos os direitos reservados.',
       noCookiesTitle: 'Zero Rastreamento e Zero Cookies Invasivos',
-      noCookiesBody: 'No 9:41 AM, sua privacidade é nossa máxima prioridade. Não coletamos, compartilhamos ou vendemos nenhum tipo de dado pessoal, histórico de navegação ou informação a terceiros. Não utilizamos cookies de rastreamento publicitário.',
+      noCookiesBody: 'No Time 941, sua privacidade é nossa máxima prioridade. Não coletamos, compartilhamos ou vendemos nenhum tipo de dado pessoal, histórico de navegação ou informação a terceiros. Não utilizamos cookies de rastreamento publicitário.',
       localProcessingTitle: 'Processamento 100% Local e Seguro',
       localProcessingBody: 'Todas as configurações, fusos horários e cidades preferidas são gerenciados exclusivamente de forma local no seu navegador para garantir uma experiência 100% privada, rápida e segura.'
     },
@@ -832,21 +832,21 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   ru: {
-    nav: { home: 'Текущее время', worldClock: 'Мировое время', compare: 'Сравнение времени', tools: 'Планировщик встреч', blog: 'Блог' },
+    nav: { home: 'Текущее время', worldClock: 'Мировое время', compare: 'Планировщик встреч', tools: 'Инструменты времени', blog: 'Блог' },
     header: { format12h: '12Ч', format24h: '24Ч', searchPlaceholder: 'Поиск города...', selectLanguage: 'Выбрать язык' },
     hero: {
       exactTime: 'Ваше время точное!',
-      syncedWith: 'Синхронизировано с точным сервером (±14ms)',
+      syncedWith: 'Синхронизировано с точным сервером (±14 мс)',
       sunrise: 'Восход',
       sunset: 'Закат',
       dayLength: 'Световой день',
       day: 'День',
       night: 'Ночь',
-      dragGlobe: 'Вращайте Землю 3D'
+      dragGlobe: 'Потяните, чтобы вращать 3D-Землю'
     },
     search: { title: 'Поиск города или страны', placeholder: 'Введите название города...', suggested: 'Рекомендуемые города', noResults: 'Города не найдены' },
     comparator: { title: 'Планировщик встреч', addCity: 'Добавить город', overlap: 'Рекомендуемое рабочее время (9:00 - 17:00)', difference: 'Разница:', mutualWindow: 'Рекомендуемое окно для встречи', noOverlap: 'Нет прямого пересечения в рабочее время (9:00 - 17:00)', hoursOverlap: 'ч. совместного рабочего времени', hourOverlap: 'ч. совместного рабочего времени', scrollHint: 'Прокрутите для просмотра 24 часов', swapCities: 'Поменять города местами', mutualTag: 'Общее рабочее время', singleTag: 'Рабочее время (1 город)', offTag: 'Нерабочее время', currentTag: 'Текущее время' },
-    tools: { title: 'Планировщик встреч', meetingPlanner: 'Планировщик встреч', stopwatch: 'Секундомер', timer: 'Таймер', alarm: 'Будильник', converter: 'Конвертер UTC' },
+    tools: { title: 'Инструменты времени', meetingPlanner: 'Планировщик встреч', stopwatch: 'Секундомер', timer: 'Таймер', alarm: 'Будильник', converter: 'Конвертер UTC' },
     worldClock: {
       title: 'Мировое время',
       subtitle: 'Отслеживайте точное время в нескольких городах одновременно.',
@@ -859,34 +859,34 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       add: 'Добавить',
       quickSuggestions: 'Быстрые предложения:'
     },
-        blog: {
-      title: 'Блог 9:41 AM',
-      subtitle: 'Временная аналитика, международные гиды, продуктивность и IT-культура.',
+    blog: {
+      title: 'Блог Time 941',
+      subtitle: 'Аналитика времени, международные гиды, продуктивность и IT-культура.',
       allCategories: 'Все категории',
       searchPlaceholder: 'Поиск статей...',
       readMore: 'Читать полностью',
       backToBlog: '← Назад в блог',
       publishedOn: 'Опубликовано',
       relatedPosts: 'Похожие статьи',
-      featuredSnippetTitle: 'Быстрый ответ (Featured Snippet)',
+      featuredSnippetTitle: 'Быстрый ответ (краткая сводка)',
       noResults: 'Статей по вашему запросу не найдено.',
       share: 'Поделиться',
       linkCopied: 'Ссылка скопирована!',
-      liveWidgetTitle: 'Интерактивный инструмент — 9:41 AM'
+      liveWidgetTitle: 'Интерактивный инструмент — Time 941'
     },
-    footer: { tagline: '9:41 AM — это глобальная платформа точного времени. Time, beautifully simple.', legalTitle: 'Информация и закон' },
+    footer: { tagline: 'Time 941 — это глобальная платформа точного времени. Time, beautifully simple.', legalTitle: 'Информация и закон' },
     about: {
       title: 'О нас',
       storyTitle: 'Вдохновение и дань уважения Apple',
-      storyBody: 'Как преданные поклонники Apple, мы вдохновились легендарным временем 9:41 AM. 9 января 2007 года в 9:41 Стив Джобс представил миру первый iPhone. С этого исторического момента время 9:41 AM остается официальным временем на всех презентациях Apple.',
+      storyBody: 'Как преданные поклонники Apple, мы вдохновились легендарным временем 9:41 AM. 9 января 2007 года в 9:41 AM Стив Джобс представил миру первый iPhone. С этого исторического момента время 9:41 AM остается официальным временем на всех презентациях Apple.',
       missionTitle: 'Наша миссия',
-      missionBody: 'Вдохновленные стремлением к элегантности, симметрии и высокой точности, мы создали 9:41 AM: глобальную платформу точного времени с синхронизацией ±14мс, созданную по философии "Time, beautifully simple."'
+      missionBody: 'Вдохновленные стремлением к элегантности, симметрии и высокой точности, мы создали Time 941: глобальную платформу точного времени с синхронизацией ±14мс, созданную по философии "Time, beautifully simple."'
     },
     privacy: {
       title: 'Политика конфиденциальности и безопасности',
-      rightsReserved: '© 2026 9:41 AM — Все права защищены.',
-      noCookiesTitle: 'Нуль отслеживания и нуль файлы cookie',
-      noCookiesBody: 'В 9:41 AM конфиденциальность пользователей является нашим главным приоритетом. Мы не собираем, не передаем и не продаем личные данные, историю просмотров или информацию о пользователях третьим лицам. Мы не используем рекламные файлы cookie.',
+      rightsReserved: '© 2026 Time 941 — Все права защищены.',
+      noCookiesTitle: 'Ноль отслеживания и ноль файлов cookie',
+      noCookiesBody: 'В Time 941 конфиденциальность пользователей является нашим главным приоритетом. Мы не собираем, не передаем и не продаем личные данные, историю просмотров или информацию о пользователях третьим лицам. Мы не используем рекламные файлы cookie.',
       localProcessingTitle: '100% локальная и безопасная обработка',
       localProcessingBody: 'Все настройки, часовые пояса и выбранные города управляются исключительно локально в вашем браузере для обеспечения 100% конфиденциального и быстрого использования.'
     },
@@ -917,11 +917,11 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
     }
   },
   ja: {
-    nav: { home: '現在時刻', worldClock: '世界時計', compare: '時間比較', tools: 'ミーティングプランナー', blog: 'ブログ' },
+    nav: { home: '現在時刻', worldClock: '世界時計', compare: 'ミーティングプランナー', tools: '時間ツール', blog: 'ブログ' },
     header: { format12h: '12時間', format24h: '24時間', searchPlaceholder: '都市を検索...', selectLanguage: '言語を選択' },
     hero: {
       exactTime: '正確な時刻です！',
-      syncedWith: '高精度サーバーと同期中 (±14ms)',
+      syncedWith: '高精度サーバーと同期済み (±14ms)',
       sunrise: '日の出',
       sunset: '日の入り',
       dayLength: '昼の長さ',
@@ -930,11 +930,11 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       dragGlobe: 'ドラッグして3D地球を回転'
     },
     search: { title: '都市または国を検索', placeholder: '都市名を入力...', suggested: 'おすすめの都市', noResults: '都市が見つかりません' },
-    comparator: { title: 'ミーティングプランナー', addCity: '都市を追加', overlap: '推奨勤務時間 (9:00 AM - 5:00 PM)', difference: '時差:', mutualWindow: '推奨ミーティング時間帯', noOverlap: '営業時間内 (9:00 AM - 5:00 PM) に直接の重複はありません', hoursOverlap: '時間の勤務時間重複', hourOverlap: '時間の勤務時間重複', scrollHint: '横スクロールで24時間を表示', swapCities: '都市を入れ替える', mutualTag: '共通の勤務時間', singleTag: '勤務時間 (1都市)', offTag: '時間外', currentTag: '現在時刻' },
-    tools: { title: 'ミーティングプランナー', meetingPlanner: 'ミーティングプランナー', stopwatch: 'ストップウォッチ', timer: 'タイマー', alarm: 'アラーム', converter: 'UTCコンバーター' },
+    comparator: { title: 'ミーティングプランナー', addCity: '都市を追加', overlap: '推奨勤務時間 (午前9:00 - 午後5:00)', difference: '時差：', mutualWindow: '推奨ミーティング時間帯', noOverlap: '営業時間内 (午前9:00 - 午後5:00) に直接の重複はありません', hoursOverlap: '時間の勤務時間重複', hourOverlap: '時間の勤務時間重複', scrollHint: '横スクロールで24時間を表示', swapCities: '都市を入れ替える', mutualTag: '共通の勤務時間', singleTag: '勤務時間 (1都市)', offTag: '時間外', currentTag: '現在時刻' },
+    tools: { title: '時間ツール', meetingPlanner: 'ミーティングプランナー', stopwatch: 'ストップウォッチ', timer: 'タイマー', alarm: 'アラーム', converter: 'UTCコンバーター' },
     worldClock: {
       title: '世界時計',
-      subtitle: '複数の都市の正確な時間を同時にモニタリング。',
+      subtitle: '複数の都市の正確な時刻を同時に確認できます。',
       primaryLocation: 'メインの現在地',
       emptyList: '世界時計に追加の都市が登録されていません。下の検索から任意の都市を追加してください。',
       removeCity: '世界時計から削除',
@@ -942,10 +942,10 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       searchPlaceholder: '都市名を入力して検索（例：サンフランシスコ、パリ、東京、マイアミ、シカゴ）...',
       noResults: '該当する都市が見つかりません：',
       add: '追加',
-      quickSuggestions: 'クイック追加提案：'
+      quickSuggestions: 'おすすめの追加都市：'
     },
-        blog: {
-      title: '9:41 AM ブログ',
+    blog: {
+      title: 'Time 941 ブログ',
       subtitle: '時間インテリジェンス、国際ガイド、生産性とテクノロジーカルチャー。',
       allCategories: 'すべてのカテゴリー',
       searchPlaceholder: '記事を検索...',
@@ -953,30 +953,30 @@ const TRANSLATIONS: Record<LanguageCode, Translations> = {
       backToBlog: '← ブログに戻る',
       publishedOn: '公開日',
       relatedPosts: '関連記事',
-      featuredSnippetTitle: 'クイック回答 (Featured Snippet)',
+      featuredSnippetTitle: 'クイック回答（強調スニペット）',
       noResults: '検索条件に一致する記事は見つかりませんでした。',
       share: '共有',
       linkCopied: 'リンクをコピーしました！',
-      liveWidgetTitle: 'ライブインタラクティブツール — 9:41 AM'
+      liveWidgetTitle: 'ライブインタラクティブツール — Time 941'
     },
-    footer: { tagline: '9:41 AMは世界中の高精度時間情報プラットフォームです。Time, beautifully simple.', legalTitle: '情報・規約' },
+    footer: { tagline: 'Time 941はグローバルな高精度時刻情報プラットフォームです。Time, beautifully simple.', legalTitle: '情報・規約' },
     about: {
       title: '私たちについて',
       storyTitle: 'Appleへの敬意と開発のインスピレーション',
       storyBody: '熱狂的なAppleファンである私たちのプラットフォームのインスピレーションは、象徴的な時刻「9:41 AM」から生まれました。2007年1月9日午前9時41分、スティーブ・ジョブズが初代iPhoneを世界に発表しました。その歴史的瞬間以来、9:41 AMはApple製品の公式画像に刻まれる伝説の時刻となっています。',
       missionTitle: '私たちのミッション',
-      missionBody: 'エレガンス、対称性、最高精度への追求にインスパイアされ、私たちは「9:41 AM」を開発しました。±14msの高精度サーバーと同期するグローバル時間プラットフォームであり、「Time, beautifully simple.」の理念のもと設計されています。'
+      missionBody: 'エレガンス、対称性、最高精度への追求にインスパイアされ、私たちは「Time 941」を開発しました。±14msの高精度サーバーと同期するグローバル時間プラットフォームであり、「Time, beautifully simple.」の理念のもと設計されています。'
     },
     privacy: {
       title: 'プライバシー＆セキュリティポリシー',
-      rightsReserved: '© 2026 9:41 AM — All rights reserved.',
+      rightsReserved: '© 2026 Time 941 — All rights reserved.',
       noCookiesTitle: 'トラッキングゼロ＆侵入型Cookieゼロ',
-      noCookiesBody: '9:41 AMでは、ユーザーのプライバシー保護を最優先事項としています。個人データ、閲覧履歴、ユーザー情報を収集・共有・第三者に販売することは一切ありません。広告トラッキング用Cookieも一切使用していません。',
+      noCookiesBody: 'Time 941では、ユーザーのプライバシー保護を最優先事項としています。個人データ、閲覧履歴、ユーザー情報を収集・共有・第三者に販売することは一切ありません。広告トラッキング用Cookieも一切使用していません。',
       localProcessingTitle: '100%ローカル＆安全なデータ処理',
       localProcessingBody: 'すべての設定、タイムゾーン、お気に入りの都市データはお使いのブラウザ内で100%ローカルに処理され、完全にプライベートで高速、かつ安全な体験を保証します。'
     },
     cityDetail: {
-      officialTime: '公式正確な時刻',
+      officialTime: '公式の正確な時刻',
       solarCycleTitle: '太陽サイクルとNOAA天文測定',
       solarNoon: '太陽正午（天頂）',
       daylightProgress: '日照進捗',
@@ -1043,41 +1043,131 @@ export function detectBestLanguage(): LanguageCode {
       tz.includes('chicago') ||
       tz.includes('los_angeles') ||
       tz.includes('denver') ||
+      tz.includes('phoenix') ||
+      tz.includes('detroit') ||
+      tz.includes('anchorage') ||
+      tz.includes('honolulu') ||
       tz.includes('london') ||
+      tz.includes('dublin') ||
       tz.includes('sydney') ||
-      tz.includes('toronto')
+      tz.includes('melbourne') ||
+      tz.includes('brisbane') ||
+      tz.includes('adelaide') ||
+      tz.includes('auckland') ||
+      tz.includes('toronto') ||
+      tz.includes('vancouver') ||
+      tz.includes('calgary') ||
+      tz.includes('winnipeg') ||
+      tz.includes('halifax') ||
+      tz.includes('st_johns') ||
+      tz.includes('singapore') ||
+      tz.includes('manila') ||
+      tz.includes('lagos') ||
+      tz.includes('nairobi') ||
+      tz.includes('accra') ||
+      tz.includes('johannesburg')
     ) {
       return 'en';
     }
     if (
       tz.includes('madrid') ||
+      tz.includes('canary') ||
       tz.includes('santo_domingo') ||
+      tz.includes('puerto_rico') ||
+      tz.includes('havana') ||
       tz.includes('mexico') ||
+      tz.includes('tijuana') ||
+      tz.includes('cancun') ||
+      tz.includes('hermosillo') ||
       tz.includes('bogota') ||
       tz.includes('buenos_aires') ||
-      tz.includes('santiago')
+      tz.includes('santiago') ||
+      tz.includes('lima') ||
+      tz.includes('caracas') ||
+      tz.includes('guayaquil') ||
+      tz.includes('montevideo') ||
+      tz.includes('la_paz') ||
+      tz.includes('asuncion') ||
+      tz.includes('guatemala') ||
+      tz.includes('el_salvador') ||
+      tz.includes('tegucigalpa') ||
+      tz.includes('managua') ||
+      tz.includes('costa_rica') ||
+      tz.includes('panama')
     ) {
       return 'es';
     }
-    if (tz.includes('shanghai') || tz.includes('hong_kong') || tz.includes('beijing')) {
+    if (
+      tz.includes('shanghai') ||
+      tz.includes('hong_kong') ||
+      tz.includes('beijing') ||
+      tz.includes('taipei') ||
+      tz.includes('macau') ||
+      tz.includes('chongqing') ||
+      tz.includes('urumqi')
+    ) {
       return 'zh';
     }
-    if (tz.includes('tokyo')) {
+    if (tz.includes('tokyo') || tz.includes('osaka')) {
       return 'ja';
     }
-    if (tz.includes('paris')) {
+    if (
+      tz.includes('paris') ||
+      tz.includes('brussels') ||
+      tz.includes('monaco') ||
+      tz.includes('luxembourg') ||
+      tz.includes('montreal') ||
+      tz.includes('port-au-prince') ||
+      tz.includes('cayenne') ||
+      tz.includes('dakar') ||
+      tz.includes('algiers') ||
+      tz.includes('casablanca') ||
+      tz.includes('tahiti')
+    ) {
       return 'fr';
     }
-    if (tz.includes('sao_paulo')) {
+    if (
+      tz.includes('sao_paulo') ||
+      tz.includes('lisbon') ||
+      tz.includes('madeira') ||
+      tz.includes('azores') ||
+      tz.includes('manaus') ||
+      tz.includes('noronha') ||
+      tz.includes('fortaleza') ||
+      tz.includes('recife') ||
+      tz.includes('bahia') ||
+      tz.includes('luanda') ||
+      tz.includes('maputo')
+    ) {
       return 'pt';
     }
-    if (tz.includes('moscow')) {
+    if (
+      tz.includes('moscow') ||
+      tz.includes('vladivostok') ||
+      tz.includes('yekaterinburg') ||
+      tz.includes('novosibirsk') ||
+      tz.includes('kaliningrad') ||
+      tz.includes('samara') ||
+      tz.includes('irkutsk') ||
+      tz.includes('almaty')
+    ) {
       return 'ru';
     }
-    if (tz.includes('riyadh') || tz.includes('dubai') || tz.includes('cairo')) {
+    if (
+      tz.includes('riyadh') ||
+      tz.includes('dubai') ||
+      tz.includes('cairo') ||
+      tz.includes('qatar') ||
+      tz.includes('kuwait') ||
+      tz.includes('baghdad') ||
+      tz.includes('beirut') ||
+      tz.includes('amman') ||
+      tz.includes('muscat') ||
+      tz.includes('bahrain')
+    ) {
       return 'ar';
     }
-    if (tz.includes('kolkata')) {
+    if (tz.includes('kolkata') || tz.includes('calcutta') || tz.includes('delhi')) {
       return 'hi';
     }
     if (tz.includes('dhaka')) {
@@ -1098,7 +1188,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     localStorage.setItem(STORAGE_KEY, code);
   };
 
-  const languageInfo = SUPPORTED_LANGUAGES.find(l => l.code === language) || SUPPORTED_LANGUAGES[0];
+  const languageInfo = SUPPORTED_LANGUAGES.find(l => l.code === language) || SUPPORTED_LANGUAGES[1];
 
   useEffect(() => {
     document.documentElement.dir = languageInfo.dir || 'ltr';
@@ -1109,7 +1199,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     language,
     languageInfo,
     setLanguage,
-    t: TRANSLATIONS[language] || TRANSLATIONS.es
+    t: TRANSLATIONS[language] || TRANSLATIONS.en
   };
 
   return (
@@ -1119,7 +1209,63 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   );
 };
 
+const LOCAL_COUNTRY_FALLBACKS: Record<string, Record<LanguageCode, string>> = {
+  Local: {
+    es: 'Local', en: 'Local', zh: '本地', hi: 'स्थानीय', ar: 'محلي',
+    fr: 'Local', bn: 'স্থানীয়', pt: 'Local', ru: 'Местный часовой пояс', ja: 'ローカル'
+  },
+  America: {
+    es: 'América', en: 'Americas', zh: '美洲', hi: 'अमेरिका', ar: 'الأمريكتان',
+    fr: 'Amériques', bn: 'আমেরিকা', pt: 'Américas', ru: 'Америка', ja: 'アメリカ大陸'
+  },
+  Europe: {
+    es: 'Europa', en: 'Europe', zh: '欧洲', hi: 'यूरोप', ar: 'أوروبا',
+    fr: 'Europe', bn: 'ইউরোপ', pt: 'Europa', ru: 'Европа', ja: 'ヨーロッパ'
+  },
+  Asia: {
+    es: 'Asia', en: 'Asia', zh: '亚洲', hi: 'एशिया', ar: 'آسيا',
+    fr: 'Asie', bn: 'এশিয়া', pt: 'Ásia', ru: 'Азия', ja: 'アジア'
+  },
+  Africa: {
+    es: 'África', en: 'Africa', zh: '非洲', hi: 'अफ्रीका', ar: 'أفريقيا',
+    fr: 'Afrique', bn: 'আফ্রিকা', pt: 'África', ru: 'Африка', ja: 'アフリカ'
+  },
+  Australia: {
+    es: 'Australia', en: 'Australia', zh: '澳大利亚', hi: 'ऑस्ट्रेलिया', ar: 'أستراليا',
+    fr: 'Australie', bn: 'অস্ট্রেলিয়া', pt: 'Austrália', ru: 'Австралия', ja: 'オーストラリア'
+  },
+  Pacific: {
+    es: 'Pacífico', en: 'Pacific', zh: '太平洋', hi: 'प्रशांत', ar: 'المحيط الهادئ',
+    fr: 'Pacifique', bn: 'প্রশান্ত মহাসাগরীয়', pt: 'Pacífico', ru: 'Тихий океан', ja: '太平洋'
+  },
+  Atlantic: {
+    es: 'Atlántico', en: 'Atlantic', zh: '大西洋', hi: 'अटलांटिक', ar: 'المحيط الأطلسي',
+    fr: 'Atlantique', bn: 'আটলান্টিক', pt: 'Atlântico', ru: 'Атлантика', ja: '大西洋'
+  },
+  Indian: {
+    es: 'Océano Índico', en: 'Indian Ocean', zh: '印度洋', hi: 'हिंद महासागर', ar: 'المحيط الهندي',
+    fr: 'Océan Indien', bn: 'ভারত মহাসাগর', pt: 'Oceano Índico', ru: 'Индийский океан', ja: 'インド洋'
+  },
+  Antarctica: {
+    es: 'Antártida', en: 'Antarctica', zh: '南极洲', hi: 'अंटार्कटिका', ar: 'القارة القطبية الجنوبية',
+    fr: 'Antarctique', bn: 'অ্যান্টার্কটিকা', pt: 'Antártida', ru: 'Антарктида', ja: '南極大陸'
+  },
+  Arctic: {
+    es: 'Ártico', en: 'Arctic', zh: '北极', hi: 'आर्कटिक', ar: 'القطب الشمالي',
+    fr: 'Arctique', bn: 'আর্কটিক', pt: 'Ártico', ru: 'Арктика', ja: '北極'
+  },
+  Etc: {
+    es: 'Local', en: 'Local', zh: '本地', hi: 'स्थानीय', ar: 'محلي',
+    fr: 'Local', bn: 'স্থানীয়', pt: 'Local', ru: 'Местный часовой пояс', ja: 'ローカル'
+  }
+};
+
 export function getTranslatedCountry(countryCode: string, locale: string, fallback: string): string {
+  const normLang = (locale || 'en').split('-')[0] as LanguageCode;
+  if (!countryCode || countryCode === 'LOC' || countryCode.length !== 2) {
+    const mapped = LOCAL_COUNTRY_FALLBACKS[fallback] || LOCAL_COUNTRY_FALLBACKS.Local;
+    return mapped[normLang] || mapped.en || fallback;
+  }
   try {
     const displayNames = new Intl.DisplayNames([locale], { type: 'region' });
     return displayNames.of(countryCode) || fallback;
@@ -1128,7 +1274,7 @@ export function getTranslatedCountry(countryCode: string, locale: string, fallba
   }
 }
 
-export const REGION_TRANSLATIONS: Record<string, Record<string, string>> = {
+export const REGION_TRANSLATIONS: Record<string, Record<LanguageCode, string>> = {
   'Norteamérica': {
     en: 'North America', es: 'Norteamérica', fr: 'Amérique du Nord', pt: 'América do Norte',
     zh: '北美洲', hi: 'उत्तरी अमेरिका', ar: 'أمريكا الشمالية', ru: 'Северная Америка',
@@ -1173,14 +1319,39 @@ export const REGION_TRANSLATIONS: Record<string, Record<string, string>> = {
     en: 'Oceania', es: 'Oceanía', fr: 'Océanie', pt: 'Oceania',
     zh: '大洋洲', hi: 'ओशिनिया', ar: 'أوقيانوسيا', ru: 'Океания',
     ja: 'オセアニア', bn: 'ওশেনিয়া'
+  },
+  'Local': {
+    en: 'Local', es: 'Local', fr: 'Local', pt: 'Local',
+    zh: '本地', hi: 'स्थानीय', ar: 'محلي', ru: 'Местный',
+    ja: 'ローカル', bn: 'স্থানীয়'
+  },
+  'Americas': {
+    en: 'Americas', es: 'América', fr: 'Amériques', pt: 'Américas',
+    zh: '美洲', hi: 'अमेरिका', ar: 'الأمريكتان', ru: 'Америка',
+    ja: 'アメリカ大陸', bn: 'আমেরিকা'
+  },
+  'Europe': {
+    en: 'Europe', es: 'Europa', fr: 'Europe', pt: 'Europa',
+    zh: '欧洲', hi: 'यूरोप', ar: 'أوروبا', ru: 'Европа',
+    ja: 'ヨーロッパ', bn: 'ইউরোপ'
+  },
+  'Oceania': {
+    en: 'Oceania', es: 'Oceanía', fr: 'Océanie', pt: 'Oceania',
+    zh: '大洋洲', hi: 'ओशिनिया', ar: 'أوقيانوسيا', ru: 'Океания',
+    ja: 'オセアニア', bn: 'ওশেনিয়া'
+  },
+  'Global': {
+    en: 'Global', es: 'Global', fr: 'Mondial', pt: 'Global',
+    zh: '全球', hi: 'वैश्विक', ar: 'عالمي', ru: 'Глобальный',
+    ja: 'グローバル', bn: 'বৈশ্বিক'
   }
 };
 
 export function getTranslatedRegion(region: string, langCode: string): string {
-  const normLang = langCode.split('-')[0];
+  const normLang = langCode.split('-')[0] as LanguageCode;
   const map = REGION_TRANSLATIONS[region];
   if (!map) return region;
-  return map[normLang] || map['en'] || region;
+  return map[normLang] || map.en || region;
 }
 
 export interface TranslatableCity {
@@ -1192,23 +1363,75 @@ export interface TranslatableCity {
   seoSlug?: string;
 }
 
-export const CITY_NAME_TRANSLATIONS: Record<string, Record<string, string>> = {
+export const CITY_NAME_TRANSLATIONS: Record<string, Record<LanguageCode, string>> = {
   'new-york': { en: 'New York', es: 'Nueva York', fr: 'New York', pt: 'Nova York', zh: '纽约', hi: 'न्यूयॉर्क', ar: 'نيويورك', ru: 'Нью-Йорк', ja: 'ニューヨーク', bn: 'নিউ ইয়র্ক' },
   'washington-dc': { en: 'Washington D.C.', es: 'Washington D.C.', fr: 'Washington D.C.', pt: 'Washington D.C.', zh: '华盛顿哥伦比亚特区', hi: 'वाशिंगटन डी.सी.', ar: 'واشنطن العاصمة', ru: 'Вашингтон', ja: 'ワシントンD.C.', bn: 'ওয়াশিংটন ডিসি' },
+  'miami': { en: 'Miami', es: 'Miami', fr: 'Miami', pt: 'Miami', zh: '迈阿密', hi: 'मियामी', ar: 'ميامي', ru: 'Майами', ja: 'マイアミ', bn: 'মিয়ামি' },
+  'orlando': { en: 'Orlando', es: 'Orlando', fr: 'Orlando', pt: 'Orlando', zh: '奥兰多', hi: 'ऑरलैंडो', ar: 'أورلاندو', ru: 'Орландо', ja: 'オーランド', bn: 'অরল্যান্ডো' },
+  'tampa': { en: 'Tampa', es: 'Tampa', fr: 'Tampa', pt: 'Tampa', zh: '坦帕', hi: 'टैम्पा', ar: 'تامبا', ru: 'Тампа', ja: 'タンパ', bn: 'ট্যাম্পা' },
+  'jacksonville': { en: 'Jacksonville', es: 'Jacksonville', fr: 'Jacksonville', pt: 'Jacksonville', zh: '杰克逊维尔', hi: 'जैक्सनविल', ar: 'جاكسونفيل', ru: 'Джексонвилл', ja: 'ジャクソンビル', bn: 'জ্যাকসনভিল' },
+  'atlanta': { en: 'Atlanta', es: 'Atlanta', fr: 'Atlanta', pt: 'Atlanta', zh: '亚特兰大', hi: 'अटलांटा', ar: 'أتلانتا', ru: 'Атланта', ja: 'アトランタ', bn: 'আটলান্টা' },
+  'charlotte': { en: 'Charlotte', es: 'Charlotte', fr: 'Charlotte', pt: 'Charlotte', zh: '夏洛特', hi: 'शार्लट', ar: 'شارلوت', ru: 'Шарлотт', ja: 'シャーロット', bn: 'শার্লট' },
+  'raleigh': { en: 'Raleigh', es: 'Raleigh', fr: 'Raleigh', pt: 'Raleigh', zh: '罗利', hi: 'रैले', ar: 'رالي', ru: 'Роли', ja: 'ローリー', bn: 'রালে' },
   'philadelphia': { en: 'Philadelphia', es: 'Filadelfia', fr: 'Philadelphie', pt: 'Filadélfia', zh: '费城', hi: 'फिलाडेल्फिया', ar: 'فيلادلفيا', ru: 'Филадельфия', ja: 'フィラデルフィア', bn: 'ফিলাডেলফিয়া' },
+  'pittsburgh': { en: 'Pittsburgh', es: 'Pittsburgh', fr: 'Pittsburgh', pt: 'Pittsburgh', zh: '匹兹堡', hi: 'पिट्सबर्ग', ar: 'بيتسبرغ', ru: 'Питтсбург', ja: 'ピッツバーグ', bn: 'পিটসবার্গ' },
+  'boston': { en: 'Boston', es: 'Boston', fr: 'Boston', pt: 'Boston', zh: '波士顿', hi: 'बोस्टन', ar: 'بوسطن', ru: 'Бостон', ja: 'ボストン', bn: 'বস্টন' },
+  'baltimore': { en: 'Baltimore', es: 'Baltimore', fr: 'Baltimore', pt: 'Baltimore', zh: '巴尔的摩', hi: 'बाल्टीमोर', ar: 'بالتيمور', ru: 'Балтимор', ja: 'ボルチモア', bn: 'বাল্টিমোর' },
+  'detroit': { en: 'Detroit', es: 'Detroit', fr: 'Détroit', pt: 'Detroit', zh: '底特律', hi: 'डेट्रॉइट', ar: 'ديترويت', ru: 'Детройт', ja: 'デトロイト', bn: 'ডেট্রয়েট' },
+  'columbus': { en: 'Columbus', es: 'Columbus', fr: 'Columbus', pt: 'Columbus', zh: '哥伦布', hi: 'कोलंबस', ar: 'كولومبوس', ru: 'Колумбус', ja: 'コロンバス', bn: 'কলম্বাস' },
+  'cleveland': { en: 'Cleveland', es: 'Cleveland', fr: 'Cleveland', pt: 'Cleveland', zh: '克利夫兰', hi: 'क्लीवलैंड', ar: 'كليفلاند', ru: 'Кливленд', ja: 'クリーブランド', bn: 'ক্লিভল্যান্ড' },
+  'cincinnati': { en: 'Cincinnati', es: 'Cincinnati', fr: 'Cincinnati', pt: 'Cincinnati', zh: '辛辛那提', hi: 'सिनसिनाटी', ar: 'سينسيناتي', ru: 'Цинциннати', ja: 'シンシナティ', bn: 'সিনসিনাটি' },
   'indianapolis': { en: 'Indianapolis', es: 'Indianápolis', fr: 'Indianapolis', pt: 'Indianápolis', zh: '印第安纳波利斯', hi: 'इंडियानापोलिस', ar: 'إنديانابوليس', ru: 'Индианаполис', ja: 'インディアナポリス', bn: 'ইন্ডিয়ানাপোলিস' },
+  'louisville': { en: 'Louisville', es: 'Louisville', fr: 'Louisville', pt: 'Louisville', zh: '路易斯维尔', hi: 'लुईविल', ar: 'لويفيل', ru: 'Луисвилл', ja: 'ルイビル', bn: 'লুইভিল' },
+  'richmond': { en: 'Richmond', es: 'Richmond', fr: 'Richmond', pt: 'Richmond', zh: '里士满', hi: 'रिचमंड', ar: 'ريتشموند', ru: 'Ричмонд', ja: 'リッチモンド', bn: 'রিচমন্ড' },
+  'chicago': { en: 'Chicago', es: 'Chicago', fr: 'Chicago', pt: 'Chicago', zh: '芝加哥', hi: 'शिकागो', ar: 'شيكاغو', ru: 'Чикаго', ja: 'シカゴ', bn: 'শিকাগো' },
+  'houston': { en: 'Houston', es: 'Houston', fr: 'Houston', pt: 'Houston', zh: '休斯敦', hi: 'ह्यूस्टन', ar: 'هيوستن', ru: 'Хьюстон', ja: 'ヒューストン', bn: 'হিউস্টন' },
+  'dallas': { en: 'Dallas', es: 'Dallas', fr: 'Dallas', pt: 'Dallas', zh: '达拉斯', hi: 'डलास', ar: 'دالاس', ru: 'Даллас', ja: 'ダラス', bn: 'ডালাস' },
+  'austin': { en: 'Austin', es: 'Austin', fr: 'Austin', pt: 'Austin', zh: '奥斯汀', hi: 'ऑस्टिन', ar: 'أوستن', ru: 'Остин', ja: 'オースティン', bn: 'অস্টিন' },
+  'san-antonio': { en: 'San Antonio', es: 'San Antonio', fr: 'San Antonio', pt: 'San Antonio', zh: '圣安东尼奥', hi: 'सैन एंटोनियो', ar: 'سان أنطونيو', ru: 'Сан-Антонио', ja: 'サンアントニオ', bn: 'সান আন্তোনিও' },
+  'fort-worth': { en: 'Fort Worth', es: 'Fort Worth', fr: 'Fort Worth', pt: 'Fort Worth', zh: '沃思堡', hi: 'फोर्ट वर्थ', ar: 'فورت وورث', ru: 'Форт-Уэрт', ja: 'フォートワース', bn: 'ফোর্ট ওয়ার্থ' },
   'new-orleans': { en: 'New Orleans', es: 'Nueva Orleans', fr: 'La Nouvelle-Orléans', pt: 'Nova Orleans', zh: '新奥尔良', hi: 'न्यू ऑरलियन्स', ar: 'نيو أورليانز', ru: 'Новый Орлеан', ja: 'ニューオーリンズ', bn: 'নিউ অরলিন্স' },
-  'minneapolis': { en: 'Minneapolis', es: 'Minneápolis', fr: 'Minneapolis', pt: 'Minneapolis', zh: '明尼阿波利斯', hi: 'मिनियापोलिस', ar: 'منيابولس', ru: 'Миннеаполис', ja: 'ミネアポリス', bn: 'মিনিয়াপোলিস' },
+  'nashville': { en: 'Nashville', es: 'Nashville', fr: 'Nashville', pt: 'Nashville', zh: '纳什维尔', hi: 'नैशविल', ar: 'ناشفيل', ru: 'Нэшвилл', ja: 'ナッシュビル', bn: 'ন্যাশভিল' },
+  'memphis': { en: 'Memphis', es: 'Memphis', fr: 'Memphis', pt: 'Memphis', zh: '孟菲斯', hi: 'मेम्फिस', ar: 'ممفيس', ru: 'Мемфис', ja: 'メンフィス', bn: 'মেমফিস' },
+  'minneapolis': { en: 'Minneapolis', es: 'Mineápolis', fr: 'Minneapolis', pt: 'Minneapolis', zh: '明尼阿波利斯', hi: 'मिनियापोलिस', ar: 'منيابولس', ru: 'Миннеаполис', ja: 'ミネアポリス', bn: 'মিনিয়াপোলিস' },
   'st-louis': { en: 'St. Louis', es: 'San Luis', fr: 'Saint-Louis', pt: 'Saint Louis', zh: '圣路易斯', hi: 'सेंट लुइस', ar: 'سانت لويس', ru: 'Сент-Луис', ja: 'セントルイス', bn: 'সেন্ট লুইস' },
+  'kansas-city': { en: 'Kansas City', es: 'Kansas City', fr: 'Kansas City', pt: 'Kansas City', zh: '堪萨斯城', hi: 'कैनसस सिटी', ar: 'كانساس سيتي', ru: 'Канзас-Сити', ja: 'カンザスシティ', bn: 'ক্যানসাস সিটি' },
+  'milwaukee': { en: 'Milwaukee', es: 'Milwaukee', fr: 'Milwaukee', pt: 'Milwaukee', zh: '密尔沃基', hi: 'मिल्वौकी', ar: 'ميلووكي', ru: 'Милуоки', ja: 'ミルウォーキー', bn: 'মিলওয়াকি' },
+  'oklahoma-city': { en: 'Oklahoma City', es: 'Oklahoma City', fr: 'Oklahoma City', pt: 'Oklahoma City', zh: '俄克拉荷马城', hi: 'ओक्लाहोमा सिटी', ar: 'أوكلاهوما سيتي', ru: 'Оклахома-Сити', ja: 'オクラホマシティ', bn: 'ওকলাহোমা সিটি' },
+  'omaha': { en: 'Omaha', es: 'Omaha', fr: 'Omaha', pt: 'Omaha', zh: '奥马哈', hi: 'ओमाहा', ar: 'أوماها', ru: 'Омаха', ja: 'オマハ', bn: 'ওমাহা' },
+  'denver': { en: 'Denver', es: 'Denver', fr: 'Denver', pt: 'Denver', zh: '丹佛', hi: 'डेनवर', ar: 'دنفر', ru: 'Денвер', ja: 'デンバー', bn: 'ডেনভার' },
+  'phoenix': { en: 'Phoenix', es: 'Phoenix', fr: 'Phoenix', pt: 'Phoenix', zh: '菲尼克斯', hi: 'फीनिक्स', ar: 'فينيكس', ru: 'Финикс', ja: 'フェニックス', bn: 'ফিনিক্স' },
+  'salt-lake-city': { en: 'Salt Lake City', es: 'Salt Lake City', fr: 'Salt Lake City', pt: 'Salt Lake City', zh: '盐湖城', hi: 'सॉल्ट लेक सिटी', ar: 'سولت ليك سيتي', ru: 'Солт-Лейк-Сити', ja: 'ソルトレイクシティ', bn: 'সল্ট লেক সিটি' },
+  'albuquerque': { en: 'Albuquerque', es: 'Albuquerque', fr: 'Albuquerque', pt: 'Albuquerque', zh: '阿尔伯克基', hi: 'अल्बुकर्क', ar: 'ألبوكيرك', ru: 'Альбукерке', ja: 'アルバカーキ', bn: 'আলবুকার্ক' },
+  'el-paso': { en: 'El Paso', es: 'El Paso', fr: 'El Paso', pt: 'El Paso', zh: '埃尔帕索', hi: 'एल पासो', ar: 'إل باسو', ru: 'Эль-Пасо', ja: 'エルパソ', bn: 'এল পাসো' },
   'los-angeles': { en: 'Los Angeles', es: 'Los Ángeles', fr: 'Los Angeles', pt: 'Los Angeles', zh: '洛杉矶', hi: 'लॉस एंजिल्स', ar: 'لوس أنجلوس', ru: 'Лос-Анджелес', ja: 'ロサンゼルス', bn: 'লস অ্যাঞ্জেলেস' },
   'san-francisco': { en: 'San Francisco', es: 'San Francisco', fr: 'San Francisco', pt: 'São Francisco', zh: '旧金山', hi: 'सैन फ्रांसिस्को', ar: 'سان فرانسيسكو', ru: 'Сан-Франциско', ja: 'サンフランシスコ', bn: 'সান ফ্রান্সিসকো' },
   'san-diego': { en: 'San Diego', es: 'San Diego', fr: 'San Diego', pt: 'San Diego', zh: '圣迭戈', hi: 'सैन डिएगो', ar: 'سان دييغو', ru: 'Сан-Диего', ja: 'サンディエゴ', bn: 'সান দিয়েগো' },
-  'san-jose-ca': { en: 'San Jose (CA)', es: 'San José (CA)', fr: 'San José (CA)', pt: 'San José (CA)', zh: '圣何塞 (加州)', hi: 'सैन जोस (सीए)', ar: 'سان خوسيه (كاليفورنيا)', ru: 'Сан-Хосе (Калифорния)', ja: 'サンノゼ (カリフォルニア)', bn: 'সান জোসে (সিএ)' },
+  'san-jose-ca': { en: 'San Jose (CA)', es: 'San José (CA)', fr: 'San José (CA)', pt: 'San José (CA)', zh: '圣何塞 (加州)', hi: 'सैन होज़े (कैलिफ़ोर्निया)', ar: 'سان خوسيه (كاليفورنيا)', ru: 'Сан-Хосе (Калифорния)', ja: 'サンノゼ (カリフォルニア)', bn: 'সান হোসে (ক্যালিফোর্নিয়া)' },
+  'sacramento': { en: 'Sacramento', es: 'Sacramento', fr: 'Sacramento', pt: 'Sacramento', zh: '萨克拉门托', hi: 'सैक्रामेंटो', ar: 'ساكرامنتو', ru: 'Сакраменто', ja: 'サクラメント', bn: 'স্যাক্রামেন্টো' },
+  'las-vegas': { en: 'Las Vegas', es: 'Las Vegas', fr: 'Las Vegas', pt: 'Las Vegas', zh: '拉斯维加斯', hi: 'लास वेगास', ar: 'لاس فيغاس', ru: 'Лас-Вегас', ja: 'ラスベガス', bn: 'লাস ভেগাস' },
+  'seattle': { en: 'Seattle', es: 'Seattle', fr: 'Seattle', pt: 'Seattle', zh: '西雅图', hi: 'सिएटल', ar: 'سياتل', ru: 'Сиэтл', ja: 'シアトル', bn: 'সিয়াটল' },
+  'portland': { en: 'Portland', es: 'Portland', fr: 'Portland', pt: 'Portland', zh: '波特兰', hi: 'पोर्टलैंड', ar: 'بورتلاند', ru: 'Портленд', ja: 'ポートランド', bn: 'পোর্টল্যান্ড' },
+  'anchorage': { en: 'Anchorage', es: 'Anchorage', fr: 'Anchorage', pt: 'Anchorage', zh: '安克雷奇', hi: 'एंकरेज', ar: 'أنكوريج', ru: 'Анкоридж', ja: 'アンカレッジ', bn: 'অ্যাঙ্কোরেজ' },
+  'honolulu': { en: 'Honolulu', es: 'Honolulu', fr: 'Honolulu', pt: 'Honolulu', zh: '檀香山', hi: 'होनोलुलु', ar: 'هونولولو', ru: 'Гонолулу', ja: 'ホノルル', bn: 'হনোলুলু' },
+  'santo-domingo': { en: 'Santo Domingo', es: 'Santo Domingo', fr: 'Saint-Domingue', pt: 'Santo Domingo', zh: '圣多明各', hi: 'सैंटो डोमिंगो', ar: 'سانتو دومينغو', ru: 'Санто-Доминго', ja: 'サントドミンゴ', bn: 'সান্তো ডোমিঙ্গো' },
+  'san-juan': { en: 'San Juan', es: 'San Juan', fr: 'San Juan', pt: 'San Juan', zh: '圣胡安', hi: 'सैन जुआन', ar: 'سان خوان', ru: 'Сан-Хуан', ja: 'サンフアン', bn: 'সান জুয়ান' },
   'la-habana': { en: 'Havana', es: 'La Habana', fr: 'La Havane', pt: 'Havana', zh: '哈瓦那', hi: 'हवाना', ar: 'هافانا', ru: 'Гавана', ja: 'ハバナ', bn: 'হাভানা' },
   'mexico-city': { en: 'Mexico City', es: 'Ciudad de México', fr: 'Mexico', pt: 'Cidade do México', zh: '墨西哥城', hi: 'मेक्सिको सिटी', ar: 'مدينة مكسيكو', ru: 'Мехико', ja: 'メキシコシティ', bn: 'মেক্সিকো সিটি' },
   'bogota': { en: 'Bogota', es: 'Bogotá', fr: 'Bogota', pt: 'Bogotá', zh: '波哥大', hi: 'बोगोटा', ar: 'بوغوتا', ru: 'Богота', ja: 'ボゴタ', bn: 'বোগোটা' },
+  'buenos-aires': { en: 'Buenos Aires', es: 'Buenos Aires', fr: 'Buenos Aires', pt: 'Buenos Aires', zh: '布宜诺斯艾利斯', hi: 'ब्यूनस आयर्स', ar: 'بوينس آيرس', ru: 'Буэнос-Айрес', ja: 'ブエノスアイレス', bn: 'বুয়েনস আইরেস' },
   'sao-paulo': { en: 'Sao Paulo', es: 'São Paulo', fr: 'São Paulo', pt: 'São Paulo', zh: '圣保罗', hi: 'साओ पाउलो', ar: 'ساو باولو', ru: 'Сан-Паулу', ja: 'サンパウロ', bn: 'সাঁও পাওলো' },
+  'santiago': { en: 'Santiago', es: 'Santiago', fr: 'Santiago', pt: 'Santiago', zh: '圣地亚哥', hi: 'सैंटियागो', ar: 'سانتياغو', ru: 'Сантьяго', ja: 'サンティアゴ', bn: 'সান্তিয়াগো' },
+  'lima': { en: 'Lima', es: 'Lima', fr: 'Lima', pt: 'Lima', zh: '利马', hi: 'लीमा', ar: 'ليما', ru: 'Лима', ja: 'リマ', bn: 'লিমা' },
+  'caracas': { en: 'Caracas', es: 'Caracas', fr: 'Caracas', pt: 'Caracas', zh: '加拉加斯', hi: 'कराकास', ar: 'كاراكاس', ru: 'Каракас', ja: 'カラカス', bn: 'কারাকাস' },
+  'quito': { en: 'Quito', es: 'Quito', fr: 'Quito', pt: 'Quito', zh: '基多', hi: 'क्विटो', ar: 'كيتو', ru: 'Кито', ja: 'キト', bn: 'কিতো' },
+  'san-jose': { en: 'San Jose', es: 'San José', fr: 'San José', pt: 'San José', zh: '圣何塞', hi: 'सैन होज़े', ar: 'سان خوسيه', ru: 'Сан-Хосе', ja: 'サンホセ', bn: 'সান হোসে' },
   'panama': { en: 'Panama City', es: 'Ciudad de Panamá', fr: 'Panama', pt: 'Cidade do Panamá', zh: '巴拿马城', hi: 'पनामा सिटी', ar: 'بنما سيتي', ru: 'Панама', ja: 'パナマ市', bn: 'পানামা সিটি' },
+  'montevideo': { en: 'Montevideo', es: 'Montevideo', fr: 'Montevideo', pt: 'Montevidéu', zh: '蒙得维的亚', hi: 'मोंटेवीडियो', ar: 'مونتيفيديو', ru: 'Монтевидео', ja: 'モンテビデオ', bn: 'মন্টেভিডিও' },
+  'toronto': { en: 'Toronto', es: 'Toronto', fr: 'Toronto', pt: 'Toronto', zh: '多伦多', hi: 'टोरंटो', ar: 'تورونتو', ru: 'Торонто', ja: 'トロント', bn: 'টরন্টো' },
+  'vancouver': { en: 'Vancouver', es: 'Vancouver', fr: 'Vancouver', pt: 'Vancouver', zh: '温哥华', hi: 'वैंकूवर', ar: 'فانكوفر', ru: 'Ванкувер', ja: 'バンクーバー', bn: 'ভ্যাঙ্কুভার' },
+  'madrid': { en: 'Madrid', es: 'Madrid', fr: 'Madrid', pt: 'Madri', zh: '马德里', hi: 'मैड्रिड', ar: 'مدريد', ru: 'Мадрид', ja: 'マドリード', bn: 'মাদ্রিদ' },
+  'barcelona': { en: 'Barcelona', es: 'Barcelona', fr: 'Barcelone', pt: 'Barcelona', zh: '巴塞罗那', hi: 'बार्सिलोना', ar: 'برشلونة', ru: 'Барселона', ja: 'バルセロナ', bn: 'বার্সেলোনা' },
   'london': { en: 'London', es: 'Londres', fr: 'Londres', pt: 'Londres', zh: '伦敦', hi: 'लंदन', ar: 'لندن', ru: 'Лондон', ja: 'ロンドン', bn: 'লন্ডন' },
   'paris': { en: 'Paris', es: 'París', fr: 'Paris', pt: 'Paris', zh: '巴黎', hi: 'पेरिस', ar: 'باريس', ru: 'Париж', ja: 'パリ', bn: 'প্যারিস' },
   'berlin': { en: 'Berlin', es: 'Berlín', fr: 'Berlin', pt: 'Berlim', zh: '柏林', hi: 'बर्लिन', ar: 'برلين', ru: 'Берлин', ja: 'ベルリン', bn: 'বার্লিন' },
@@ -1223,40 +1446,63 @@ export const CITY_NAME_TRANSLATIONS: Record<string, Record<string, string>> = {
   'tokyo': { en: 'Tokyo', es: 'Tokio', fr: 'Tokyo', pt: 'Tóquio', zh: '东京', hi: 'टोक्यो', ar: 'طوكيو', ru: 'Токио', ja: '東京', bn: 'টোকিও' },
   'seoul': { en: 'Seoul', es: 'Seúl', fr: 'Séoul', pt: 'Seul', zh: '首尔', hi: 'सियोल', ar: 'سيول', ru: 'Сеул', ja: 'ソウル', bn: 'সিওল' },
   'beijing': { en: 'Beijing', es: 'Pekín', fr: 'Pékin', pt: 'Pequim', zh: '北京', hi: 'बीजिंग', ar: 'بكين', ru: 'Пекин', ja: '北京', bn: 'বেইজিং' },
+  'hong-kong': { en: 'Hong Kong', es: 'Hong Kong', fr: 'Hong Kong', pt: 'Hong Kong', zh: '香港', hi: 'हांगकांग', ar: 'هونغ كونغ', ru: 'Гонконг', ja: '香港', bn: 'হংকং' },
   'singapore': { en: 'Singapore', es: 'Singapur', fr: 'Singapour', pt: 'Singapura', zh: '新加坡', hi: 'सिंगापुर', ar: 'سنغافورة', ru: 'Сингапур', ja: 'シンガポール', bn: 'সিঙ্গাপুর' },
+  'bangkok': { en: 'Bangkok', es: 'Bangkok', fr: 'Bangkok', pt: 'Bangkok', zh: '曼谷', hi: 'बैंकॉक', ar: 'بانكوك', ru: 'Бангкок', ja: 'バンコク', bn: 'ব্যাংকক' },
   'new-delhi': { en: 'New Delhi', es: 'Nueva Delhi', fr: 'New Delhi', pt: 'Nova Déli', zh: '新德里', hi: 'नई दिल्ली', ar: 'نيودلهي', ru: 'Нью-Дели', ja: 'ニューデリー', bn: 'নয়াদিল্লি' },
   'dubai': { en: 'Dubai', es: 'Dubái', fr: 'Dubaï', pt: 'Dubai', zh: '迪拜', hi: 'दुबई', ar: 'دبي', ru: 'Дубай', ja: 'ドバイ', bn: 'দুবাই' },
   'istanbul': { en: 'Istanbul', es: 'Estambul', fr: 'Istanbul', pt: 'Istambul', zh: '伊斯坦布尔', hi: 'इस्तांबुल', ar: 'إسطنبول', ru: 'Стамбул', ja: 'イスタンブール', bn: 'ইস্তাম্বুল' },
   'cairo': { en: 'Cairo', es: 'El Cairo', fr: 'Le Caire', pt: 'Cairo', zh: '开罗', hi: 'काहिरा', ar: 'القاهرة', ru: 'Каир', ja: 'カイロ', bn: 'কায়রো' },
   'johannesburg': { en: 'Johannesburg', es: 'Johannesburgo', fr: 'Johannesbourg', pt: 'Joanesburgo', zh: '约翰内斯堡', hi: 'जोहान्सबर्ग', ar: 'جوهانسبرغ', ru: 'Йоханнесбург', ja: 'ヨハネスブルグ', bn: 'জোহানেসবার্গ' },
   'sydney': { en: 'Sydney', es: 'Sídney', fr: 'Sydney', pt: 'Sydney', zh: '悉尼', hi: 'सिडनी', ar: 'سيدني', ru: 'Сидней', ja: 'シドニー', bn: 'সিডনি' },
+  'melbourne': { en: 'Melbourne', es: 'Melbourne', fr: 'Melbourne', pt: 'Melbourne', zh: '墨尔本', hi: 'मेलबर्न', ar: 'ملبورن', ru: 'Мельбурн', ja: 'メルボルン', bn: 'মেলবোর্ন' },
+  'auckland': { en: 'Auckland', es: 'Auckland', fr: 'Auckland', pt: 'Auckland', zh: '奥克兰', hi: 'ऑकलैंड', ar: 'أوكلاند', ru: 'Окленд', ja: 'オークランド', bn: 'অকল্যান্ড' },
   'stockholm': { en: 'Stockholm', es: 'Estocolmo', fr: 'Stockholm', pt: 'Estocolmo', zh: '斯德哥尔摩', hi: 'स्टॉकहोम', ar: 'ستوكهولم', ru: 'Стокгольм', ja: 'ストックホルム', bn: 'স্টকহোম' },
+  'oslo': { en: 'Oslo', es: 'Oslo', fr: 'Oslo', pt: 'Oslo', zh: '奥斯陆', hi: 'ओस्लो', ar: 'أوسلو', ru: 'Осло', ja: 'オスロ', bn: 'অসলো' },
   'copenhagen': { en: 'Copenhagen', es: 'Copenhague', fr: 'Copenhague', pt: 'Copenhague', zh: '哥本哈根', hi: 'कोपेनहेगन', ar: 'كوبنهاغن', ru: 'Копенгаген', ja: 'コペンハーゲン', bn: 'কোপেনহেগেন' },
+  'helsinki': { en: 'Helsinki', es: 'Helsinki', fr: 'Helsinki', pt: 'Helsinque', zh: '赫尔辛基', hi: 'हेलसिंकी', ar: 'هلسنكي', ru: 'Хельсинки', ja: 'ヘルシンキ', bn: 'হেলসিঙ্কি' },
   'reykjavik': { en: 'Reykjavik', es: 'Reikiavik', fr: 'Reykjavik', pt: 'Reykjavik', zh: '雷克雅未克', hi: 'रेकजाविक', ar: 'ريكيافيك', ru: 'Рейкьявик', ja: 'レイキャビク', bn: 'রেকিয়াভিক' },
   'dublin': { en: 'Dublin', es: 'Dublín', fr: 'Dublin', pt: 'Dublin', zh: '都柏林', hi: 'डबलिन', ar: 'دبلن', ru: 'Дублин', ja: 'ダブリン', bn: 'ডাবলিন' },
   'warsaw': { en: 'Warsaw', es: 'Varsovia', fr: 'Varsovie', pt: 'Varsóvia', zh: '华沙', hi: 'वारसॉ', ar: 'وارسو', ru: 'Варшава', ja: 'ワルシャワ', bn: 'ওয়ারশ' },
   'prague': { en: 'Prague', es: 'Praga', fr: 'Prague', pt: 'Praga', zh: '布拉格', hi: 'प्राग', ar: 'براغ', ru: 'Прага', ja: 'プラハ', bn: 'প্রাগ' },
+  'budapest': { en: 'Budapest', es: 'Budapest', fr: 'Budapest', pt: 'Budapeste', zh: '布达佩斯', hi: 'बुडापेस्ट', ar: 'بودابست', ru: 'Будапешт', ja: 'ブダペスト', bn: 'বুদাপেস্ট' },
   'bucharest': { en: 'Bucharest', es: 'Bucarest', fr: 'Bucarest', pt: 'Bucareste', zh: '布加勒斯特', hi: 'बुखारेस्ट', ar: 'بوخارست', ru: 'Бухарест', ja: 'ブカレスト', bn: 'বুখারেস্ট' },
   'kyiv': { en: 'Kyiv', es: 'Kiev', fr: 'Kyiv', pt: 'Kiev', zh: '基辅', hi: 'कीव', ar: 'كييف', ru: 'Киев', ja: 'キーウ', bn: 'কিয়েভ' },
   'belgrade': { en: 'Belgrade', es: 'Belgrado', fr: 'Belgrade', pt: 'Belgrado', zh: '贝尔格莱德', hi: 'बेलग्रेड', ar: 'بلغراد', ru: 'Белград', ja: 'ベオグラード', bn: 'বেলগ্রেড' },
   'jakarta': { en: 'Jakarta', es: 'Yakarta', fr: 'Jakarta', pt: 'Jacarta', zh: '雅加达', hi: 'जकार्ता', ar: 'جاكرتا', ru: 'Джакарта', ja: 'ジャカルタ', bn: 'জাকার্তা' },
+  'manila': { en: 'Manila', es: 'Manila', fr: 'Manille', pt: 'Manila', zh: '马尼拉', hi: 'मनीला', ar: 'مانيلا', ru: 'Манила', ja: 'マニラ', bn: 'ম্যানিলা' },
+  'kuala-lumpur': { en: 'Kuala Lumpur', es: 'Kuala Lumpur', fr: 'Kuala Lumpur', pt: 'Kuala Lumpur', zh: '吉隆坡', hi: 'कुआलालंपुर', ar: 'كوالالمبور', ru: 'Куала-Лумпур', ja: 'クアラルンプール', bn: 'কুয়ালালামপুর' },
   'hanoi': { en: 'Hanoi', es: 'Hanói', fr: 'Hanoï', pt: 'Hanói', zh: '河内', hi: 'हनोई', ar: 'هانوي', ru: 'Ханой', ja: 'ハノイ', bn: 'হ্যানয়' },
   'ho-chi-minh': { en: 'Ho Chi Minh City', es: 'Ciudad Ho Chi Minh', fr: 'Hô Chi Minh-Ville', pt: 'Cidade de Ho Chi Minh', zh: '胡志明市', hi: 'हो ची मिन्ह सिटी', ar: 'مدينة هو تشي منه', ru: 'Хошимин', ja: 'ホーチミン市', bn: 'হো চি মিন সিটি' },
   'taipei': { en: 'Taipei', es: 'Taipéi', fr: 'Taipei', pt: 'Taipei', zh: '台北', hi: 'ताइपे', ar: 'تايبيه', ru: 'Тайбэй', ja: '台北', bn: 'তাইপেই' },
   'kathmandu': { en: 'Kathmandu', es: 'Katmandú', fr: 'Katmandou', pt: 'Catmandu', zh: '加德满都', hi: 'काठमांडू', ar: 'كاتماندو', ru: 'Катманду', ja: 'カトマンズ', bn: 'কাঠমান্ডু' },
   'dhaka': { en: 'Dhaka', es: 'Daca', fr: 'Dacca', pt: 'Daca', zh: '达卡', hi: 'ढाका', ar: 'دكا', ru: 'Дакка', ja: 'ダッカ', bn: 'ঢাকা' },
+  'karachi': { en: 'Karachi', es: 'Karachi', fr: 'Karachi', pt: 'Carachi', zh: '卡拉奇', hi: 'कराची', ar: 'كراتشي', ru: 'Карачи', ja: 'カラチ', bn: 'করাচি' },
+  'islamabad': { en: 'Islamabad', es: 'Islamabad', fr: 'Islamabad', pt: 'Islamabad', zh: '伊斯兰堡', hi: 'इस्लामाबाद', ar: 'إسلام آباد', ru: 'Исламабад', ja: 'イスラマバード', bn: 'ইসলামাবাদ' },
+  'colombo': { en: 'Colombo', es: 'Colombo', fr: 'Colombo', pt: 'Colombo', zh: '科伦坡', hi: 'कोलंबो', ar: 'كولومبو', ru: 'Коломбо', ja: 'コロンボ', bn: 'কলম্বো' },
+  'almaty': { en: 'Almaty', es: 'Almaty', fr: 'Almaty', pt: 'Almaty', zh: '阿拉木图', hi: 'अल्माटी', ar: 'ألماتي', ru: 'Алматы', ja: 'アルマトイ', bn: 'আলমাতি' },
   'ulaanbaatar': { en: 'Ulaanbaatar', es: 'Ulán Bator', fr: 'Oulan-Bator', pt: 'Ulan Bator', zh: '乌兰巴托', hi: 'उलानबटार', ar: 'أولان باتور', ru: 'Улан-Батор', ja: 'ウランバートル', bn: 'উলানবাটর' },
   'riyadh': { en: 'Riyadh', es: 'Riad', fr: 'Riyad', pt: 'Riade', zh: '利雅得', hi: 'रियाद', ar: 'الرياض', ru: 'Эр-Рияд', ja: 'リヤド', bn: 'রিয়াদ' },
   'jeddah': { en: 'Jeddah', es: 'Yeda', fr: 'Djeddah', pt: 'Jidá', zh: '吉达', hi: 'जेद्दा', ar: 'جدة', ru: 'Джидда', ja: 'ジッダ', bn: 'জেদ্দা' },
   'tehran': { en: 'Tehran', es: 'Teherán', fr: 'Téhéran', pt: 'Teerã', zh: '德黑兰', hi: 'तेहरान', ar: 'طهران', ru: 'Тегеран', ja: 'テヘラン', bn: 'তেহরান' },
+  'doha': { en: 'Doha', es: 'Doha', fr: 'Doha', pt: 'Doha', zh: '多哈', hi: 'दोहा', ar: 'الدوحة', ru: 'Доха', ja: 'ドーハ', bn: 'দোহা' },
+  'tel-aviv': { en: 'Tel Aviv', es: 'Tel Aviv', fr: 'Tel Aviv', pt: 'Tel Aviv', zh: '特拉维夫', hi: 'तेल अवीव', ar: 'تل أبيب', ru: 'Тель-Авив', ja: 'テルアビブ', bn: 'তেল আবিব' },
   'kuwait-city': { en: 'Kuwait City', es: 'Ciudad de Kuwait', fr: 'Koweït', pt: 'Cidade do Kuwait', zh: '科威特城', hi: 'कुवैत सिटी', ar: 'مدينة الكويت', ru: 'Эль-Кувейт', ja: 'クウェート市', bn: 'কুয়েত সিটি' },
+  'lagos': { en: 'Lagos', es: 'Lagos', fr: 'Lagos', pt: 'Lagos', zh: '拉各斯', hi: 'लागोस', ar: 'لاغوس', ru: 'Лагос', ja: 'ラゴス', bn: 'লাগোস' },
+  'nairobi': { en: 'Nairobi', es: 'Nairobi', fr: 'Nairobi', pt: 'Nairóbi', zh: '内罗毕', hi: 'नैरोबी', ar: 'نيروبي', ru: 'Найроби', ja: 'ナイロビ', bn: 'নাইরোবি' },
+  'casablanca': { en: 'Casablanca', es: 'Casablanca', fr: 'Casablanca', pt: 'Casablanca', zh: '卡萨布兰卡', hi: 'कासाब्लांका', ar: 'الدار البيضاء', ru: 'Касабланка', ja: 'カサブランカ', bn: 'কাসাব্লাঙ্কা' },
   'addis-ababa': { en: 'Addis Ababa', es: 'Adís Abeba', fr: 'Addis-Abeba', pt: 'Adis Abeba', zh: '亚的斯亚贝巴', hi: 'अदीस अबाबा', ar: 'أديس أबाबा', ru: 'Аддис-Абеба', ja: 'アディスアベバ', bn: 'আদ্দিস আবাবা' },
   'accra': { en: 'Accra', es: 'Acra', fr: 'Accra', pt: 'Acra', zh: '阿克拉', hi: 'अकरा', ar: 'أكرا', ru: 'Аккра', ja: 'アクラ', bn: 'আক্রা' },
+  'dakar': { en: 'Dakar', es: 'Dakar', fr: 'Dakar', pt: 'Dacar', zh: '达喀尔', hi: 'डकार', ar: 'داكار', ru: 'Дакар', ja: 'ダカール', bn: 'ডাকার' },
   'algiers': { en: 'Algiers', es: 'Argel', fr: 'Alger', pt: 'Argel', zh: '阿尔及尔', hi: 'अल्जीयर्स', ar: 'الجزائر', ru: 'Алжир', ja: 'アルジェ', bn: 'আলজিয়ার্স' },
+  'luanda': { en: 'Luanda', es: 'Luanda', fr: 'Luanda', pt: 'Luanda', zh: '罗安达', hi: 'लुआंडा', ar: 'لواندا', ru: 'Луанда', ja: 'ルアンダ', bn: 'লুয়ান্ডা' },
   'cape-town': { en: 'Cape Town', es: 'Ciudad del Cabo', fr: 'Le Cap', pt: 'Cidade do Cabo', zh: '开普敦', hi: 'केप टाउन', ar: 'كيب تاون', ru: 'Кейптаун', ja: 'ケープタウン', bn: 'কেপ টাউন' },
+  'la-paz': { en: 'La Paz', es: 'La Paz', fr: 'La Paz', pt: 'La Paz', zh: '拉巴斯', hi: 'ला पाज़', ar: 'لاباز', ru: 'Ла-Пас', ja: 'ラパス', bn: 'লা পাজ' },
+  'asuncion': { en: 'Asuncion', es: 'Asunción', fr: 'Asuncion', pt: 'Assunção', zh: '亚松森', hi: 'असुन्सियन', ar: 'أسونسيون', ru: 'Асунсьон', ja: 'アスンシオン', bn: 'আসুনসিওন' },
   'guatemala-city': { en: 'Guatemala City', es: 'Ciudad de Guatemala', fr: 'Guatemala', pt: 'Cidade da Guatemala', zh: '危地马拉城', hi: 'ग्वाटेमाला सिटी', ar: 'مدينة غواتيمالا', ru: 'Гватемала', ja: 'グアテマラシティ', bn: 'গুয়াতেমালা সিটি' },
-  'adelaide': { en: 'Adelaide', es: 'Adelaida', fr: 'Adélaïde', pt: 'Adelaide', zh: '阿德莱德', hi: 'एडिलेड', ar: 'أديلايد', ru: 'Аделаида', ja: 'アデレード', bn: 'অ্যাডিলেড' },
-  'lima': { en: 'Lima', es: 'Lima', fr: 'Lima', pt: 'Lima', zh: '利马', hi: 'लीमा', ar: 'ليما', ru: 'Лима', ja: 'リマ', bn: 'লিমা' },
+  'san-salvador': { en: 'San Salvador', es: 'San Salvador', fr: 'San Salvador', pt: 'San Salvador', zh: '圣萨尔瓦多', hi: 'सैन साल्वाडोर', ar: 'سان سلفادور', ru: 'Сан-Сальвадор', ja: 'サンサルバドル', bn: 'সান সালভাদোর' },
+  'tegucigalpa': { en: 'Tegucigalpa', es: 'Tegucigalpa', fr: 'Tegucigalpa', pt: 'Tegucigalpa', zh: '特古西加尔巴', hi: 'तेगुसिगाल्पा', ar: 'تيغوسيغالبا', ru: 'Тегусигальпа', ja: 'テグシガルパ', bn: 'তেগুসিগালপা' },
+  'kingston': { en: 'Kingston', es: 'Kingston', fr: 'Kingston', pt: 'Kingston', zh: '金斯敦', hi: 'किंग्स्टन', ar: 'كينغستون', ru: 'Кингстон', ja: 'キングストン', bn: 'কিংস্টন' },
   'managua': { en: 'Managua', es: 'Managua', fr: 'Managua', pt: 'Manágua', zh: '马那瓜', hi: 'मानागुआ', ar: 'ماناغوا', ru: 'Манагуа', ja: 'マナグア', bn: 'মানাগুয়া' },
   'ciudad-de-belice': { en: 'Belize City', es: 'Ciudad de Belice', fr: 'Belize City', pt: 'Cidade de Belize', zh: '伯利兹城', hi: 'बेलीज़ सिटी', ar: 'مدينة بليز', ru: 'Белиз', ja: 'ベリーズシティ', bn: 'বেলিজ সিটি' },
   'georgetown': { en: 'Georgetown', es: 'Georgetown', fr: 'Georgetown', pt: 'Georgetown', zh: '乔治敦', hi: 'जॉर्जटाउन', ar: 'جورج تاون', ru: 'Джорджтаун', ja: 'ジョージタウン', bn: 'জর্জটাউন' },
@@ -1264,10 +1510,10 @@ export const CITY_NAME_TRANSLATIONS: Record<string, Record<string, string>> = {
   'cayena': { en: 'Cayenne', es: 'Cayena', fr: 'Cayenne', pt: 'Caiena', zh: '卡宴', hi: 'केयेन', ar: 'كايين', ru: 'Кайенна', ja: 'カイエンヌ', bn: 'কায়েন' },
   'manaus': { en: 'Manaus', es: 'Manaos', fr: 'Manaus', pt: 'Manaus', zh: '马瑙斯', hi: 'मनौस', ar: 'ماناوس', ru: 'Манаус', ja: 'マナウス', bn: 'মানাউস' },
   'fernando-de-noronha': { en: 'Fernando de Noronha', es: 'Fernando de Noronha', fr: 'Fernando de Noronha', pt: 'Fernando de Noronha', zh: '费尔南多-迪诺罗尼亚', hi: 'फर्नांडो डी नोरोन्हा', ar: 'فرناندو دي نورونيا', ru: 'Фернанду-ди-Норонья', ja: 'フェルナンド・デ・ノローニャ', bn: 'ফার্নান্দো ডি নোরোনহা' },
-  'isla-de-pascua': { en: 'Easter Island', es: 'Isla de Pascua', fr: 'Île de Pâques', pt: 'Ilha de Páscoa', zh: '复活节岛', hi: 'ईस्टर द्वीप', ar: 'جزيرة القيامة', ru: 'Остров Пасхи', ja: 'イースター島', bn: 'ইস্টার দ্বীপ' },
+  'isla-de-pascua': { en: 'Easter Island', es: 'Isla de Pascua', fr: 'Île de Pâques', pt: 'Ilha de Páscoa', zh: '复活节岛', hi: 'ईस्टर द्वीप', ar: 'جزيرة الفصح', ru: 'Остров Пасхи', ja: 'イースター島', bn: 'ইস্টার দ্বীপ' },
   'islas-galapagos': { en: 'Galapagos Islands', es: 'Islas Galápagos', fr: 'Îles Galápagos', pt: 'Ilhas Galápagos', zh: '加拉帕戈斯群岛', hi: 'गैलापागोस द्वीपसमूह', ar: 'جزر غالاباغوس', ru: 'Галапагосские острова', ja: 'ガラパゴス諸島', bn: 'গালাপাগোস দ্বীপপুঞ্জ' },
   'puerto-principe': { en: 'Port-au-Prince', es: 'Puerto Príncipe', fr: 'Port-au-Prince', pt: 'Porto Príncipe', zh: '太子港', hi: 'पोर्ट-ऑ-प्रिंस', ar: 'بورت أو برنس', ru: 'Порт-о-Пренс', ja: 'ポルトープランス', bn: 'পোর্ট-অ-প্রিন্স' },
-  'nasau': { en: 'Nassau', es: 'Nasáu', fr: 'Nassau', pt: 'Nassau', zh: '拿骚', hi: 'नासाउ', ar: 'नासाओ', ru: 'Нассау', ja: 'ナッソー', bn: 'নাসাউ' },
+  'nasau': { en: 'Nassau', es: 'Nasáu', fr: 'Nassau', pt: 'Nassau', zh: '拿骚', hi: 'नासाउ', ar: 'नाساو', ru: 'Нассау', ja: 'ナッソー', bn: 'নাসাউ' },
   'puerto-espana': { en: 'Port of Spain', es: 'Puerto España', fr: "Port-d'Espagne", pt: 'Porto de Espanha', zh: '西班牙港', hi: 'पोर्ट ऑफ स्पेन', ar: 'بورت أوف سبين', ru: 'Порт-оф-Спейн', ja: 'ポートオブスペイン', bn: 'পোর্ট অব স্পেন' },
   'bridgetown': { en: 'Bridgetown', es: 'Bridgetown', fr: 'Bridgetown', pt: 'Bridgetown', zh: '布里奇敦', hi: 'ब्रिजटाउन', ar: 'بريدجتاون', ru: 'Бриджтаун', ja: 'ブリッジタウン', bn: 'ব্রিজটাউন' },
   'willemstad': { en: 'Willemstad', es: 'Willemstad', fr: 'Willemstad', pt: 'Willemstad', zh: '威廉斯塔德', hi: 'विलेमस्टेड', ar: 'ويلمستاد', ru: 'Виллемстад', ja: 'ウィレムスタット', bn: 'ভিলেমসটাড' },
@@ -1286,12 +1532,16 @@ export const CITY_NAME_TRANSLATIONS: Record<string, Record<string, string>> = {
   'st-johns': { en: "St. John's", es: "St. John's", fr: 'Saint-Jean de Terre-Neuve', pt: 'São João da Terra Nova', zh: '圣约翰斯', hi: 'सेंट जॉन्स', ar: 'سانت جونز', ru: 'Сент-Джонс', ja: 'セントジョンズ', bn: 'সেন্ট জনস' },
   'tijuana': { en: 'Tijuana', es: 'Tijuana', fr: 'Tijuana', pt: 'Tijuana', zh: '蒂华纳', hi: 'तिजुआना', ar: 'تيخوانا', ru: 'Тихуана', ja: 'ティフアナ', bn: 'তিজুয়ানা' },
   'cancun': { en: 'Cancun', es: 'Cancún', fr: 'Cancún', pt: 'Cancún', zh: '坎昆', hi: 'कैनकन', ar: 'كانكون', ru: 'Канкун', ja: 'カンクン', bn: 'ক্যানকুন' },
-  'hermosillo': { en: 'Hermosillo', es: 'Hermosillo', fr: 'Hermosillo', pt: 'Hermosillo', zh: '埃莫西约', hi: 'हर्मोसिलो', ar: 'هيرموسيلو', ru: 'Эрмосильо', ja: 'エルモシージョ', bn: 'হার্মোসিলো' }
+  'hermosillo': { en: 'Hermosillo', es: 'Hermosillo', fr: 'Hermosillo', pt: 'Hermosillo', zh: '埃莫西约', hi: 'हर्मोसिलो', ar: 'هيرموسيلو', ru: 'Эрмосильо', ja: 'エルモシージョ', bn: 'হার্মোসিলো' },
+  'adelaide': { en: 'Adelaide', es: 'Adelaida', fr: 'Adélaïde', pt: 'Adelaide', zh: '阿德莱德', hi: 'एडिलेड', ar: 'أديلايد', ru: 'Аделаида', ja: 'アデレード', bn: 'অ্যাডিলেড' },
+  'brisbane': { en: 'Brisbane', es: 'Brisbane', fr: 'Brisbane', pt: 'Brisbane', zh: '布里斯班', hi: 'ब्रिस्बेन', ar: 'بريسبان', ru: 'Брисбен', ja: 'ブリスベン', bn: 'ব্রিসবেন' },
+  'suva': { en: 'Suva', es: 'Suva', fr: 'Suva', pt: 'Suva', zh: '苏瓦', hi: 'सुवा', ar: 'سوفا', ru: 'Сува', ja: 'スバ', bn: 'সুভা' },
+  'papeete': { en: 'Papeete', es: 'Papeete', fr: 'Papeete', pt: 'Papeete', zh: '帕皮提', hi: 'पापीते', ar: 'بابيتي', ru: 'Папеэте', ja: 'パペーテ', bn: 'পাপেতে' }
 };
 
 export function getTranslatedCity(city: TranslatableCity, langCode: string): string {
   if (!city) return '';
-  const normLang = langCode.split('-')[0];
+  const normLang = langCode.split('-')[0] as LanguageCode;
   const translations = CITY_NAME_TRANSLATIONS[city.id];
   if (translations && translations[normLang]) {
     return translations[normLang];
@@ -1305,10 +1555,10 @@ export function getTranslatedCity(city: TranslatableCity, langCode: string): str
 export function getCitySeoSlug(city: TranslatableCity, langCode: string): string {
   if (!city) return '';
   const normLang = langCode.split('-')[0];
-  if (normLang === 'en') {
-    return `time-in-${city.id}`;
+  if (normLang === 'es') {
+    return city.seoSlug || `hora-en-${city.id}`;
   }
-  return city.seoSlug || `hora-en-${city.id}`;
+  return `time-in-${city.id}`;
 }
 
 export function normalizeText(text: string): string {

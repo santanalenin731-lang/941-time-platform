@@ -94,8 +94,55 @@ export function getSubsolarPoint(date: Date = new Date()): { lat: number; lng: n
   return { lat, lng };
 }
 
+const DURATION_FORMATTERS: Record<string, (h: number, m: number) => string> = {
+  es: (h, m) => `${h} h ${m} min`,
+  en: (h, m) => `${h}h ${m}m`,
+  zh: (h, m) => `${h}小时${m}分`,
+  hi: (h, m) => `${h} घंटे ${m} मिनट`,
+  ar: (h, m) => `${h} س ${m} د`,
+  fr: (h, m) => `${h} h ${m} min`,
+  bn: (h, m) => `${h} ঘণ্টা ${m} মি.`,
+  pt: (h, m) => `${h}h ${m}min`,
+  ru: (h, m) => `${h} ч ${m} мин`,
+  ja: (h, m) => `${h}時間${m}分`
+};
+
+export function formatDurationLocalized(hours: number, mins: number, lang: string = 'es'): string {
+  const normLang = (lang || 'en').split('-')[0];
+  const formatter = DURATION_FORMATTERS[normLang] || DURATION_FORMATTERS.en;
+  return formatter(hours, mins);
+}
+
+function getLocalizedDayPeriod(isPm: boolean, locale: string): string {
+  const normLang = (locale || 'en-US').split('-')[0];
+  if (!locale || normLang === 'en') {
+    return isPm ? 'PM' : 'AM';
+  }
+  try {
+    const ref = new Date(Date.UTC(2026, 0, 1, isPm ? 18 : 9, 0, 0));
+    const parts = getCachedFormatter(locale, {
+      timeZone: 'UTC',
+      hour: 'numeric',
+      hour12: true
+    }).formatToParts(ref);
+    const dp = parts.find((p) => p.type === 'dayPeriod')?.value;
+    if (dp) {
+      return /^[ap]m$/i.test(dp) ? dp.toUpperCase() : dp;
+    }
+  } catch {
+    // Fallback below
+  }
+  return isPm ? 'PM' : 'AM';
+}
+
 // Sunrise & Sunset solar calculation based on NOAA Solar Calculation Algorithm (Jean Meeus)
-export function calculateSunTimes(lat: number, lng: number, timezone: string, date: Date = new Date()) {
+export function calculateSunTimes(
+  lat: number,
+  lng: number,
+  timezone: string,
+  date: Date = new Date(),
+  locale: string = 'en-US'
+) {
   const d = new Date(date);
 
   const startOfYear = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
@@ -131,10 +178,24 @@ export function calculateSunTimes(lat: number, lng: number, timezone: string, da
     (Math.cos(latRad) * Math.cos(decl));
 
   if (cosH > 1) {
-    return { sunrise: '--:--', sunset: '--:--', solarNoon: '--:--', dayLength: '0h 0m', isDaylight: false, daylightPercent: 0 };
+    return {
+      sunrise: '--:--',
+      sunset: '--:--',
+      solarNoon: '--:--',
+      dayLength: formatDurationLocalized(0, 0, locale),
+      isDaylight: false,
+      daylightPercent: 0
+    };
   }
   if (cosH < -1) {
-    return { sunrise: '--:--', sunset: '--:--', solarNoon: '--:--', dayLength: '24h 0m', isDaylight: true, daylightPercent: 50 };
+    return {
+      sunrise: '--:--',
+      sunset: '--:--',
+      solarNoon: '--:--',
+      dayLength: formatDurationLocalized(24, 0, locale),
+      isDaylight: true,
+      daylightPercent: 50
+    };
   }
 
   const haDeg = Math.acos(cosH) * (180 / Math.PI);
@@ -151,7 +212,7 @@ export function calculateSunTimes(lat: number, lng: number, timezone: string, da
     const mins = (Math.round(totalMinutes) + 1440) % 1440;
     const hours = Math.floor(mins / 60);
     const m = Math.floor(mins % 60);
-    const period = hours >= 12 ? 'PM' : 'AM';
+    const period = getLocalizedDayPeriod(hours >= 12, locale);
     const displayHours = hours % 12 === 0 ? 12 : hours % 12;
     return `${displayHours}:${m.toString().padStart(2, '0')} ${period}`;
   };
@@ -200,7 +261,7 @@ export function calculateSunTimes(lat: number, lng: number, timezone: string, da
     sunrise: formatMinutesToTime(sunriseMinutesLocal),
     sunset: formatMinutesToTime(sunsetMinutesLocal),
     solarNoon: formatMinutesToTime(solarNoonMinutesLocal),
-    dayLength: `${dlHours}h ${dlMins}m`,
+    dayLength: formatDurationLocalized(dlHours, dlMins, locale),
     isDaylight,
     daylightPercent: Math.min(100, Math.max(0, daylightPercent))
   };
@@ -278,8 +339,36 @@ export function getTimeInTimezoneAt(
   });
   const hours24 = parseInt(hour24Formatter.format(targetTime), 10) % 24;
 
+  let localizedPeriod = period.toUpperCase();
+  if (!is24Hour && locale && locale !== 'en-US') {
+    try {
+      const dpParts = getCachedFormatter(locale, {
+        timeZone: timezone,
+        hour: 'numeric',
+        hour12: true
+      }).formatToParts(targetTime);
+      const dp = dpParts.find((p) => p.type === 'dayPeriod')?.value;
+      if (dp) {
+        localizedPeriod = /^[ap]m$/i.test(dp) ? dp.toUpperCase() : dp;
+      }
+    } catch {
+      // Keep fallback period
+    }
+  }
+
+  const localizedTimeString =
+    locale && locale !== 'en-US'
+      ? getCachedFormatter(locale, {
+          timeZone: timezone,
+          hour: is24Hour ? '2-digit' : 'numeric',
+          minute: '2-digit',
+          second: showSeconds ? '2-digit' : undefined,
+          hour12: !is24Hour
+        }).format(targetTime)
+      : timeFormatter.format(targetTime);
+
   return {
-    timeString: timeFormatter.format(targetTime),
+    timeString: localizedTimeString,
     timeDigits,
     hoursStr,
     minutesStr: minsStr,
@@ -289,7 +378,7 @@ export function getTimeInTimezoneAt(
     hours: hours24,
     minutes: parseInt(minsStr, 10),
     seconds: parseInt(secsStr, 10),
-    period: period.toUpperCase(),
+    period: localizedPeriod,
     rawDate: targetTime
   };
 }
@@ -321,8 +410,8 @@ export function getTimeDifference(cityA: City, cityB: City, locale: string = 'es
     en: 'Same time',
     fr: 'Même heure',
     zh: '同一时间',
-    hi: 'उसी समय',
-    ar: 'في نفس الوقت',
+    hi: 'एक ही समय',
+    ar: 'نفس التوقيت',
     bn: 'একই সময়',
     pt: 'Mesma hora',
     ru: 'То же время',
@@ -336,7 +425,7 @@ export function getTimeDifference(cityA: City, cityB: City, locale: string = 'es
     zh: '小时',
     hi: 'घंटा',
     ar: 'ساعة',
-    bn: 'ঘন্টা',
+    bn: 'ঘণ্টা',
     pt: 'hora',
     ru: 'час',
     ja: '時間'
@@ -349,7 +438,7 @@ export function getTimeDifference(cityA: City, cityB: City, locale: string = 'es
     zh: '小时',
     hi: 'घंटे',
     ar: 'ساعات',
-    bn: 'ঘন্টা',
+    bn: 'ঘণ্টা',
     pt: 'horas',
     ru: 'часов',
     ja: '時間'
@@ -357,10 +446,33 @@ export function getTimeDifference(cityA: City, cityB: City, locale: string = 'es
 
   const langCode = locale.split('-')[0];
   const sameTime = sameTimeDict[langCode] || sameTimeDict['en'];
-  const hourLabel =
-    Math.abs(diffHours) !== 1
-      ? hoursPluralDict[langCode] || hoursPluralDict['en']
-      : hoursDict[langCode] || hoursDict['en'];
+  const absHours = Math.abs(diffHours);
+
+  let hourLabel: string;
+  if (langCode === 'ru') {
+    if (!Number.isInteger(absHours)) {
+      hourLabel = 'ч.';
+    } else if (absHours % 10 === 1 && absHours % 100 !== 11) {
+      hourLabel = 'час';
+    } else if ([2, 3, 4].includes(absHours % 10) && ![12, 13, 14].includes(absHours % 100)) {
+      hourLabel = 'часа';
+    } else {
+      hourLabel = 'часов';
+    }
+  } else if (langCode === 'ar') {
+    if (absHours === 2) {
+      hourLabel = 'ساعتان';
+    } else if (absHours >= 3 && absHours <= 10 && Number.isInteger(absHours)) {
+      hourLabel = 'ساعات';
+    } else {
+      hourLabel = 'ساعة';
+    }
+  } else {
+    hourLabel =
+      absHours !== 1
+        ? hoursPluralDict[langCode] || hoursPluralDict['en']
+        : hoursDict[langCode] || hoursDict['en'];
+  }
 
   let formattedDiff = '';
   if (diffHours === 0) {
@@ -375,7 +487,11 @@ export function getTimeDifference(cityA: City, cityB: City, locale: string = 'es
 }
 
 // Find optimal meeting overlap between multiple cities
-export function findBestMeetingTime(cities: City[]): {
+export function findBestMeetingTime(
+  cities: City[],
+  locale: string = 'es',
+  translatedNames?: Record<string, string>
+): {
   startHourUTC: number;
   endHourUTC: number;
   bestLocalTimes: { city: City; cityName: string; localTime: string; isWithinWorkHours: boolean }[];
@@ -412,11 +528,12 @@ export function findBestMeetingTime(cities: City[]): {
     }
   }
 
+  const safeBestHour = bestHour >= 0 ? bestHour : 14;
   const bestDateUTC = new Date();
-  bestDateUTC.setUTCHours(bestHour, 0, 0, 0);
+  bestDateUTC.setUTCHours(safeBestHour, 0, 0, 0);
 
   const bestLocalTimes = cities.map((city) => {
-    const localTimeFormatted = getCachedFormatter('en-US', {
+    const localTimeFormatted = getCachedFormatter(locale || 'en-US', {
       timeZone: city.timezone,
       hour: 'numeric',
       minute: '2-digit',
@@ -435,15 +552,15 @@ export function findBestMeetingTime(cities: City[]): {
 
     return {
       city,
-      cityName: city.name,
+      cityName: translatedNames?.[city.id] || city.name,
       localTime: localTimeFormatted,
       isWithinWorkHours: localH >= 9 && localH <= 17
     };
   });
 
   return {
-    startHourUTC: bestHour,
-    endHourUTC: (bestHour + 1) % 24,
+    startHourUTC: safeBestHour,
+    endHourUTC: (safeBestHour + 1) % 24,
     bestLocalTimes,
     found: maxScore > 0
   };

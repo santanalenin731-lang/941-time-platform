@@ -4,6 +4,7 @@ import { City, CITIES_DATABASE } from '../data/cities';
 import { getTimeInTimezoneAt, getTimeDifference, getBusinessStatus } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import { ToolGuide } from './ToolGuide';
 
 interface WorldClockProps {
@@ -29,8 +30,8 @@ export const WorldClock: React.FC<WorldClockProps> = ({
   is24Hour,
   showSeconds
 }) => {
-  const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const { t, language, languageInfo } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).worldClock;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -48,7 +49,7 @@ export const WorldClock: React.FC<WorldClockProps> = ({
         margin: '0 auto',
         padding: '2.25rem 1.25rem 4rem'
       }}
-      aria-label={isEn ? 'World Clock' : 'Reloj Mundial'}
+      aria-label={t.worldClock.title}
     >
       <div
         style={{
@@ -71,19 +72,17 @@ export const WorldClock: React.FC<WorldClockProps> = ({
               marginBottom: '0.25rem'
             }}
           >
-            {isEn ? 'World Clock' : 'Reloj Mundial'}
+            {t.worldClock.title}
           </h1>
           <p style={{ fontSize: '0.925rem', color: 'var(--ink-secondary)' }}>
-            {isEn
-              ? `Comparing against ${getTranslatedCity(primaryCity, language)}`
-              : `Comparando con ${getTranslatedCity(primaryCity, language)}`}
+            {ui.comparingAgainst(getTranslatedCity(primaryCity, language))}
           </p>
         </div>
 
         {worldClockCities.length < 10 && (
           <button type="button" className="btn-primary" onClick={onRequestAddCity}>
             <Plus size={15} aria-hidden="true" />
-            <span>{isEn ? 'Add city' : 'Añadir ciudad'}</span>
+            <span>{ui.addCity}</span>
           </button>
         )}
       </div>
@@ -146,8 +145,8 @@ export const WorldClock: React.FC<WorldClockProps> = ({
                     className="btn-icon"
                     style={{ width: 32, height: 32 }}
                     onClick={() => onSelectCity(city, 'world_clock_focus')}
-                    aria-label={`${isEn ? 'Focus' : 'Ver'} ${getTranslatedCity(city, language)}`}
-                    title={isEn ? 'Set as primary clock' : 'Ver como reloj principal'}
+                    aria-label={ui.focusCityAria(getTranslatedCity(city, language))}
+                    title={ui.setPrimaryClockTitle}
                   >
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
@@ -156,7 +155,7 @@ export const WorldClock: React.FC<WorldClockProps> = ({
                     className="btn-icon"
                     style={{ width: 32, height: 32 }}
                     onClick={() => onRemoveCity(city.id)}
-                    aria-label={`${isEn ? 'Remove' : 'Quitar'} ${getTranslatedCity(city, language)}`}
+                    aria-label={ui.removeCityAria(getTranslatedCity(city, language))}
                   >
                     <X size={15} aria-hidden="true" />
                   </button>
@@ -215,7 +214,7 @@ export const WorldClock: React.FC<WorldClockProps> = ({
       {suggestions.length > 0 && worldClockCities.length < 10 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginRight: '0.25rem' }}>
-            {isEn ? 'Quick add:' : 'Añadir rápido:'}
+            {t.worldClock.quickSuggestions}
           </span>
           {suggestions.map((c) => (
             <button

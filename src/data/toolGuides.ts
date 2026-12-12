@@ -43,132 +43,132 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
   'tz-map': {
     es: g(
       'Sobre el Mapa de Husos Horarios',
-      'Este mapa plano divide la Tierra en 24 franjas horarias teóricas de 15° de longitud (desde UTC-12 hasta UTC+12) y superpone la curva solar real de día y noche.',
+      'Este mapa interactivo proyecta las fronteras reales de los husos horarios políticos del mundo (incluyendo zonas nacionales unificadas como China en UTC+8 y desfases fraccionarios como India en UTC+5:30) sobre la curva solar día/noche en vivo.',
       [
-        'Pasa el cursor o toca cualquier columna para ver al instante su hora atómica y las ciudades en ese huso.',
+        'Pasa el cursor o toca cualquier país o territorio para resaltar su zona horaria política real (por ejemplo, toda China se ilumina de forma continua en UTC+8).',
         'Activa o desactiva la capa solar para visualizar qué regiones están de día, en crepúsculo o de noche.',
-        'Haz clic en cualquier tarjeta de ciudad para abrir su reloj principal y su ficha astronómica.'
+        'Pasa el cursor por los puntos de ciudad o haz clic en cualquier tarjeta inferior para abrir su reloj principal.'
       ],
       [
-        { q: '¿Por qué algunos países no siguen la línea recta del huso?', a: 'Las fronteras horarias son decisiones políticas y económicas; muchos países ajustan su hora oficial para mantener un mismo horario nacional o alinearse con socios comerciales.' },
-        { q: '¿Existen husos de media hora?', a: 'Sí. Regiones como India (UTC+5:30), Terranova (UTC-3:30) o Nepal (UTC+5:45) usan desfases fraccionarios que mostramos en las tarjetas de cada ciudad.' }
+        { q: '¿Por qué toda China comparte el mismo huso horario (UTC+8)?', a: 'Aunque geográficamente abarca cinco meridianos, China adoptó oficialmente un único horario nacional (hora estándar de Pekín, UTC+8) en todo su territorio.' },
+        { q: '¿Existen husos de media hora o 45 minutos?', a: 'Sí. Países como India (UTC+5:30), Irán (UTC+3:30), Nepal (UTC+5:45) o Terranova (UTC-3:30) aparecen resaltados directamente en el mapa con su hora exacta.' }
       ]
     ),
     en: g(
       'About the World Time Zone Map',
-      'This flat projection divides Earth into 24 standard 15° longitude bands (UTC-12 to UTC+12) overlaid with the live solar day and night curve.',
+      'This interactive map renders real-world political time zone borders (including unified nationwide zones like China on UTC+8 and fractional offsets like India on UTC+5:30) overlaid with the live solar day and night curve.',
       [
-        'Hover or tap any vertical band or ruler cell to see its live atomic time and matching cities.',
+        'Hover or tap any country or region to highlight its actual political time zone (hovering anywhere in China highlights the entire country on UTC+8).',
         'Toggle the Solar Day/Night layer to see which regions are in daylight, twilight, or night.',
-        'Click any city card below the map to open its primary clock and solar telemetry.'
+        'Hover over city markers for live local times or click any city card below to open its primary clock.'
       ],
       [
-        { q: 'Why do real time zones bend around borders?', a: 'Time zones follow political and economic borders rather than strict 15° meridians so countries can keep a unified business day.' },
-        { q: 'Why do some cities show half-hour offsets?', a: 'Regions such as India (UTC+5:30), Newfoundland (UTC-3:30), and Nepal (UTC+5:45) use 30- or 45-minute offsets, shown on each city card.' }
+        { q: 'Why does all of China share one single time zone (UTC+8)?', a: 'Even though China spans five geographic meridians from east to west, it officially uses a single nationwide standard time (Beijing Time, UTC+8) across the entire country.' },
+        { q: 'Does the map support half-hour and 45-minute offsets?', a: 'Yes. Regions such as India (UTC+5:30), Iran (UTC+3:30), Nepal (UTC+5:45), and Central Australia (UTC+9:30) highlight directly with their exact offset and live clock.' }
       ]
     ),
     pt: g(
       'Sobre o Mapa de Fusos Horários',
-      'Esta projeção plana divide a Terra em 24 faixas padrão de 15° de longitude (UTC-12 a UTC+12) com a curva solar de dia e noite em tempo real.',
+      'Este mapa interativo exibe as fronteiras reais dos fusos horários políticos do mundo (incluindo zonas unificadas como a China em UTC+8 e frações como a Índia em UTC+5:30) com a curva solar dia/noite em tempo real.',
       [
-        'Passe o cursor ou toque em qualquer faixa para ver a hora atômica exata e as cidades correspondentes.',
+        'Passe o cursor ou toque em qualquer país ou região para destacar seu fuso real (toda a China se ilumina em UTC+8).',
         'Ative ou desative a camada solar para identificar regiões em luz do dia, crepúsculo ou noite.',
-        'Clique em qualquer cidade abaixo do mapa para abrir seu relógio principal.'
+        'Passe o cursor sobre as cidades no mapa ou clique nos cartões abaixo para abrir o relógio principal.'
       ],
       [
-        { q: 'Por que os fusos reais não seguem linhas retas?', a: 'Os limites de fuso seguem fronteiras políticas e econômicas para manter um horário unificado dentro de cada país.' },
-        { q: 'Existem fusos com meia hora?', a: 'Sim. Lugares como Índia (UTC+5:30) e Terra Nova (UTC-3:30) adotam deslocamentos fracionários exibidos nos cartões.' }
+        { q: 'Por que toda a China usa o mesmo fuso horário (UTC+8)?', a: 'Embora abranja cinco meridianos geográficos, a China adota oficialmente um único horário nacional (Horário de Pequim, UTC+8) em todo o seu território.' },
+        { q: 'O mapa inclui fusos de meia hora ou 45 minutos?', a: 'Sim. Lugares como Índia (UTC+5:30), Irã (UTC+3:30) e Nepal (UTC+5:45) são destacados diretamente no mapa com sua hora exata.' }
       ]
     ),
     fr: g(
       'À propos de la Carte des Fuseaux Horaires',
-      'Cette projection plane divise la Terre en 24 bandes standard de 15° de longitude (UTC-12 à UTC+12) avec la courbe solaire jour/nuit en direct.',
+      'Cette carte interactive affiche les véritables frontières politiques des fuseaux horaires (dont les zones nationales unifiées comme la Chine à UTC+8 et les décalages fractionnaires comme l’Inde à UTC+5:30) avec la courbe solaire jour/nuit en direct.',
       [
-        'Survolez ou touchez une bande pour afficher son heure atomique et les villes associées.',
+        'Survolez ou touchez un pays ou une région pour illuminer son fuseau officiel réel (toute la Chine s’affiche en UTC+8).',
         'Activez ou masquez la couche solaire pour voir les zones éclairées ou dans la nuit.',
-        'Cliquez sur une ville sous la carte pour ouvrir son horloge principale.'
+        'Survolez les villes sur la carte ou cliquez sur une carte ci-dessous pour ouvrir son horloge principale.'
       ],
       [
-        { q: 'Pourquoi les fuseaux réels suivent-ils les frontières ?', a: 'Les fuseaux officiels s’adaptent aux frontières politiques et économiques afin de conserver une heure commune nationale.' },
-        { q: 'Existe-t-il des décalages de 30 ou 45 minutes ?', a: 'Oui, comme en Inde (UTC+5:30) ou au Népal (UTC+5:45) ; l’écart exact apparaît sur chaque carte de ville.' }
+        { q: 'Pourquoi toute la Chine utilise-t-elle un seul fuseau horaire (UTC+8) ?', a: 'Bien qu’elle s’étende sur cinq méridiens géographiques, la Chine applique officiellement une heure nationale unique (UTC+8) sur l’ensemble de son territoire.' },
+        { q: 'La carte gère-t-elle les décalages de 30 ou 45 minutes ?', a: 'Oui, l’Inde (UTC+5:30), l’Iran (UTC+3:30) ou le Népal (UTC+5:45) s’affichent directement sur la carte avec leur heure exacte.' }
       ]
     ),
     ru: g(
       'О карте часовых поясов',
-      'Плоская проекция делит Землю на 24 стандартных пояса по 15° долготы (от UTC-12 до UTC+12) с живой кривой солнечного дня и ночи.',
+      'Интерактивная карта показывает реальные политические границы часовых поясов мира (включая единый пояс Китая UTC+8 и дробные смещения вроде Индии UTC+5:30) с живой линией дня и ночи.',
       [
-        'Наведите курсор или нажмите на любую полосу, чтобы увидеть атомное время и города этого пояса.',
+        'Наведите курсор или нажмите на страну, чтобы подсветить её реальный пояс (весь Китай целиком выделяется как UTC+8).',
         'Включайте и отключайте слой дня и ночи для оценки освещённости регионов.',
-        'Нажмите на карточку города ниже, чтобы открыть его основные часы.'
+        'Наведите на точку города для мгновенной подсказки или откройте карточку города ниже.'
       ],
       [
-        { q: 'Почему реальные пояса не идут по прямой?', a: 'Официальные границы поясов учитывают государственные и экономические границы для удобства работы внутри страны.' },
-        { q: 'Бывают ли получасовые пояса?', a: 'Да, например в Индии (UTC+5:30) и Непале (UTC+5:45); точное смещение указано на карточке города.' }
+        { q: 'Почему весь Китай живёт в одном часовом поясе (UTC+8)?', a: 'Несмотря на то что территория Китая охватывает пять географических меридианов, в стране официально действует единое пекинское время (UTC+8).' },
+        { q: 'Поддерживаются ли получасовые пояса?', a: 'Да, Индия (UTC+5:30), Иран (UTC+3:30) и Непал (UTC+5:45) подсвечиваются на карте со своим точным смещением.' }
       ]
     ),
     zh: g(
       '关于世界时区地图',
-      '本平面地图将地球划分为 24 个标准经度时区（UTC-12 至 UTC+12），并实时叠加太阳昼夜分界线。',
+      '本交互式地图按真实国际行政边界绘制全球时区（包括横跨五个经度带但全国统一的东八区 UTC+8 中国时间，以及印度 UTC+5:30 等半小时时区），并实时叠加太阳昼夜分界线。',
       [
-        '悬停或轻触任意时区带，即可查看该区域的原子参考时间与主要城市。',
+        '悬停或轻触任意国家或地区即可高亮显示其真实标准时区（悬停中国任意地区都会整片高亮东八区）。',
         '可随时切换太阳昼夜图层，直观分辨白天、黄昏与夜晚区域。',
-        '点击下方城市卡片即可跳转查看该城市的完整主时钟。'
+        '悬停地图城市圆点可实时预览当地时间，点击下方卡片可打开主时钟。'
       ],
       [
-        { q: '为什么实际时区边界不是笔直的？', a: '各国会根据行政边界和经济往来调整官方时区，以保持国内统一的作息时间。' },
-        { q: '存在半小时时区吗？', a: '是的，例如印度（UTC+5:30）和尼泊尔（UTC+5:45），城市卡片上会显示精确偏移量。' }
+        { q: '为什么中国全境都使用同一时区（UTC+8）？', a: '尽管中国东西跨度跨越五个地理经度时区，但全国统一采用东八区北京时间（UTC+8）作为标准时间。' },
+        { q: '地图支持半小时或 45 分钟时区吗？', a: '支持。印度（UTC+5:30）、伊朗（UTC+3:30）和尼泊尔（UTC+5:45）等都会直接按实际偏移量高亮并显示准确时间。' }
       ]
     ),
     ja: g(
       '世界タイムゾーンマップについて',
-      'この平面地図は地球を24の標準経度帯（UTC-12〜UTC+12）に分け、リアルタイムの太陽の昼夜境界線を重ねて表示します。',
+      'このインタラクティブ地図は実際の政治的タイムゾーン境界（東西5経度帯にわたり全国統一の中国 UTC+8 や、インド UTC+5:30 などの30分・45分単位の時差を含む）とリアルタイムの昼夜境界線を表示します。',
       [
-        '帯にカーソルを合わせるかタップすると、正確な原子時刻と該当都市が表示されます。',
+        '国や地域にカーソルを合わせるかタップすると、実際の公式タイムゾーンがハイライトされます（中国全土が UTC+8 として一体表示されます）。',
         '昼夜レイヤーを切り替えて、各地の昼・薄明・夜をひと目で確認できます。',
-        '下の都市カードをクリックすると、その都市のメイン時計へ移動します。'
+        '都市の点にカーソルを合わせると現地時刻が浮かび上がり、下のカードから詳細時計を開けます。'
       ],
       [
-        { q: 'なぜ実際のタイムゾーンは直線ではないのですか？', a: '国境や経済圏に合わせて政治的に定められるため、経度線からずれる地域が多くあります。' },
-        { q: '30分や45分単位の時差はありますか？', a: 'はい。インド（UTC+5:30）やネパール（UTC+5:45）などがあり、都市カードに正確な時差を表示しています。' }
+        { q: 'なぜ中国全土が単一のタイムゾーン（UTC+8）なのですか？', a: '中国は地理的には5つの経度帯にまたがっていますが、国内で単一の標準時（北京時間・UTC+8）を公式に採用しています。' },
+        { q: '30分や45分単位の時差も地図上で確認できますか？', a: 'はい。インド（UTC+5:30）、イラン（UTC+3:30）、ネパール（UTC+5:45）なども地図上でそのまま選択して正確な時刻を確認できます。' }
       ]
     ),
     ar: g(
       'حول خريطة المناطق الزمنية',
-      'تقسّم هذه الخريطة المسطحة الأرض إلى 24 نطاقًا قياسيًا بعرض 15° طوليًا (من UTC-12 إلى UTC+12) مع منحنى الليل والنهار الشمسي المباشر.',
+      'تعرض هذه الخريطة التفاعلية الحدود السياسية الفعلية للمناطق الزمنية حول العالم (بما في ذلك المناطق الموحدة مثل الصين على UTC+8 والفروق الكسرية مثل الهند على UTC+5:30) مع منحنى الليل والنهار الشمسي المباشر.',
       [
-        'مرّر المؤشر أو المس أي نطاق عمودي لعرض التوقيت الذري والمدن الواقعة ضمنه.',
+        'مرّر المؤشر أو المس أي دولة لتظليل منطقتها الزمنية الفعلية (تُضاء الصين بأكملها كمنطقة واحدة على UTC+8).',
         'فعّل أو عطّل طبقة الليل والنهار لمعرفة المناطق المضاءة حاليًا.',
-        'اضغط على أي بطاقة مدينة أسفل الخريطة لفتح ساعتها الرئيسية.'
+        'مرّر المؤشر فوق نقاط المدن لمعاينة الوقت أو اضغط على أي بطاقة أدناه لفتح ساعتها الرئيسية.'
       ],
       [
-        { q: 'لماذا تنحني حدود المناطق الزمنية الفعلية؟', a: 'تتبع المناطق الزمنية الرسمية الحدود السياسية والاقتصادية للحفاظ على توقيت موحد داخل كل دولة.' },
-        { q: 'هل توجد مناطق زمنية بفارق نصف ساعة؟', a: 'نعم، مثل الهند (UTC+5:30) ونيبال (UTC+5:45)، وتظهر الفروق الدقيقة في بطاقة كل مدينة.' }
+        { q: 'لماذا تستخدم الصين بأكملها منطقة زمنية واحدة (UTC+8)؟', a: 'رغم امتداد الصين عبر خمسة خطوط طول جغرافية، تعتمد الدولة رسميًا توقيتًا وطنيًا موحدًا (توقيت بكين UTC+8) في جميع أرجائها.' },
+        { q: 'هل تدعم الخريطة مناطق نصف الساعة أو 45 دقيقة؟', a: 'نعم، تُبرز الخريطة دولًا مثل الهند (UTC+5:30) وإيران (UTC+3:30) ونيبال (UTC+5:45) بفارقها الدقيق مباشرة.' }
       ]
     ),
     hi: g(
       'विश्व समय क्षेत्र मानचित्र के बारे में',
-      'यह सपाट मानचित्र पृथ्वी को 24 मानक 15° देशांतर क्षेत्रों (UTC-12 से UTC+12) में बाँटता है और लाइव सौर दिन-रात वक्र दिखाता है।',
+      'यह इंटरैक्टिव मानचित्र दुनिया के वास्तविक राजनीतिक समय क्षेत्रों (जैसे पूरे चीन के लिए एकसमान UTC+8 और भारत के लिए UTC+5:30) को लाइव सौर दिन-रात वक्र के साथ दिखाता है।',
       [
-        'किसी भी पट्टी पर होवर या टैप करके उसका सटीक परमाणु समय और शहर देखें।',
+        'किसी भी देश या क्षेत्र पर होवर या टैप करके उसका वास्तविक समय क्षेत्र देखें (चीन में कहीं भी होवर करने पर पूरा चीन UTC+8 के रूप में हाइलाइट होता है)।',
         'दिन और रात के क्षेत्र देखने के लिए सौर परत को चालू या बंद करें।',
-        'मुख्य घड़ी खोलने के लिए नीचे किसी भी शहर के कार्ड पर क्लिक करें।'
+        'शहर बिंदुओं पर होवर करके स्थानीय समय देखें या मुख्य घड़ी खोलने के लिए नीचे कार्ड पर क्लिक करें।'
       ],
       [
-        { q: 'वास्तविक समय क्षेत्र सीधी रेखा में क्यों नहीं होते?', a: 'देश अपने प्रशासनिक और व्यापारिक कामकाज को एकरूप रखने के लिए राजनीतिक सीमाओं के अनुसार समय क्षेत्र तय करते हैं।' },
-        { q: 'क्या आधे घंटे के समय क्षेत्र भी होते हैं?', a: 'हाँ, जैसे भारत (UTC+5:30) और नेपाल (UTC+5:45); सटीक अंतर हर शहर के कार्ड पर दिखता है।' }
+        { q: 'पूरा चीन एक ही समय क्षेत्र (UTC+8) का उपयोग क्यों करता है?', a: 'भौगोलिक रूप से पाँच देशांतर क्षेत्रों में फैले होने के बावजूद, चीन पूरे देश में आधिकारिक तौर पर एक ही मानक समय (UTC+8) का उपयोग करता है।' },
+        { q: 'क्या मानचित्र आधे या 45 मिनट के समय क्षेत्र भी दिखाता है?', a: 'हाँ, भारत (UTC+5:30), ईरान (UTC+3:30) और नेपाल (UTC+5:45) मानचित्र पर सीधे अपने सटीक अंतर के साथ हाइलाइट होते हैं।' }
       ]
     ),
     bn: g(
       'বিশ্ব সময় অঞ্চল মানচিত্র সম্পর্কে',
-      'এই সমতল মানচিত্রটি পৃথিবীকে ২৪টি ১৫° দ্রাঘিমাংশের সময় অঞ্চলে (UTC-12 থেকে UTC+12) ভাগ করে এবং সরাসরি দিন ও রাতের সৌর রেখা দেখায়।',
+      'এই ইন্টারঅ্যাক্টিভ মানচিত্রটি বিশ্বের প্রকৃত রাজনৈতিক সময় অঞ্চলের সীমা (যেমন পুরো চীনের একক UTC+8 অঞ্চল এবং ভারতের UTC+5:30) ও সরাসরি সৌর দিন-রাতের রেখা প্রদর্শন করে।',
       [
-        'যেকোনো উল্লম্ব ব্যান্ডে হোভার বা ট্যাপ করে তার পারমাণবিক সময় এবং শহরগুলো দেখুন।',
+        'যেকোনো দেশ বা অঞ্চলে হোভার বা ট্যাপ করে তার প্রকৃত সময় অঞ্চল হাইলাইট করুন (চীনের যেকোনো স্থানে হোভার করলে পুরো চীন UTC+8 হিসেবে আলোকিত হয়)।',
         'কোথায় দিন বা রাত তা দেখতে সৌর স্তরটি চালু বা বন্ধ করুন।',
-        'মূল ঘড়ি খুলতে নিচের যেকোনো শহরের কার্ডে ক্লিক করুন।'
+        'শহরের বিন্দুতে হোভার করে লাইভ সময় দেখুন বা মূল ঘড়ি খুলতে নিচের কার্ডে ক্লিক করুন।'
       ],
       [
-        { q: 'বাস্তব সময় অঞ্চলের সীমা সোজা নয় কেন?', a: 'দেশের ভেতরে অভিন্ন সময় বজায় রাখতে রাজনৈতিক ও অর্থনৈতিক সীমানা অনুযায়ী সময় অঞ্চল নির্ধারিত হয়।' },
-        { q: 'আধা ঘণ্টার সময় অঞ্চল কি আছে?', a: 'হ্যাঁ, যেমন ভারত (UTC+5:30) ও নেপাল (UTC+5:45); প্রতিটি শহরের কার্ডে সঠিক পার্থক্য দেখানো হয়।' }
+        { q: 'পুরো চীন কেন একই সময় অঞ্চল (UTC+8) ব্যবহার করে?', a: 'ভৌগোলিকভাবে পাঁচটি দ্রাঘিমাংশীয় অঞ্চলে বিস্তৃত হলেও চীন আনুষ্ঠানিকভাবে সারা দেশে একটি একক মান সময় (বেইজিং সময়, UTC+8) অনুসরণ করে।' },
+        { q: 'মানচিত্রে কি আধা ঘণ্টা বা ৪৫ মিনিটের সময় অঞ্চল দেখা যায়?', a: 'হ্যাঁ, ভারত (UTC+5:30), ইরান (UTC+3:30) এবং নেপাল (UTC+5:45) মানচিত্রে তাদের সঠিক পার্থক্যসহ সরাসরি হাইলাইট হয়।' }
       ]
     )
   },
@@ -183,7 +183,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: '¿Los relojes se actualizan con el cambio de hora (DST)?', a: 'Sí. Usamos la base oficial IANA para aplicar cada cambio estacional de forma automática.' },
-        { q: '¿La hora está sincronizada?', a: 'Sí, utiliza el mismo motor horario calibrado por red que el reloj principal de 9:41 AM.' }
+        { q: '¿La hora está sincronizada?', a: 'Sí, utiliza el mismo motor horario calibrado por red que el reloj principal de Time 941.' }
       ]
     ),
     en: g(
@@ -196,7 +196,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'Do clocks adjust automatically for DST?', a: 'Yes. Every city uses official IANA time zone rules so seasonal shifts apply automatically.' },
-        { q: 'Are these clocks synchronized?', a: 'Yes, they share the same network-calibrated time engine as the main 9:41 AM clock.' }
+        { q: 'Are these clocks synchronized?', a: 'Yes, they share the same network-calibrated time engine as the main Time 941 clock.' }
       ]
     ),
     pt: g(
@@ -222,7 +222,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'L’heure d’été est-elle gérée automatiquement ?', a: 'Oui, chaque ville s’appuie sur la base officielle IANA.' },
-        { q: 'Les horloges sont-elles synchronisées ?', a: 'Oui, elles partagent le moteur calibré par réseau de 9:41 AM.' }
+        { q: 'Les horloges sont-elles synchronisées ?', a: 'Oui, elles partagent le moteur calibré par réseau de Time 941.' }
       ]
     ),
     ru: g(
@@ -261,7 +261,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'サマータイムは自動反映されますか？', a: 'はい、公式 IANA タイムゾーン定義に従って自動更新されます。' },
-        { q: '時刻は同期されていますか？', a: 'はい、9:41 AM のメイン時計と同じ補正エンジンを使用しています。' }
+        { q: '時刻は同期されていますか？', a: 'はい、Time 941 のメイン時計と同じ補正エンジンを使用しています。' }
       ]
     ),
     ar: g(
@@ -270,7 +270,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       [
         'ثبّت مدنك المفضلة لمراقبتها جنبًا إلى جنب دون إعادة البحث.',
         'اعرف فورًا أين يسود النهار أو الليل أو أوقات الدوام.',
-        'تتحدث جميع الساعات تلقائيًا مع التوقيت الصيفي.'
+        'تُحدَّث جميع الساعات تلقائيًا مع التوقيت الصيفي.'
       ],
       [
         { q: 'هل يتغير الوقت تلقائيًا مع التوقيت الصيفي؟', a: 'نعم، تعتمد كل مدينة على قواعد IANA الرسمية.' },
@@ -287,7 +287,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'क्या DST अपने आप लागू होता है?', a: 'हाँ, हर शहर आधिकारिक IANA समय क्षेत्र नियमों का पालन करता है।' },
-        { q: 'क्या ये घड़ियाँ सिंक हैं?', a: 'हाँ, ये मुख्य 9:41 AM घड़ी के समान नेटवर्क-कैलिब्रेटेड इंजन का उपयोग करती हैं।' }
+        { q: 'क्या ये घड़ियाँ सिंक हैं?', a: 'हाँ, ये मुख्य Time 941 घड़ी के समान नेटवर्क-कैलिब्रेटेड इंजन का उपयोग करती हैं।' }
       ]
     ),
     bn: g(
@@ -300,7 +300,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'DST কি স্বয়ংক্রিয়ভাবে আপডেট হয়?', a: 'হ্যাঁ, প্রতিটি শহর অফিসিয়াল IANA নিয়ম মেনে চলে।' },
-        { q: 'ঘড়িগুলো কি সিঙ্ক করা?', a: 'হ্যাঁ, মূল 9:41 AM ঘড়ির একই নেটওয়ার্ক-ক্যালিব্রেটেড ইঞ্জিন ব্যবহার করে।' }
+        { q: 'ঘড়িগুলো কি সিঙ্ক করা?', a: 'হ্যাঁ, মূল Time 941 ঘড়ির একই নেটওয়ার্ক-ক্যালিব্রেটেড ইঞ্জিন ব্যবহার করে।' }
       ]
     )
   },
@@ -687,7 +687,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ]
     ),
     bn: g(
-      'শহর-টু-শহর সময়ের পার্থক্য সম্পর্কে',
+      'দুটি শহরের সময়ের পার্থক্য সম্পর্কে',
       'যেকোনো দুটি শহরের সঠিক সময়ের পার্থক্য, ভৌগোলিক দূরত্ব, আনুমানিক ফ্লাইট সময় এবং ২৪ ঘণ্টার তুলনা টেবিল দেখুন।',
       [
         'উভয় দিকের পার্থক্য দেখতে এক ক্লিকে শহর দুটি অদলবদল করুন।',
@@ -975,7 +975,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: '¿Qué incluye el conteo de días hábiles?', a: 'Excluye los días de fin de semana seleccionados y los feriados nacionales del país elegido.' },
-        { q: '¿Puedo incluir el día final en la duración?', a: 'Sí, el selector permite contar tanto intervalos estrictos como inclusive el último día.' }
+        { q: '¿Puedo incluir el día final en la duración?', a: 'Sí, el selector permite contar tanto intervalos estrictos como incluir el último día.' }
       ]
     ),
     en: g(
@@ -1048,7 +1048,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       '2つの日付間の日数計算、日数の加減算、さらに週末と祝日を除いた営業日数の算出を行えます。',
       [
         '+15 / +30 / +60 / +90 日のプリセットで期限計算を素早く行えます。',
-        '国を選択すると営業日計算で各国の公休が自動除外されます。',
+        '国を選択すると営業日計算で各国の祝日が自動除外されます。',
         '計算結果の日付を .ics 形式でカレンダーへ保存できます。'
       ],
       [
@@ -1211,7 +1211,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'ISO सप्ताह संख्या क्या है?', a: 'अंतरराष्ट्रीय मानक जिसमें सप्ताह सोमवार से शुरू होता है।' },
-        { q: 'क्या बदलती तिथियों वाले त्योहार शामिल हैं?', a: 'हाँ, हर वर्ष के अनुसार चल अवकाश स्वतः गिने जाते हैं।' }
+        { q: 'क्या बदलती तिथियों वाले त्योहार शामिल हैं?', a: 'हाँ, हर वर्ष के अनुसार परिवर्तनशील अवकाश स्वतः गिने जाते हैं।' }
       ]
     ),
     bn: g(
@@ -1224,7 +1224,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'ISO সপ্তাহ সংখ্যা কী?', a: 'আন্তর্জাতিক মান যেখানে সপ্তাহ সোমবার থেকে শুরু হয়।' },
-        { q: 'পরিবর্তনশীল ছুটি কি অন্তর্ভুক্ত?', a: 'হ্যাঁ, প্রতি বছর অনুযায়ী চলমান ছুটি স্বয়ংক্রিয়ভাবে হিসাব হয়।' }
+        { q: 'পরিবর্তনশীল তারিখের ছুটি কি অন্তর্ভুক্ত?', a: 'হ্যাঁ, প্রতি বছর অনুযায়ী পরিবর্তনশীল ছুটির দিনগুলো স্বয়ংক্রিয়ভাবে হিসাব হয়।' }
       ]
     )
   },
@@ -1581,7 +1581,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: '画面を切り替えても計測は続きますか？', a: 'はい、開始時刻を基準に正確な経過時間を維持します。' },
-        { q: '数字が左右に揺れないのはなぜですか？', a: '等幅の tabular-nums フォントを使用しているためです。' }
+        { q: '数字が左右に揺れないのはなぜですか？', a: '等幅の数字フォントを使用しているためです。' }
       ]
     ),
     ar: g(
@@ -1606,8 +1606,8 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
         'डेस्कटॉप और मोबाइल दोनों पर स्पष्ट पठनीयता।'
       ],
       [
-        { q: 'क्या व्यू बदलने पर भी यह चलती रहती है?', a: 'हाँ, यह वास्तविक स्टार्ट टाइमस्टैम्प से समय गिनती है।' },
-        { q: 'अंक हिलते क्यों नहीं हैं?', a: 'फिक्स्ड-चौड़ाई वाले टेबुलर अंक स्थिर रहते हैं।' }
+        { q: 'क्या टैब या स्क्रीन बदलने पर भी यह चलती रहती है?', a: 'हाँ, यह प्रारंभ के वास्तविक समय के आधार पर गिनती जारी रखती है।' },
+        { q: 'गिनती के दौरान अंक हिलते क्यों नहीं हैं?', a: 'समान चौड़ाई वाले अंकों के उपयोग से हर अंक अपनी जगह पर स्थिर रहता है।' }
       ]
     ),
     bn: g(
@@ -1619,7 +1619,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
         'মোবাইল ও ডেস্কটপে স্পষ্টভাবে পড়ার উপযোগী।'
       ],
       [
-        { q: 'পেজ পরিবর্তন করলে কি গণনা চলতে থাকে?', a: 'হ্যাঁ, শুরুর সঠিক সময় থেকে হিসাব রাখা হয়।' },
+        { q: 'ট্যাব পরিবর্তন করলে কি গণনা চলতে থাকে?', a: 'হ্যাঁ, শুরুর সঠিক সময় থেকে হিসাব রাখা হয়।' },
         { q: 'সংখ্যা নড়ে না কেন?', a: 'স্থির-প্রস্থের ট্যাবুলার ডিজিট ব্যবহারের কারণে।' }
       ]
     )
@@ -1738,7 +1738,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
         'शून्य पर पहुँचने पर स्पष्ट अलर्ट ध्वनि बजती है।'
       ],
       [
-        { q: 'क्या यह पोमोडोरो सत्रों के लिए उपयोगी है?', a: 'हाँ, 25 मिनट का प्रीसेट फोकस ब्लॉक के लिए उपयुक्त है।' },
+        { q: 'क्या यह पोमोडोरो सत्रों के लिए उपयोगी है?', a: 'हाँ, 25 मिनट का विकल्प एकाग्रता सत्रों के लिए आदर्श है।' },
         { q: 'क्या टैब बदलने पर यह रुक जाता है?', a: 'नहीं, यह सटीक लक्ष्य समय के अनुसार चलता रहता है।' }
       ]
     ),
@@ -1752,7 +1752,7 @@ export const TOOL_GUIDES: Record<ToolGuideId, LocalizedGuide> = {
       ],
       [
         { q: 'এটি কি পোমোডোরো সেশনের জন্য উপযোগী?', a: 'হ্যাঁ, ২৫ মিনিটের প্রিসেট মনোযোগের জন্য আদর্শ।' },
-        { q: 'ভিউ বদলালে কি এটি থেমে যায়?', a: 'না, এটি সঠিক লক্ষ্য সময় অনুযায়ী চলতে থাকে।' }
+        { q: 'অন্য ট্যাবে গেলে কি এটি থেমে যায়?', a: 'না, এটি নির্ধারিত শেষ সময় ধরে সঠিকভাবে চলতে থাকে।' }
       ]
     )
   },

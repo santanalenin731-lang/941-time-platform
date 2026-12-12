@@ -20,7 +20,9 @@ import {
   CalendarDays,
   Calendar,
   Cake,
-  Sunrise
+  Sunrise,
+  FileText,
+  Mail
 } from 'lucide-react';
 import { TabType } from '../App';
 import { City } from '../data/cities';
@@ -28,6 +30,7 @@ import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { formatTimerCompact } from '../lib/useTimeTools';
 import { useLanguage, SUPPORTED_LANGUAGES, getTranslatedCity } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface HeaderProps {
   city: City;
@@ -57,6 +60,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeAlarmCount = 0
 }) => {
   const { t, language, setLanguage, languageInfo } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).header;
   const nowTs = useClock();
   const [isScrolled, setIsScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<'none' | 'tools' | 'lang' | 'mobile'>('none');
@@ -121,11 +125,12 @@ export const Header: React.FC<HeaderProps> = ({
             if (onLogoClick) onLogoClick();
             else setActiveTab('home');
           }}
-          aria-label="9:41 AM — Ir al inicio"
+          aria-label={ui.brandHomeAria}
         >
+          <span className="brand-time-prefix">Time</span>
           <img
             src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-            alt="9:41 AM"
+            alt="Time 941"
             className="brand-logo-img"
             width={38}
             height={38}
@@ -145,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         {/* Primary Navigation — Visible 1-click access */}
-        <nav className="header-nav-desktop" aria-label="Navegación principal">
+        <nav className="header-nav-desktop" aria-label={ui.mainNavAria}>
           <div className="segmented-control">
             <button
               type="button"
@@ -191,30 +196,30 @@ export const Header: React.FC<HeaderProps> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.35rem 0.65rem' }}>
                     <div>
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
-                        {language === 'en' ? 'Time Zones & Dev' : 'Zonas y Dev'}
+                        {ui.sectionTimeZonesDev}
                       </div>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Globe size={14} aria-hidden="true" />
-                          {language === 'en' ? 'Time Zone Map' : 'Mapa de Husos'}
+                          {ui.tzMap}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <ArrowLeftRight size={14} aria-hidden="true" />
-                          {language === 'en' ? 'TZ Converter (EST/CET)' : 'Conversor (EST/CET)'}
+                          {ui.tzConverter}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Compass size={14} aria-hidden="true" />
-                          {language === 'en' ? 'City Difference' : 'Diferencia Ciudades'}
+                          {ui.cityDiff}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Sun size={14} aria-hidden="true" />
-                          {language === 'en' ? 'DST Clock Change' : 'Cambio de Hora (DST)'}
+                          {ui.dstChange}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
@@ -227,30 +232,30 @@ export const Header: React.FC<HeaderProps> = ({
 
                     <div>
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
-                        {language === 'en' ? 'Dates & Astronomy' : 'Fechas y Astronomía'}
+                        {ui.sectionDatesAstro}
                       </div>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <CalendarDays size={14} aria-hidden="true" />
-                          {language === 'en' ? 'Date & Business Days' : 'Calculadora de Fechas'}
+                          {ui.dateCalc}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Calendar size={14} aria-hidden="true" />
-                          {language === 'en' ? 'Calendar & Holidays' : 'Calendario y Feriados'}
+                          {ui.calendarHolidays}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Cake size={14} aria-hidden="true" />
-                          {language === 'en' ? 'Age Calculator' : 'Calculadora de Edad'}
+                          {ui.ageCalc}
                         </span>
                       </button>
                       <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Sunrise size={14} aria-hidden="true" />
-                          {language === 'en' ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}
+                          {ui.sunMoon}
                         </span>
                       </button>
                     </div>
@@ -330,17 +335,16 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Search size={15} aria-hidden="true" />
             <span className="search-trigger-label">
-              {language === 'en' ? 'Search city' : 'Buscar ciudad'}
+              {ui.searchCity}
             </span>
-            <kbd className="kbd-badge">⌘K</kbd>
           </button>
 
           <button
             type="button"
             className="format-toggle"
             onClick={() => setIs24Hour(!is24Hour)}
-            aria-label={is24Hour ? 'Cambiar a formato 12 horas' : 'Cambiar a formato 24 horas'}
-            title={is24Hour ? 'Formato 24H activo' : 'Formato 12H activo'}
+            aria-label={is24Hour ? ui.switchTo12hAria : ui.switchTo24hAria}
+            title={is24Hour ? ui.active24hTitle : ui.active12hTitle}
           >
             {is24Hour ? '24H' : '12H'}
           </button>
@@ -348,9 +352,12 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             className="btn-icon"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
-            title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onToggleTheme();
+            }}
+            aria-label={theme === 'dark' ? ui.enableLightModeAria : ui.enableDarkModeAria}
+            title={theme === 'dark' ? ui.lightModeTitle : ui.darkModeTitle}
           >
             {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
           </button>
@@ -359,7 +366,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               className="btn-icon"
-              aria-label="Cambiar idioma"
+              aria-label={ui.changeLanguageAria}
               aria-expanded={openMenu === 'lang'}
               aria-haspopup="menu"
               onClick={() => setOpenMenu(openMenu === 'lang' ? 'none' : 'lang')}
@@ -396,7 +403,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               className="btn-icon"
-              aria-label={openMenu === 'mobile' ? 'Cerrar menú' : 'Abrir menú'}
+              aria-label={openMenu === 'mobile' ? ui.closeMenuAria : ui.openMenuAria}
               aria-expanded={openMenu === 'mobile'}
               onClick={() => setOpenMenu(openMenu === 'mobile' ? 'none' : 'mobile')}
             >
@@ -416,31 +423,31 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
                 <div className="popover-divider" />
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Globe size={15} /> {language === 'en' ? 'Time Zone Map' : 'Mapa de Husos'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Globe size={15} /> {ui.tzMap}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {language === 'en' ? 'TZ Converter' : 'Conversor (EST/CET)'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {ui.tzConverterShort}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Compass size={15} /> {language === 'en' ? 'City Difference' : 'Diferencia Ciudades'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Compass size={15} /> {ui.cityDiff}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sun size={15} /> {language === 'en' ? 'DST Clock Change' : 'Cambio de Hora (DST)'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sun size={15} /> {ui.dstChange}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Terminal size={15} /> Unix / Epoch</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><CalendarDays size={15} /> {language === 'en' ? 'Date & Business Days' : 'Calculadora Fechas'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><CalendarDays size={15} /> {ui.dateCalc}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Calendar size={15} /> {language === 'en' ? 'Calendar & Holidays' : 'Calendario y Feriados'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Calendar size={15} /> {ui.calendarHolidays}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Cake size={15} /> {language === 'en' ? 'Age Calculator' : 'Calculadora Edad'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Cake size={15} /> {ui.ageCalc}</span>
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sunrise size={15} /> {language === 'en' ? 'Sun & Moon Phases' : 'Sol y Fases Lunares'}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sunrise size={15} /> {ui.sunMoon}</span>
                 </button>
                 <div className="popover-divider" />
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={() => navigate('alarm')}>
@@ -461,6 +468,12 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
                 <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'privacy'} onClick={() => navigate('privacy')}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Shield size={15} /> {t.privacy.title}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'terms'} onClick={() => navigate('terms')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><FileText size={15} /> {ui.termsConditions}</span>
+                </button>
+                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'contact'} onClick={() => navigate('contact')}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Mail size={15} /> {ui.directContact}</span>
                 </button>
               </div>
             )}

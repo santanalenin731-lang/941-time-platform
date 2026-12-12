@@ -4,6 +4,7 @@ import { CITIES_DATABASE, City } from '../data/cities';
 import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   title
 }) => {
   const { t, language, languageInfo } = useLanguage();
+  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).searchModal;
   const nowTs = useClock();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -126,7 +128,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               className="btn-icon"
               style={{ width: 28, height: 28 }}
               onClick={() => setQuery('')}
-              aria-label="Limpiar búsqueda"
+              aria-label={ui.clearSearchAria}
             >
               <X size={15} aria-hidden="true" />
             </button>
@@ -135,7 +137,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="button"
             className="kbd-badge"
             onClick={onClose}
-            aria-label="Cerrar buscador"
+            aria-label={ui.closeSearchAria}
             style={{ cursor: 'pointer' }}
           >
             ESC
@@ -208,8 +210,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         <div className="search-footer">
-          <span>↑↓ {language === 'en' ? 'navigate' : 'navegar'} · ↵ {language === 'en' ? 'select' : 'seleccionar'}</span>
-          <span className="mono">{filteredCities.length} {language === 'en' ? 'cities' : 'ciudades'}</span>
+          <span>↑↓ {ui.navigate} · ↵ {ui.select}</span>
+          <span className="mono">{ui.citiesCount(filteredCities.length)}</span>
         </div>
       </div>
     </div>

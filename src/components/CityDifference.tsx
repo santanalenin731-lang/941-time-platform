@@ -11,6 +11,7 @@ import {
 } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, CITY_DIFF_UI, localizePeriod } from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -20,16 +21,21 @@ interface CityDifferenceProps {
   onOpenInPlanner?: (cityIds: string[]) => void;
 }
 
-const POPULAR_CITY_PAIRS: Array<{ a: string; b: string; label: string }> = [
-  { a: 'new-york', b: 'london', label: 'New York ↔ London' },
-  { a: 'santo-domingo', b: 'madrid', label: 'Santo Domingo ↔ Madrid' },
-  { a: 'mexico-city', b: 'madrid', label: 'CDMX ↔ Madrid' },
-  { a: 'los-angeles', b: 'tokyo', label: 'Los Angeles ↔ Tokyo' },
-  { a: 'miami', b: 'buenos-aires', label: 'Miami ↔ Buenos Aires' },
-  { a: 'london', b: 'sydney', label: 'London ↔ Sydney' }
+const POPULAR_CITY_PAIRS: Array<{ a: string; b: string }> = [
+  { a: 'new-york', b: 'london' },
+  { a: 'santo-domingo', b: 'madrid' },
+  { a: 'mexico-city', b: 'madrid' },
+  { a: 'los-angeles', b: 'tokyo' },
+  { a: 'miami', b: 'buenos-aires' },
+  { a: 'london', b: 'sydney' }
 ];
 
-function formatHourSimple(totalMins: number, is24Hour: boolean): { text: string; dayShift: number } {
+function formatHourSimple(
+  totalMins: number,
+  is24Hour: boolean,
+  amLabel: string,
+  pmLabel: string
+): { text: string; dayShift: number } {
   const dayShift = Math.floor(totalMins / 1440);
   const norm = ((totalMins % 1440) + 1440) % 1440;
   const h = Math.floor(norm / 60);
@@ -38,7 +44,7 @@ function formatHourSimple(totalMins: number, is24Hour: boolean): { text: string;
   if (is24Hour) {
     return { text: `${h.toString().padStart(2, '0')}:${mStr}`, dayShift };
   }
-  const period = h >= 12 ? 'PM' : 'AM';
+  const period = h >= 12 ? pmLabel : amLabel;
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return { text: `${h12}:${mStr} ${period}`, dayShift };
 }
@@ -49,7 +55,8 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
   onOpenInPlanner
 }) => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = CITY_DIFF_UI[language] ?? CITY_DIFF_UI.en;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -113,47 +120,49 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
 
   const diffSummary = useMemo(() => {
     if (diffMinutes === 0) {
-      return isEn ? `${nameB} is in the same time zone as ${nameA}` : `${nameB} tiene la misma hora que ${nameA}`;
+      return ui.sameTimeSummary(nameA, nameB);
     }
     const abs = Math.abs(diffMinutes);
     const h = Math.floor(abs / 60);
     const m = abs % 60;
-    const dur = m > 0 ? `${h}h ${m}m` : `${h}h`;
+    const dur = m > 0 ? `${h}${common.units.h} ${m}${common.units.m}` : `${h}${common.units.h}`;
     if (diffMinutes > 0) {
-      return isEn ? `${nameB} is ${dur} ahead of ${nameA}` : `${nameB} va ${dur} por delante de ${nameA}`;
+      return ui.aheadSummary(nameA, nameB, dur);
     }
-    return isEn ? `${nameB} is ${dur} behind ${nameA}` : `${nameB} va ${dur} por detrás de ${nameA}`;
-  }, [diffMinutes, isEn, nameA, nameB]);
+    return ui.behindSummary(nameA, nameB, dur);
+  }, [diffMinutes, ui, nameA, nameB, common.units.h, common.units.m]);
 
   const diffShort = useMemo(() => {
-    if (diffMinutes === 0) return '0h';
+    if (diffMinutes === 0) return `0${common.units.h}`;
     const sign = diffMinutes > 0 ? '+' : '-';
     const abs = Math.abs(diffMinutes);
     const h = Math.floor(abs / 60);
     const m = abs % 60;
-    return m > 0 ? `${sign}${h}h ${m}m` : `${sign}${h}h`;
-  }, [diffMinutes]);
+    return m > 0 ? `${sign}${h}${common.units.h} ${m}${common.units.m}` : `${sign}${h}${common.units.h}`;
+  }, [diffMinutes, common.units.h, common.units.m]);
 
   const currentHourA = timeA.hours;
   const rows24h = useMemo(() => {
     return Array.from({ length: 24 }, (_, hour) => {
-      const a = formatHourSimple(hour * 60, is24Hour);
+      const a = formatHourSimple(hour * 60, is24Hour, common.am, common.pm);
       const bMins = hour * 60 + diffMinutes;
-      const b = formatHourSimple(bMins, is24Hour);
+      const b = formatHourSimple(bMins, is24Hour, common.am, common.pm);
       const bHour = Math.floor((((bMins % 1440) + 1440) % 1440) / 60);
       const isOverlap = hour >= 9 && hour < 18 && bHour >= 9 && bHour < 18;
       return { hour, a, b, isOverlap };
     });
-  }, [diffMinutes, is24Hour]);
+  }, [diffMinutes, is24Hour, common.am, common.pm]);
 
   const overlapCount = useMemo(() => rows24h.filter((r) => r.isOverlap).length, [rows24h]);
 
+  const cityById = useMemo(() => new Map(CITIES_DATABASE.map((c) => [c.id, c])), []);
+
   return (
-    <section className="tool-page" aria-label={isEn ? 'City to City Time Difference' : 'Diferencia Horaria entre Ciudades'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <ArrowLeftRight size={13} aria-hidden="true" />
-          <span>{isEn ? 'City-to-City Difference' : 'Diferencia Horaria Ciudad ↔ Ciudad'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
           {nameA} ↔ {nameB}
@@ -163,36 +172,42 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
 
       {/* Popular Pairs */}
       <div className="tool-presets-bar">
-        {POPULAR_CITY_PAIRS.map((pair) => (
-          <button
-            key={pair.label}
-            type="button"
-            className="tool-preset-chip"
-            data-active={cityAId === pair.a && cityBId === pair.b}
-            onClick={() => {
-              setCityAId(pair.a);
-              setCityBId(pair.b);
-            }}
-          >
-            {pair.label}
-          </button>
-        ))}
+        {POPULAR_CITY_PAIRS.map((pair) => {
+          const cA = cityById.get(pair.a);
+          const cB = cityById.get(pair.b);
+          const labelA = cA ? getTranslatedCity(cA, language) : pair.a;
+          const labelB = cB ? getTranslatedCity(cB, language) : pair.b;
+          return (
+            <button
+              key={`${pair.a}-${pair.b}`}
+              type="button"
+              className="tool-preset-chip"
+              data-active={cityAId === pair.a && cityBId === pair.b}
+              onClick={() => {
+                setCityAId(pair.a);
+                setCityBId(pair.b);
+              }}
+            >
+              {labelA} ↔ {labelB}
+            </button>
+          );
+        })}
       </div>
 
       {/* Live Dual City Cards */}
       <div className="surface-card tool-stage-card">
         <div className="tool-pair-grid">
           <div className="tool-pane">
-            <span className="tool-pane-label">{isEn ? 'Origin City' : 'Ciudad A'}</span>
+            <span className="tool-pane-label">{ui.originLabel}</span>
             <select
               className="tool-select"
               value={cityAId}
               onChange={(e) => setCityAId(e.target.value)}
-              aria-label={isEn ? 'Select first city' : 'Seleccionar primera ciudad'}
+              aria-label={ui.selectFirstAria}
             >
               {sortedCities.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {getTranslatedCity(c, language)} — {c.country}
+                  {getTranslatedCity(c, language)} — {getTranslatedCountry(c.countryCode, languageInfo.locale, c.country)}
                 </option>
               ))}
             </select>
@@ -204,7 +219,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               </span>
               {!is24Hour && timeA.period && (
                 <span style={{ fontSize: '0.45em', color: 'var(--ink-secondary)', marginLeft: '0.35rem', fontFamily: 'var(--font-display)' }}>
-                  {timeA.period}
+                  {localizePeriod(timeA.period, language)}
                 </span>
               )}
             </div>
@@ -229,23 +244,23 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               setCityAId(cityBId);
               setCityBId(cityAId);
             }}
-            title={isEn ? 'Swap cities' : 'Intercambiar ciudades'}
-            aria-label={isEn ? 'Swap cities' : 'Intercambiar ciudades'}
+            title={ui.swapCities}
+            aria-label={ui.swapCities}
           >
             <ArrowLeftRight size={17} aria-hidden="true" />
           </button>
 
           <div className="tool-pane">
-            <span className="tool-pane-label">{isEn ? 'Destination City' : 'Ciudad B'}</span>
+            <span className="tool-pane-label">{ui.destLabel}</span>
             <select
               className="tool-select"
               value={cityBId}
               onChange={(e) => setCityBId(e.target.value)}
-              aria-label={isEn ? 'Select second city' : 'Seleccionar segunda ciudad'}
+              aria-label={ui.selectSecondAria}
             >
               {sortedCities.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {getTranslatedCity(c, language)} — {c.country}
+                  {getTranslatedCity(c, language)} — {getTranslatedCountry(c.countryCode, languageInfo.locale, c.country)}
                 </option>
               ))}
             </select>
@@ -257,7 +272,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               </span>
               {!is24Hour && timeB.period && (
                 <span style={{ fontSize: '0.45em', color: 'var(--ink-secondary)', marginLeft: '0.35rem', fontFamily: 'var(--font-display)' }}>
-                  {timeB.period}
+                  {localizePeriod(timeB.period, language)}
                 </span>
               )}
             </div>
@@ -284,7 +299,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               onClick={() => onOpenInPlanner([cityA.id, cityB.id])}
             >
               <CalendarClock size={15} aria-hidden="true" />
-              <span>{isEn ? 'Open in Meeting Planner' : 'Abrir en Planificador de Reuniones'}</span>
+              <span>{ui.openInPlanner}</span>
             </button>
           </div>
         )}
@@ -295,7 +310,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
         <div className="tool-metric-card">
           <span className="tool-metric-label">
             <ArrowLeftRight size={13} aria-hidden="true" />
-            {isEn ? 'Time Difference' : 'Diferencia Horaria'}
+            {ui.timeDiffLabel}
           </span>
           <span className="tool-metric-value">{diffShort}</span>
           <span className="tool-metric-sub">
@@ -306,35 +321,35 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
         <div className="tool-metric-card">
           <span className="tool-metric-label">
             <Compass size={13} aria-hidden="true" />
-            {isEn ? 'Great-Circle Distance' : 'Distancia Geodésica'}
+            {ui.distanceLabel}
           </span>
-          <span className="tool-metric-value">{distanceKm.toLocaleString()} km</span>
-          <span className="tool-metric-sub">{distanceMiles.toLocaleString()} mi</span>
+          <span className="tool-metric-value">{distanceKm.toLocaleString(languageInfo.locale)} {common.units.km}</span>
+          <span className="tool-metric-sub">{distanceMiles.toLocaleString(languageInfo.locale)} {common.units.mi}</span>
         </div>
 
         <div className="tool-metric-card">
           <span className="tool-metric-label">
             <Plane size={13} aria-hidden="true" />
-            {isEn ? 'Est. Direct Flight' : 'Vuelo Directo Est.'}
+            {ui.estFlightLabel}
           </span>
           <span className="tool-metric-value">
-            {distanceKm === 0 ? '—' : `${flight.hours}h ${flight.minutes}m`}
+            {distanceKm === 0 ? '—' : `${flight.hours}${common.units.h} ${flight.minutes}${common.units.m}`}
           </span>
           <span className="tool-metric-sub">
-            {isEn ? 'Commercial cruise (~840 km/h)' : 'Crucero comercial (~840 km/h)'}
+            {ui.flightSub}
           </span>
         </div>
 
         <div className="tool-metric-card">
           <span className="tool-metric-label">
             <Sun size={13} aria-hidden="true" />
-            {isEn ? 'Shared Work Hours' : 'Horario Laboral Común'}
+            {ui.sharedWorkLabel}
           </span>
           <span className="tool-metric-value">
-            {overlapCount}h / {isEn ? 'day' : 'día'}
+            {overlapCount}{common.units.h} / {ui.perDaySuffix}
           </span>
           <span className="tool-metric-sub">
-            {isEn ? 'Overlap between 9:00 and 18:00' : 'Cruce entre 9:00 y 18:00'}
+            {ui.overlapSub}
           </span>
         </div>
       </div>
@@ -344,16 +359,14 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
         <div className="tool-table-header">
           <div>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-              {isEn ? `24-Hour Comparison: ${nameA} & ${nameB}` : `Tabla 24 horas: ${nameA} y ${nameB}`}
+              {ui.tableTitle(nameA, nameB)}
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-              {isEn
-                ? 'Current hour is highlighted in blue. Shared business hours (9:00–18:00) in green.'
-                : 'La hora actual está en azul. Las horas laborales compartidas (9:00–18:00) en verde.'}
+              {ui.tableSubtitle}
             </p>
           </div>
           <span className="tool-badge tool-badge--open">
-            {overlapCount}h {isEn ? 'overlap' : 'en común'}
+            {ui.overlapBadge(overlapCount, common.units.h)}
           </span>
         </div>
 
@@ -363,7 +376,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               <tr>
                 <th>{nameA} ({formatOffsetMinutes(offsetA)})</th>
                 <th>{nameB} ({formatOffsetMinutes(offsetB)})</th>
-                <th>{isEn ? 'Status' : 'Estado'}</th>
+                <th>{ui.statusCol}</th>
               </tr>
             </thead>
             <tbody>
@@ -377,7 +390,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
                     {row.a.text}
                     {row.hour === currentHourA && (
                       <span className="tool-badge tool-badge--accent" style={{ marginLeft: '0.5rem' }}>
-                        {isEn ? 'Now' : 'Ahora'}
+                        {common.now}
                       </span>
                     )}
                   </td>
@@ -385,14 +398,14 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
                     {row.b.text}
                     {row.b.dayShift !== 0 && (
                       <span style={{ marginLeft: '0.45rem', fontSize: '0.72rem', color: 'var(--status-solar)' }}>
-                        {row.b.dayShift > 0 ? '+1d' : '-1d'}
+                        {row.b.dayShift > 0 ? common.units.plus1d : common.units.minus1d}
                       </span>
                     )}
                   </td>
                   <td>
                     {row.isOverlap ? (
                       <span className="tool-badge tool-badge--open">
-                        {isEn ? 'Business overlap' : 'Horario laboral'}
+                        {ui.businessOverlap}
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>—</span>

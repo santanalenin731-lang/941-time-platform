@@ -3,12 +3,14 @@ import { Cake, Sparkles, Copy, Check, CalendarHeart } from 'lucide-react';
 import { parseLocalDate } from '../lib/dateAstronomy';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, AGE_CALCULATOR_UI } from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
 export const AgeCalculator: React.FC = () => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = AGE_CALCULATOR_UI[language] ?? AGE_CALCULATOR_UI.en;
   const nowTs = useClock();
   const now = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -58,29 +60,25 @@ export const AgeCalculator: React.FC = () => {
     const milestones = [
       {
         id: '10k-days',
-        labelEn: '10,000 Days Alive',
-        labelEs: '10,000 días de vida',
+        label: ui.milestone10k((10_000).toLocaleString(languageInfo.locale)),
         date: new Date(birth.getTime() + 10_000 * 86_400_000),
         reached: totalDays >= 10_000
       },
       {
         id: 'next-days',
-        labelEn: `${nextDayMilestone.toLocaleString()} Days Milestone`,
-        labelEs: `Hito de ${nextDayMilestone.toLocaleString()} días`,
+        label: ui.milestoneNextDays(nextDayMilestone.toLocaleString(languageInfo.locale)),
         date: new Date(birth.getTime() + nextDayMilestone * 86_400_000),
         reached: false
       },
       {
         id: '1b-sec',
-        labelEn: '1 Billion Seconds Old',
-        labelEs: '1,000 millones de segundos',
+        label: ui.milestone1bSec,
         date: new Date(birth.getTime() + 1_000_000_000 * 1000),
         reached: totalSeconds >= 1_000_000_000
       },
       {
         id: '15k-days',
-        labelEn: '15,000 Days Alive',
-        labelEs: '15,000 días de vida',
+        label: ui.milestone15k((15_000).toLocaleString(languageInfo.locale)),
         date: new Date(birth.getTime() + 15_000 * 86_400_000),
         reached: totalDays >= 15_000
       }
@@ -103,7 +101,7 @@ export const AgeCalculator: React.FC = () => {
       bornWeekday,
       milestones
     };
-  }, [birthDateStr, nowTs, now, languageInfo.locale]);
+  }, [birthDateStr, nowTs, now, languageInfo.locale, ui]);
 
   const formatShortDate = (d: Date) =>
     new Intl.DateTimeFormat(languageInfo.locale, {
@@ -119,19 +117,17 @@ export const AgeCalculator: React.FC = () => {
   };
 
   return (
-    <section className="tool-page" aria-label={isEn ? 'Exact Age Calculator' : 'Calculadora de Edad Exacta'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <Cake size={13} aria-hidden="true" />
-          <span>{isEn ? 'Chronological Precision' : 'Precisión Cronológica'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {isEn ? 'Exact Age & Life Milestones Calculator' : 'Calculadora de Edad Exacta e Hitos'}
+          {ui.title}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Live age counter down to the second, next birthday countdown, total days lived, and shareable milestones like your 10,000th day or 1 billionth second.'
-            : 'Contador de edad exacta al segundo, cuenta regresiva para tu próximo cumpleaños, total de días vividos e hitos compartibles como tu día 10,000 o tus 1,000 millones de segundos.'}
+          {ui.subtitle}
         </p>
       </header>
 
@@ -139,7 +135,7 @@ export const AgeCalculator: React.FC = () => {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '1rem', marginBottom: '1.25rem' }}>
           <div style={{ minWidth: '220px' }}>
             <label htmlFor="birth-date" className="tool-pane-label" style={{ display: 'block', marginBottom: '0.4rem' }}>
-              {isEn ? 'Date of Birth' : 'Fecha de nacimiento'}
+              {ui.dobLabel}
             </label>
             <input
               id="birth-date"
@@ -153,7 +149,7 @@ export const AgeCalculator: React.FC = () => {
           {stats && (
             <div style={{ textAlign: 'right' }}>
               <span className="tool-badge tool-badge--accent" style={{ textTransform: 'capitalize' }}>
-                {isEn ? `Born on a ${stats.bornWeekday}` : `Naciste un ${stats.bornWeekday}`}
+                {ui.bornOnWeekday(stats.bornWeekday)}
               </span>
             </div>
           )}
@@ -162,17 +158,17 @@ export const AgeCalculator: React.FC = () => {
         {stats ? (
           <div>
             <div className="tool-clock-readout tool-clock-readout--accent" style={{ marginBottom: '0.4rem' }}>
-              {stats.years} {isEn ? 'yrs' : 'años'} · {stats.months} {isEn ? 'mo' : 'm'} · {stats.days} {isEn ? 'd' : 'd'}
+              {stats.years} {ui.yrs} · {stats.months} {ui.mo} · {stats.days} {ui.d}
             </div>
             <div className="mono" style={{ fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-              {stats.hours.toString().padStart(2, '0')}h : {stats.minutes.toString().padStart(2, '0')}m : {stats.seconds.toString().padStart(2, '0')}s
+              {stats.hours.toString().padStart(2, '0')}{common.units.h} : {stats.minutes.toString().padStart(2, '0')}{common.units.m} : {stats.seconds.toString().padStart(2, '0')}{common.units.s}
               {' · '}
-              {stats.totalSeconds.toLocaleString()} {isEn ? 'seconds lived' : 'segundos vividos'}
+              {stats.totalSeconds.toLocaleString(languageInfo.locale)} {ui.secondsLived}
             </div>
           </div>
         ) : (
           <p style={{ color: 'var(--ink-muted)', fontSize: '0.9rem' }}>
-            {isEn ? 'Select a valid birth date in the past.' : 'Selecciona una fecha de nacimiento válida en el pasado.'}
+            {ui.invalidBirthDate}
           </p>
         )}
       </div>
@@ -183,26 +179,26 @@ export const AgeCalculator: React.FC = () => {
             <div className="tool-metric-card">
               <span className="tool-metric-label">
                 <CalendarHeart size={13} aria-hidden="true" />
-                {isEn ? 'Next Birthday' : 'Próximo cumpleaños'}
+                {ui.nextBirthday}
               </span>
               <span className="tool-metric-value">
-                {stats.daysUntilBday} {isEn ? 'days' : 'días'}
+                {stats.daysUntilBday.toLocaleString(languageInfo.locale)} {ui.daysUnit}
               </span>
               <span className="tool-metric-sub">
-                {isEn ? `Turning ${stats.turningAge} on ${formatShortDate(stats.nextBday)}` : `Cumples ${stats.turningAge} el ${formatShortDate(stats.nextBday)}`}
+                {ui.turningOn(stats.turningAge, formatShortDate(stats.nextBday))}
               </span>
             </div>
 
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Total Days Lived' : 'Total de días vividos'}</span>
-              <span className="tool-metric-value">{stats.totalDays.toLocaleString()}</span>
-              <span className="tool-metric-sub">{stats.totalWeeks.toLocaleString()} {isEn ? 'weeks' : 'semanas'}</span>
+              <span className="tool-metric-label">{ui.totalDaysLived}</span>
+              <span className="tool-metric-value">{stats.totalDays.toLocaleString(languageInfo.locale)}</span>
+              <span className="tool-metric-sub">{stats.totalWeeks.toLocaleString(languageInfo.locale)} {ui.weeksUnit}</span>
             </div>
 
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Total Hours Lived' : 'Horas vividas'}</span>
-              <span className="tool-metric-value">{stats.totalHours.toLocaleString()}</span>
-              <span className="tool-metric-sub">{isEn ? 'Continuous chronological time' : 'Tiempo cronológico continuo'}</span>
+              <span className="tool-metric-label">{ui.totalHoursLived}</span>
+              <span className="tool-metric-value">{stats.totalHours.toLocaleString(languageInfo.locale)}</span>
+              <span className="tool-metric-sub">{ui.continuousTime}</span>
             </div>
           </div>
 
@@ -211,25 +207,23 @@ export const AgeCalculator: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.85rem' }}>
               <Sparkles size={16} style={{ color: 'var(--status-solar)' }} aria-hidden="true" />
               <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                {isEn ? 'Shareable Life Milestones' : 'Hitos Cronológicos Compartibles'}
+                {ui.milestonesTitle}
               </h2>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.65rem' }}>
               {stats.milestones.map((m) => {
                 const formatted = formatShortDate(m.date);
-                const shareText = isEn
-                  ? `${m.labelEn}: ${formatted} — calculated on 941.am`
-                  : `${m.labelEs}: ${formatted} — calculado en 941.am`;
+                const shareText = ui.shareMilestoneText(m.label, formatted);
                 return (
                   <div key={m.id} className="tool-code-row">
                     <div>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.15rem' }}>
                         <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
-                          {isEn ? m.labelEn : m.labelEs}
+                          {m.label}
                         </span>
                         <span className={`tool-badge ${m.reached ? 'tool-badge--open' : 'tool-badge--accent'}`}>
-                          {m.reached ? (isEn ? 'Reached' : 'Cumplido') : isEn ? 'Upcoming' : 'Próximo'}
+                          {m.reached ? ui.reached : ui.upcoming}
                         </span>
                       </div>
                       <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
@@ -242,7 +236,7 @@ export const AgeCalculator: React.FC = () => {
                       className="btn-icon"
                       style={{ width: '32px', height: '32px', flexShrink: 0 }}
                       onClick={() => handleCopyMilestone(m.id, shareText)}
-                      aria-label={isEn ? 'Copy milestone' : 'Copiar hito'}
+                      aria-label={ui.copyMilestone}
                     >
                       {copiedId === m.id ? <Check size={14} style={{ color: 'var(--status-open)' }} /> : <Copy size={14} />}
                     </button>

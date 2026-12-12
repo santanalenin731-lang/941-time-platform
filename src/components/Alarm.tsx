@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlarmClock, Plus, Trash2, BellRing, Volume2 } from 'lucide-react';
 import { PersistentTimeTools } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, ALARM_UI } from '../data/uiToolsTranslations';
 import { ToolGuide } from './ToolGuide';
 
 interface AlarmProps {
@@ -11,7 +12,8 @@ interface AlarmProps {
 
 export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
   const { language, t } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = ALARM_UI[language] ?? ALARM_UI.en;
 
   const {
     alarms,
@@ -42,7 +44,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
     } else {
       h = Math.max(0, Math.min(23, h));
     }
-    addAlarm(h, m, labelInput.trim() || t.tools.alarm);
+    addAlarm(h, m, labelInput.trim() || ui.defaultAlarmLabel);
     setLabelInput('');
   };
 
@@ -50,7 +52,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
     if (is24Hour) {
       return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
     }
-    const period = h >= 12 ? 'PM' : 'AM';
+    const period = h >= 12 ? common.pm : common.am;
     const displayH = h % 12 === 0 ? 12 : h % 12;
     return `${displayH}:${m.toString().padStart(2, '0')} ${period}`;
   };
@@ -78,9 +80,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
           {t.tools.alarm}
         </h1>
         <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-          {isEn
-            ? 'Alarms stay active even as you browse other tabs in 9:41.'
-            : 'Las alarmas siguen activas aunque navegues a otras secciones de 9:41.'}
+          {ui.subtitle}
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
             </div>
           </div>
           <button type="button" className="btn-primary" onClick={dismissAlarm}>
-            {isEn ? 'Dismiss' : 'Detener'}
+            {ui.dismiss}
           </button>
         </div>
       )}
@@ -128,7 +128,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
       >
         <div style={{ display: 'grid', gridTemplateColumns: is24Hour ? '1fr 1fr' : '1fr 1fr auto', gap: '0.75rem', alignItems: 'end' }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-            <span>{is24Hour ? (isEn ? 'Hour (0–23)' : 'Hora (0–23)') : (isEn ? 'Hour (1–12)' : 'Hora (1–12)')}</span>
+            <span>{is24Hour ? ui.hour24Label : ui.hour12Label}</span>
             <input
               type="number"
               min={is24Hour ? 0 : 1}
@@ -148,7 +148,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
           </label>
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-            <span>{isEn ? 'Minute (0–59)' : 'Minuto (0–59)'}</span>
+            <span>{ui.minuteLabel}</span>
             <input
               type="number"
               min={0}
@@ -176,7 +176,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
                 onClick={() => setPeriodInput('AM')}
                 style={{ height: '100%' }}
               >
-                AM
+                {common.am}
               </button>
               <button
                 type="button"
@@ -185,19 +185,19 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
                 onClick={() => setPeriodInput('PM')}
                 style={{ height: '100%' }}
               >
-                PM
+                {common.pm}
               </button>
             </div>
           )}
         </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-          <span>{isEn ? 'Label (optional)' : 'Etiqueta (opcional)'}</span>
+          <span>{ui.labelOptional}</span>
           <input
             type="text"
             value={labelInput}
             onChange={(e) => setLabelInput(e.target.value)}
-            placeholder={isEn ? 'Standup meeting, Focus block...' : 'Reunión diaria, Bloque de enfoque...'}
+            placeholder={ui.placeholder}
             style={{
               padding: '0.65rem 0.85rem',
               borderRadius: 'var(--radius-md)',
@@ -211,11 +211,11 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
           <button type="button" className="btn-secondary" onClick={testTone}>
             <Volume2 size={15} aria-hidden="true" />
-            <span>{isEn ? 'Test tone' : 'Probar tono'}</span>
+            <span>{ui.testTone}</span>
           </button>
           <button type="submit" className="btn-primary">
             <Plus size={15} aria-hidden="true" />
-            <span>{isEn ? 'Add alarm' : 'Crear alarma'}</span>
+            <span>{ui.addAlarm}</span>
           </button>
         </div>
       </form>
@@ -232,7 +232,7 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
           }}
         >
           <AlarmClock size={22} style={{ marginBottom: '0.5rem', opacity: 0.6 }} aria-hidden="true" />
-          <p>{isEn ? 'No alarms configured yet.' : 'No tienes alarmas programadas.'}</p>
+          <p>{ui.noAlarms}</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -271,13 +271,13 @@ export const Alarm: React.FC<AlarmProps> = ({ is24Hour, tools }) => {
                   }}
                   onClick={() => toggleAlarm(alarm.id)}
                 >
-                  {alarm.enabled ? (isEn ? 'On' : 'Activa') : (isEn ? 'Off' : 'Pausada')}
+                  {alarm.enabled ? ui.on : ui.off}
                 </button>
                 <button
                   type="button"
                   className="btn-icon"
                   onClick={() => removeAlarm(alarm.id)}
-                  aria-label={`${isEn ? 'Delete alarm' : 'Eliminar alarma'} ${alarm.label}`}
+                  aria-label={`${ui.deleteAlarm} ${alarm.label}`}
                 >
                   <Trash2 size={15} aria-hidden="true" />
                 </button>

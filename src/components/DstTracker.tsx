@@ -4,6 +4,7 @@ import { CITIES_DATABASE, City } from '../data/cities';
 import { findNextDstTransition, formatOffsetMinutes } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, DST_TRACKER_UI } from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -34,7 +35,8 @@ function formatCountdown(ms: number): { days: number; hours: number; minutes: nu
 
 export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = DST_TRACKER_UI[language] ?? DST_TRACKER_UI.en;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -109,20 +111,33 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
     );
   }, [usDst.nextTransition, euDst.nextTransition]);
 
+  const usEuGapDates = useMemo(() => {
+    if (!usDst.nextTransition || !euDst.nextTransition) return null;
+    const fmt = (date: Date, timeZone: string) =>
+      new Intl.DateTimeFormat(languageInfo.locale, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone
+      }).format(date);
+    return {
+      usDate: fmt(usDst.nextTransition, 'America/New_York'),
+      euDate: fmt(euDst.nextTransition, 'Europe/Madrid')
+    };
+  }, [usDst.nextTransition, euDst.nextTransition, languageInfo.locale]);
+
   return (
-    <section className="tool-page" aria-label={isEn ? 'Daylight Saving Time Tracker' : 'Detector de Cambio de Hora (DST)'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <Sun size={13} aria-hidden="true" />
-          <span>{isEn ? 'DST & Clock Change Detector' : 'Detector de Cambio de Hora (DST)'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {isEn ? `Daylight Saving Time in ${cityName}` : `Cambio de hora en ${cityName}`}
+          {ui.title(cityName)}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Find out instantly whether a country observes Daylight Saving Time, when clocks move forward or back, and track the exact live countdown.'
-            : 'Descubre al instante si un país cambia la hora, la fecha exacta en que se adelanta o atrasa el reloj y la cuenta regresiva en vivo.'}
+          {ui.subtitle}
         </p>
       </header>
 
@@ -150,7 +165,7 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', marginBottom: '1.25rem' }}>
           <div style={{ minWidth: '240px', flex: '1 1 280px' }}>
             <label htmlFor="dst-city-select" className="tool-pane-label" style={{ display: 'block', marginBottom: '0.4rem' }}>
-              {isEn ? 'Select City or Country' : 'Seleccionar ciudad o país'}
+              {ui.selectLabel}
             </label>
             <select
               id="dst-city-select"
@@ -160,7 +175,7 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
             >
               {sortedCities.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {getTranslatedCity(c, language)} — {c.country} ({c.timezone})
+                  {getTranslatedCity(c, language)} — {getTranslatedCountry(c.countryCode, languageInfo.locale, c.country)} ({c.timezone})
                 </option>
               ))}
             </select>
@@ -174,15 +189,9 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
             <span className={`tool-badge ${dstInfo.hasDst ? (dstInfo.isDstActive ? 'tool-badge--solar' : 'tool-badge--accent') : 'tool-badge--open'}`}>
               {dstInfo.hasDst
                 ? dstInfo.isDstActive
-                  ? isEn
-                    ? 'DST Active (Summer)'
-                    : 'Horario de Verano Activo'
-                  : isEn
-                    ? 'Standard Time (Winter)'
-                    : 'Horario Estándar (Invierno)'
-                : isEn
-                  ? 'No DST (Fixed Year-Round)'
-                  : 'Sin cambio de hora'}
+                  ? ui.dstActiveBadge
+                  : ui.standardTimeBadge
+                : ui.noDstBadge}
             </span>
           </div>
         </div>
@@ -197,12 +206,8 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
               )}
               <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--ink-primary)' }}>
                 {dstInfo.direction === 'forward'
-                  ? isEn
-                    ? `Clocks spring forward +${Math.abs(dstInfo.deltaMinutes)} min`
-                    : `Los relojes se adelantan +${Math.abs(dstInfo.deltaMinutes)} min`
-                  : isEn
-                    ? `Clocks fall back -${Math.abs(dstInfo.deltaMinutes)} min`
-                    : `Los relojes se atrasan -${Math.abs(dstInfo.deltaMinutes)} min`}
+                  ? ui.springForward(Math.abs(dstInfo.deltaMinutes), common.units.min)
+                  : ui.fallBack(Math.abs(dstInfo.deltaMinutes), common.units.min)}
                 <span style={{ color: 'var(--ink-secondary)', fontWeight: 500 }}>
                   {' '}({formatOffsetMinutes(dstInfo.fromOffsetMinutes)} → {formatOffsetMinutes(dstInfo.toOffsetMinutes)})
                 </span>
@@ -217,21 +222,21 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
             <div className="countdown-grid" aria-live="off">
               <div className="countdown-box">
                 <div className="countdown-num">{countdown.days}</div>
-                <div className="countdown-unit">{isEn ? 'Days' : 'Días'}</div>
+                <div className="countdown-unit">{ui.countdownUnits.days}</div>
               </div>
               <div className="countdown-box">
                 <div className="countdown-num">{countdown.hours.toString().padStart(2, '0')}</div>
-                <div className="countdown-unit">{isEn ? 'Hours' : 'Horas'}</div>
+                <div className="countdown-unit">{ui.countdownUnits.hours}</div>
               </div>
               <div className="countdown-box">
                 <div className="countdown-num">{countdown.minutes.toString().padStart(2, '0')}</div>
-                <div className="countdown-unit">{isEn ? 'Min' : 'Min'}</div>
+                <div className="countdown-unit">{ui.countdownUnits.min}</div>
               </div>
               <div className="countdown-box">
                 <div className="countdown-num" style={{ color: 'var(--accent-primary)' }}>
                   {countdown.seconds.toString().padStart(2, '0')}
                 </div>
-                <div className="countdown-unit">{isEn ? 'Sec' : 'Seg'}</div>
+                <div className="countdown-unit">{ui.countdownUnits.sec}</div>
               </div>
             </div>
           </div>
@@ -240,14 +245,10 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
             <CheckCircle2 size={22} style={{ color: 'var(--status-open)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
             <div>
               <div style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--ink-primary)', marginBottom: '0.25rem' }}>
-                {isEn
-                  ? `${cityName} (${countryName}) does not observe Daylight Saving Time`
-                  : `${cityName} (${countryName}) no aplica cambio de hora`}
+                {ui.noDstHeading(cityName, countryName)}
               </div>
               <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', lineHeight: 1.55 }}>
-                {isEn
-                  ? `Clocks remain fixed at ${formatOffsetMinutes(dstInfo.currentOffsetMinutes)} all year round. Note that time differences with countries that use DST (like the US or Europe) still shift twice a year.`
-                  : `El reloj se mantiene fijo en ${formatOffsetMinutes(dstInfo.currentOffsetMinutes)} durante todo el año. Ten en cuenta que la diferencia horaria con países que sí usan DST (como EE. UU. o Europa) cambia dos veces al año.`}
+                {ui.noDstBody(formatOffsetMinutes(dstInfo.currentOffsetMinutes))}
               </p>
             </div>
           </div>
@@ -255,14 +256,12 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
       </div>
 
       {/* US vs Europe Mismatch Alert */}
-      {usDst.nextTransition && euDst.nextTransition && usEuGapDays !== null && (
+      {usEuGapDates && usEuGapDays !== null && (
         <div className="tool-callout tool-callout--solar" role="note">
           <AlertTriangle size={17} style={{ color: 'var(--status-solar)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
           <div>
-            <strong>{isEn ? 'US vs. Europe DST Gap Alert:' : 'Alerta de desfase EE. UU. vs. Europa:'}</strong>{' '}
-            {isEn
-              ? `The US changes clocks on ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }).format(usDst.nextTransition)} while Europe changes on ${new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Europe/Madrid' }).format(euDst.nextTransition)} (${usEuGapDays} days apart). During those weeks, New York ↔ Madrid/London meetings shift by 1 hour.`
-              : `EE. UU. cambia la hora el ${new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/New_York' }).format(usDst.nextTransition)} y Europa el ${new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Madrid' }).format(euDst.nextTransition)} (${usEuGapDays} días de diferencia). Durante esas semanas, las reuniones entre América y Europa se desplazan 1 hora.`}
+            <strong>{ui.usEuGapTitle}</strong>{' '}
+            {ui.usEuGapBody(usEuGapDates.usDate, usEuGapDates.euDate, usEuGapDays)}
           </div>
         </div>
       )}
@@ -271,7 +270,7 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
       <div className="surface-card tool-table-card">
         <div className="tool-table-header">
           <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-            {isEn ? 'Upcoming Global Clock Changes' : 'Próximos cambios de hora en el mundo'}
+            {ui.upcomingTitle}
           </h2>
         </div>
 
@@ -279,10 +278,10 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
           <table className="tool-table">
             <thead>
               <tr>
-                <th>{isEn ? 'City / Region' : 'Ciudad / Región'}</th>
-                <th>{isEn ? 'Current Offset' : 'UTC Actual'}</th>
-                <th>{isEn ? 'Next Change' : 'Próximo cambio'}</th>
-                <th>{isEn ? 'Adjustment' : 'Ajuste'}</th>
+                <th>{ui.colCityRegion}</th>
+                <th>{ui.colCurrentOffset}</th>
+                <th>{ui.colNextChange}</th>
+                <th>{ui.colAdjustment}</th>
               </tr>
             </thead>
             <tbody>
@@ -303,17 +302,15 @@ export const DstTracker: React.FC<DstTrackerProps> = ({ initialCity }) => {
                           day: 'numeric',
                           year: 'numeric'
                         }).format(info.nextTransition)
-                      : isEn
-                        ? 'None (fixed)'
-                        : 'Sin cambio (fijo)'}
+                      : ui.noneFixed}
                   </td>
                   <td>
                     {info.direction ? (
                       <span className={`tool-badge ${info.direction === 'forward' ? 'tool-badge--solar' : 'tool-badge--accent'}`}>
-                        {info.direction === 'forward' ? '+1h' : '-1h'}
+                        {info.direction === 'forward' ? `+1${common.units.h}` : `-1${common.units.h}`}
                       </span>
                     ) : (
-                      <span className="tool-badge tool-badge--open">{isEn ? 'Fixed' : 'Fijo'}</span>
+                      <span className="tool-badge tool-badge--open">{ui.fixedBadge}</span>
                     )}
                   </td>
                 </tr>

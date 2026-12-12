@@ -2,14 +2,15 @@ import React from 'react';
 import { Play, Pause, RotateCcw, BellRing } from 'lucide-react';
 import { PersistentTimeTools, formatTimerCompact } from '../lib/useTimeTools';
 import { useLanguage } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, TIMER_UI } from '../data/uiToolsTranslations';
 import { ToolGuide } from './ToolGuide';
 
 const PRESETS_SECONDS = [
-  { label: '1m', seconds: 60 },
-  { label: '5m', seconds: 300 },
-  { label: '10m', seconds: 600 },
-  { label: '25m', seconds: 1500 },
-  { label: '45m', seconds: 2700 }
+  { mins: 1, seconds: 60 },
+  { mins: 5, seconds: 300 },
+  { mins: 10, seconds: 600 },
+  { mins: 25, seconds: 1500 },
+  { mins: 45, seconds: 2700 }
 ];
 
 interface TimerProps {
@@ -18,7 +19,8 @@ interface TimerProps {
 
 export const Timer: React.FC<TimerProps> = ({ tools }) => {
   const { language, t } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = TIMER_UI[language] ?? TIMER_UI.en;
 
   const {
     timerInitialMs,
@@ -57,9 +59,7 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
         {t.tools.timer}
       </h1>
       <p style={{ fontSize: '0.88rem', color: 'var(--ink-secondary)', marginBottom: '1.5rem' }}>
-        {isEn
-          ? 'Keeps running in the background while you navigate 9:41.'
-          : 'Sigue activo en segundo plano aunque navegues por 9:41.'}
+        {ui.subtitle}
       </p>
 
       <div className="surface-card" style={{ padding: '2.25rem 1.75rem' }}>
@@ -114,7 +114,7 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
             }}
           >
             <BellRing size={15} aria-hidden="true" />
-            <span>{isEn ? 'Time is up' : 'Tiempo completado'}</span>
+            <span>{ui.timeIsUp}</span>
           </div>
         )}
 
@@ -126,12 +126,12 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
             onClick={toggleTimer}
           >
             {timerRunning ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            <span>{timerRunning ? (isEn ? 'Pause' : 'Pausar') : (isEn ? 'Start' : 'Iniciar')}</span>
+            <span>{timerRunning ? common.pause : common.start}</span>
           </button>
 
           <button type="button" className="btn-secondary" onClick={resetTimer}>
             <RotateCcw size={15} aria-hidden="true" />
-            <span>{isEn ? 'Reset' : 'Reiniciar'}</span>
+            <span>{common.reset}</span>
           </button>
         </div>
 
@@ -149,7 +149,7 @@ export const Timer: React.FC<TimerProps> = ({ tools }) => {
               }}
               onClick={() => selectTimerPreset(p.seconds)}
             >
-              {p.label}
+              {ui.presetMin(p.mins)}
             </button>
           ))}
         </div>

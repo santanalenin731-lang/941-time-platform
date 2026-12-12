@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Terminal, Copy, Check, Pause, Play, RotateCcw } from 'lucide-react';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
+import { COMMON_TOOL_UI, UNIX_CONVERTER_UI } from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -57,7 +58,8 @@ function toLocalDatetimeInput(date: Date): string {
 
 export const UnixConverter: React.FC = () => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = UNIX_CONVERTER_UI[language] ?? UNIX_CONVERTER_UI.en;
   const nowTs = useClock();
 
   const [isPaused, setIsPaused] = useState(false);
@@ -99,43 +101,36 @@ export const UnixConverter: React.FC = () => {
   const discordTags = useMemo(() => {
     const ts = parsed.date ? parsed.seconds : liveSeconds;
     return [
-      { id: 'R', labelEn: 'Relative', labelEs: 'Relativo', code: `<t:${ts}:R>` },
-      { id: 'F', labelEn: 'Full Date & Time', labelEs: 'Fecha y hora completa', code: `<t:${ts}:F>` },
-      { id: 'f', labelEn: 'Short Date & Time', labelEs: 'Fecha y hora corta', code: `<t:${ts}:f>` },
-      { id: 't', labelEn: 'Short Time', labelEs: 'Hora corta', code: `<t:${ts}:t>` },
-      { id: 'D', labelEn: 'Long Date', labelEs: 'Fecha larga', code: `<t:${ts}:D>` },
-      { id: 'slack', labelEn: 'Slack Markup', labelEs: 'Formato Slack', code: `<!date^${ts}^{date_short_pretty} {time}|${new Date(ts * 1000).toISOString()}>` }
+      { id: 'R', label: ui.discordLabels.R, code: `<t:${ts}:R>` },
+      { id: 'F', label: ui.discordLabels.F, code: `<t:${ts}:F>` },
+      { id: 'f', label: ui.discordLabels.f, code: `<t:${ts}:f>` },
+      { id: 't', label: ui.discordLabels.t, code: `<t:${ts}:t>` },
+      { id: 'D', label: ui.discordLabels.D, code: `<t:${ts}:D>` },
+      { id: 'slack', label: ui.discordLabels.slack, code: `<!date^${ts}^{date_short_pretty} {time}|${new Date(ts * 1000).toISOString()}>` }
     ];
-  }, [parsed.date, parsed.seconds, liveSeconds]);
+  }, [parsed.date, parsed.seconds, liveSeconds, ui.discordLabels]);
 
-  const unitLabel: Record<DetectedUnit, string> = {
-    seconds: isEn ? 'Seconds (10 digits)' : 'Segundos (10 dígitos)',
-    milliseconds: isEn ? 'Milliseconds (13 digits)' : 'Milisegundos (13 dígitos)',
-    microseconds: isEn ? 'Microseconds (16 digits)' : 'Microsegundos (16 dígitos)',
-    nanoseconds: isEn ? 'Nanoseconds (19 digits)' : 'Nanosegundos (19 dígitos)'
-  };
+  const unitLabel: Record<DetectedUnit, string> = ui.unitLabels;
 
   return (
-    <section className="tool-page" aria-label={isEn ? 'Unix Timestamp Converter' : 'Conversor de Unix Timestamp'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <Terminal size={13} aria-hidden="true" />
-          <span>{isEn ? 'Developer Precision Tool' : 'Herramienta para Desarrolladores'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {isEn ? 'Unix Timestamp & Epoch Converter' : 'Conversor Unix Timestamp / Epoch & ISO-8601'}
+          {ui.title}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Live Epoch clock with automatic detection for seconds, milliseconds, microseconds, ISO-8601, RFC 2822, and Discord/Slack dynamic timestamp tags.'
-            : 'Reloj Epoch en vivo con detección automática de segundos, milisegundos, microsegundos, ISO-8601, RFC 2822 y generador de etiquetas para Discord y Slack.'}
+          {ui.subtitle}
         </p>
       </header>
 
       {/* Live Epoch Hero Bar */}
       <div className="surface-card tool-stage-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
         <div>
-          <span className="tool-pane-label">{isEn ? 'Current Unix Epoch Time (Seconds)' : 'Timestamp Unix Actual (Segundos)'}</span>
+          <span className="tool-pane-label">{ui.currentEpochLabel}</span>
           <div className="tool-clock-readout tool-clock-readout--accent" style={{ marginTop: '0.25rem' }}>
             {liveSeconds}
           </div>
@@ -147,11 +142,11 @@ export const UnixConverter: React.FC = () => {
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn-secondary" onClick={handleTogglePause}>
             {isPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-            <span>{isPaused ? (isEn ? 'Resume' : 'Reanudar') : isEn ? 'Pause' : 'Pausar'}</span>
+            <span>{isPaused ? common.resume : common.pause}</span>
           </button>
           <button type="button" className="btn-primary" onClick={() => copyValue('live-sec', liveSeconds.toString())}>
             {copiedKey === 'live-sec' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span>{copiedKey === 'live-sec' ? (isEn ? 'Copied' : 'Copiado') : isEn ? 'Copy Epoch' : 'Copiar Epoch'}</span>
+            <span>{copiedKey === 'live-sec' ? common.copied : ui.copyEpoch}</span>
           </button>
         </div>
       </div>
@@ -162,7 +157,7 @@ export const UnixConverter: React.FC = () => {
           <div className="tool-pane">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
               <label htmlFor="epoch-input" className="tool-pane-label">
-                {isEn ? 'Unix Timestamp (Auto-detect)' : 'Timestamp Unix (Auto-detección)'}
+                {ui.unixInputLabel}
               </label>
               {parsed.date && (
                 <span className="tool-badge tool-badge--accent">{unitLabel[parsed.unit]}</span>
@@ -184,7 +179,7 @@ export const UnixConverter: React.FC = () => {
             <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
               <button type="button" className="tool-preset-chip" onClick={handleUseNow}>
                 <RotateCcw size={12} aria-hidden="true" />
-                <span>{isEn ? 'Now' : 'Ahora'}</span>
+                <span>{common.now}</span>
               </button>
               <button
                 type="button"
@@ -195,7 +190,7 @@ export const UnixConverter: React.FC = () => {
                   setDateInput(toLocalDatetimeInput(new Date()));
                 }}
               >
-                {isEn ? 'Use ms' : 'Usar ms'}
+                {ui.useMs}
               </button>
               <button
                 type="button"
@@ -206,14 +201,14 @@ export const UnixConverter: React.FC = () => {
                   setDateInput(toLocalDatetimeInput(new Date(next * 1000)));
                 }}
               >
-                +24h
+                +24{common.units.h}
               </button>
             </div>
           </div>
 
           <div className="tool-pane">
             <label htmlFor="human-date-input" className="tool-pane-label">
-              {isEn ? 'Human Date & Time (Local)' : 'Fecha y Hora (Local)'}
+              {ui.humanDateLabel}
             </label>
             <input
               id="human-date-input"
@@ -224,10 +219,8 @@ export const UnixConverter: React.FC = () => {
             />
             <span className="tool-metric-sub">
               {parsed.date
-                ? `${isEn ? 'Relative:' : 'Relativo:'} ${formatRelative(parsed.date.getTime(), nowTs, languageInfo.locale)}`
-                : isEn
-                  ? 'Enter a valid numeric Unix timestamp'
-                  : 'Introduce un timestamp Unix numérico válido'}
+                ? `${ui.relativePrefix} ${formatRelative(parsed.date.getTime(), nowTs, languageInfo.locale)}`
+                : ui.invalidEpoch}
             </span>
           </div>
         </div>
@@ -248,7 +241,7 @@ export const UnixConverter: React.FC = () => {
               },
               {
                 key: 'local',
-                label: isEn ? 'Your Local Time' : 'Tu Hora Local',
+                label: ui.yourLocalTime,
                 value: new Intl.DateTimeFormat(languageInfo.locale, {
                   dateStyle: 'full',
                   timeStyle: 'long'
@@ -256,7 +249,7 @@ export const UnixConverter: React.FC = () => {
               },
               {
                 key: 'ms',
-                label: isEn ? 'Milliseconds' : 'Milisegundos',
+                label: ui.millisecondsLabel,
                 value: parsed.date.getTime().toString()
               }
             ].map((row) => (
@@ -272,7 +265,7 @@ export const UnixConverter: React.FC = () => {
                   onClick={() => copyValue(row.key, row.value)}
                 >
                   {copiedKey === row.key ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                  <span>{copiedKey === row.key ? (isEn ? 'Copied' : 'Copiado') : isEn ? 'Copy' : 'Copiar'}</span>
+                  <span>{copiedKey === row.key ? common.copied : common.copy}</span>
                 </button>
               </div>
             ))}
@@ -284,12 +277,10 @@ export const UnixConverter: React.FC = () => {
       <div className="surface-card tool-stage-card">
         <div style={{ marginBottom: '0.9rem' }}>
           <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-            {isEn ? 'Discord & Slack Dynamic Timestamps' : 'Etiquetas Dinámicas para Discord y Slack'}
+            {ui.discordTitle}
           </h2>
           <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-            {isEn
-              ? 'Paste these snippets into Discord or Slack — every reader automatically sees the time in their own local timezone.'
-              : 'Pega estos códigos en Discord o Slack: cada persona verá automáticamente la fecha y hora en su propia zona horaria.'}
+            {ui.discordSubtitle}
           </p>
         </div>
 
@@ -298,7 +289,7 @@ export const UnixConverter: React.FC = () => {
             <div key={tag.id} className="tool-code-row">
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)', fontWeight: 600 }}>
-                  {isEn ? tag.labelEn : tag.labelEs}
+                  {tag.label}
                 </div>
                 <div className="tool-code-value">{tag.code}</div>
               </div>
@@ -307,7 +298,7 @@ export const UnixConverter: React.FC = () => {
                 className="btn-icon"
                 style={{ width: '32px', height: '32px', flexShrink: 0 }}
                 onClick={() => copyValue(`tag-${tag.id}`, tag.code)}
-                aria-label={`Copy ${tag.code}`}
+                aria-label={ui.copyCodeAria(tag.code)}
               >
                 {copiedKey === `tag-${tag.id}` ? <Check size={14} style={{ color: 'var(--status-open)' }} /> : <Copy size={14} />}
               </button>

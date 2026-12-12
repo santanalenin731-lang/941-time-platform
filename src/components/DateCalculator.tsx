@@ -7,7 +7,12 @@ import {
   parseLocalDate,
   downloadIcsFile
 } from '../lib/dateAstronomy';
-import { useLanguage } from '../lib/i18n.tsx';
+import { useLanguage, getTranslatedCountry } from '../lib/i18n.tsx';
+import {
+  COMMON_TOOL_UI,
+  DATE_CALCULATOR_UI,
+  getTranslatedHolidayName
+} from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -34,7 +39,8 @@ function diffYearsMonthsDays(start: Date, end: Date): { years: number; months: n
 
 export const DateCalculator: React.FC = () => {
   const { language, languageInfo } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = DATE_CALCULATOR_UI[language] ?? DATE_CALCULATOR_UI.en;
 
   const todayIso = useMemo(() => formatIsoDate(new Date()), []);
   const plus30Iso = useMemo(() => {
@@ -175,24 +181,20 @@ export const DateCalculator: React.FC = () => {
       day: 'numeric'
     }).format(d);
 
-  const weekdayLabels = isEn
-    ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-    : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const weekdayLabels = ui.weekdaysShort;
 
   return (
-    <section className="tool-page" aria-label={isEn ? 'Date & Business Days Calculator' : 'Calculadora de Fechas y Días Hábiles'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <CalendarDays size={13} aria-hidden="true" />
-          <span>{isEn ? 'Date Intelligence' : 'Inteligencia de Fechas'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {isEn ? 'Date Duration, Add Days & Business Days' : 'Calculadora de Fechas y Días Hábiles'}
+          {ui.title}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Instant day counts between dates, add or subtract calendar/business days (with Schengen 90-day preset & .ics export), and exclude official public holidays.'
-            : 'Calcula al instante días entre fechas, suma o resta días (con presets de +15, +30, +90 visa Schengen y exportación .ics) y descuenta fines de semana y feriados oficiales.'}
+          {ui.subtitle}
         </p>
       </header>
 
@@ -206,7 +208,7 @@ export const DateCalculator: React.FC = () => {
             data-active={mode === 'duration'}
             onClick={() => setMode('duration')}
           >
-            {isEn ? 'Duration Between Dates' : 'Duración entre fechas'}
+            {ui.tabDuration}
           </button>
           <button
             type="button"
@@ -215,7 +217,7 @@ export const DateCalculator: React.FC = () => {
             data-active={mode === 'add-sub'}
             onClick={() => setMode('add-sub')}
           >
-            {isEn ? 'Add / Subtract Days' : 'Sumar / Restar días'}
+            {ui.tabAddSub}
           </button>
           <button
             type="button"
@@ -224,7 +226,7 @@ export const DateCalculator: React.FC = () => {
             data-active={mode === 'business'}
             onClick={() => setMode('business')}
           >
-            {isEn ? 'Business Days' : 'Días hábiles'}
+            {ui.tabBusiness}
           </button>
         </div>
       </div>
@@ -235,7 +237,7 @@ export const DateCalculator: React.FC = () => {
           <div className="surface-card tool-stage-card">
             <div className="tool-pair-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))' }}>
               <div className="tool-pane">
-                <label htmlFor="dur-start" className="tool-pane-label">{isEn ? 'Start Date' : 'Fecha inicial'}</label>
+                <label htmlFor="dur-start" className="tool-pane-label">{ui.startDate}</label>
                 <input
                   id="dur-start"
                   type="date"
@@ -245,7 +247,7 @@ export const DateCalculator: React.FC = () => {
                 />
               </div>
               <div className="tool-pane">
-                <label htmlFor="dur-end" className="tool-pane-label">{isEn ? 'End Date' : 'Fecha final'}</label>
+                <label htmlFor="dur-end" className="tool-pane-label">{ui.endDate}</label>
                 <input
                   id="dur-end"
                   type="date"
@@ -263,44 +265,44 @@ export const DateCalculator: React.FC = () => {
                   checked={includeEndDate}
                   onChange={(e) => setIncludeEndDate(e.target.checked)}
                 />
-                <span>{isEn ? 'Include end date (+1 day)' : 'Incluir día final (+1 día)'}</span>
+                <span>{ui.includeEndDatePlus1}</span>
               </label>
 
               <div className="tool-clock-readout tool-clock-readout--accent">
-                {durationResult.totalDays.toLocaleString()} {isEn ? 'days' : 'días'}
+                {durationResult.totalDays.toLocaleString(languageInfo.locale)} {ui.daysUnit}
               </div>
             </div>
           </div>
 
           <div className="tool-metrics-grid">
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Years · Months · Days' : 'Años · Meses · Días'}</span>
+              <span className="tool-metric-label">{ui.ymdLabel}</span>
               <span className="tool-metric-value">
-                {durationResult.ymd.years}y {durationResult.ymd.months}m {durationResult.ymd.days}d
+                {durationResult.ymd.years}{common.units.y} {durationResult.ymd.months}{common.units.mo} {durationResult.ymd.days}{common.units.d}
               </span>
             </div>
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Weeks' : 'Semanas'}</span>
+              <span className="tool-metric-label">{ui.weeksLabel}</span>
               <span className="tool-metric-value">
-                {durationResult.weeks}w {durationResult.remDays}d
+                {durationResult.weeks}{common.units.w} {durationResult.remDays}{common.units.d}
               </span>
             </div>
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Total Hours' : 'Horas totales'}</span>
-              <span className="tool-metric-value">{durationResult.hours.toLocaleString()} h</span>
+              <span className="tool-metric-label">{ui.totalHoursLabel}</span>
+              <span className="tool-metric-value">{durationResult.hours.toLocaleString(languageInfo.locale)} {common.units.h}</span>
             </div>
           </div>
 
           {!durationResult.exceededCap && (
             <div className="surface-card tool-stage-card">
               <h2 style={{ fontSize: '0.98rem', fontWeight: 700, marginBottom: '0.85rem', color: 'var(--ink-primary)' }}>
-                {isEn ? 'Weekday Breakdown' : 'Desglose por día de la semana'}
+                {ui.weekdayBreakdown}
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(85px, 1fr))', gap: '0.5rem' }}>
                 {weekdayLabels.map((lbl, idx) => (
                   <div key={lbl} className="countdown-box" style={{ padding: '0.65rem 0.5rem' }}>
                     <div className="countdown-num" style={{ fontSize: '1.25rem' }}>
-                      {durationResult.weekdayCounts[idx]}
+                      {durationResult.weekdayCounts[idx].toLocaleString(languageInfo.locale)}
                     </div>
                     <div className="countdown-unit">{lbl}</div>
                   </div>
@@ -316,12 +318,12 @@ export const DateCalculator: React.FC = () => {
         <div className="surface-card tool-stage-card">
           <div className="tool-presets-bar">
             {[
-              { d: 15, label: '+15d' },
-              { d: 30, label: '+30d' },
-              { d: 60, label: '+60d' },
-              { d: 90, label: isEn ? '+90d (Schengen)' : '+90d (Visa Schengen)' },
-              { d: 180, label: '+180d' },
-              { d: 365, label: '+1 año' }
+              { d: 15, label: `+15${common.units.d}` },
+              { d: 30, label: `+30${common.units.d}` },
+              { d: 60, label: `+60${common.units.d}` },
+              { d: 90, label: ui.presetSchengen90 },
+              { d: 180, label: `+180${common.units.d}` },
+              { d: 365, label: ui.presetOneYear }
             ].map((p) => (
               <button
                 key={p.d}
@@ -340,7 +342,7 @@ export const DateCalculator: React.FC = () => {
 
           <div className="tool-pair-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
             <div className="tool-pane">
-              <label htmlFor="add-base" className="tool-pane-label">{isEn ? 'Starting Date' : 'Fecha base'}</label>
+              <label htmlFor="add-base" className="tool-pane-label">{ui.startingDate}</label>
               <input
                 id="add-base"
                 type="date"
@@ -351,14 +353,14 @@ export const DateCalculator: React.FC = () => {
             </div>
 
             <div className="tool-pane">
-              <span className="tool-pane-label">{isEn ? 'Add or Subtract Days' : 'Sumar o restar días'}</span>
+              <span className="tool-pane-label">{ui.addOrSubDays}</span>
               <div style={{ display: 'flex', gap: '0.45rem' }}>
                 <button
                   type="button"
                   className={operation === 'add' ? 'btn-primary' : 'btn-secondary'}
                   style={{ minHeight: '42px', padding: '0 0.75rem' }}
                   onClick={() => setOperation('add')}
-                  aria-label="Add"
+                  aria-label={ui.addAria}
                 >
                   <Plus size={15} />
                 </button>
@@ -367,7 +369,7 @@ export const DateCalculator: React.FC = () => {
                   className={operation === 'sub' ? 'btn-primary' : 'btn-secondary'}
                   style={{ minHeight: '42px', padding: '0 0.75rem' }}
                   onClick={() => setOperation('sub')}
-                  aria-label="Subtract"
+                  aria-label={ui.subAria}
                 >
                   <Minus size={15} />
                 </button>
@@ -386,14 +388,14 @@ export const DateCalculator: React.FC = () => {
                   checked={onlyBusinessAdd}
                   onChange={(e) => setOnlyBusinessAdd(e.target.checked)}
                 />
-                <span>{isEn ? 'Count business days only' : 'Contar solo días hábiles'}</span>
+                <span>{ui.onlyBusinessLabel}</span>
               </label>
             </div>
           </div>
 
           <div style={{ marginTop: '1.25rem', paddingTop: '1.15rem', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
             <div>
-              <div className="tool-pane-label">{isEn ? 'Resulting Date' : 'Fecha resultante'}</div>
+              <div className="tool-pane-label">{ui.resultingDate}</div>
               <div className="tool-clock-readout tool-clock-readout--accent" style={{ fontSize: 'clamp(1.35rem, 3.5vw, 2.05rem)', textTransform: 'capitalize', marginTop: '0.2rem' }}>
                 {formatFullDate(addSubResult.targetDate)}
               </div>
@@ -406,19 +408,17 @@ export const DateCalculator: React.FC = () => {
               type="button"
               className="btn-primary"
               onClick={() =>
-                downloadIcsFile(`941am-${addSubResult.iso}.ics`, [
+                downloadIcsFile(`time941-${addSubResult.iso}.ics`, [
                   {
                     date: addSubResult.iso,
-                    summary: isEn
-                      ? `Target date (${operation === 'add' ? '+' : '-'}${deltaDays} days)`
-                      : `Fecha objetivo (${operation === 'add' ? '+' : '-'}${deltaDays} días)`,
-                    description: 'Generated by 9:41 AM Date Calculator'
+                    summary: ui.icsTargetSummary(operation, deltaDays),
+                    description: ui.icsDescription
                   }
                 ])
               }
             >
               <Download size={15} aria-hidden="true" />
-              <span>{isEn ? 'Add to Calendar (.ics)' : 'Añadir a Calendario (.ics)'}</span>
+              <span>{ui.addToCalendar}</span>
             </button>
           </div>
         </div>
@@ -430,7 +430,7 @@ export const DateCalculator: React.FC = () => {
           <div className="surface-card tool-stage-card">
             <div className="tool-pair-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
               <div className="tool-pane">
-                <label htmlFor="biz-country" className="tool-pane-label">{isEn ? 'Country Holidays' : 'Feriados del país'}</label>
+                <label htmlFor="biz-country" className="tool-pane-label">{ui.countryHolidays}</label>
                 <select
                   id="biz-country"
                   className="tool-select"
@@ -439,13 +439,13 @@ export const DateCalculator: React.FC = () => {
                 >
                   {HOLIDAY_COUNTRIES.map((c) => (
                     <option key={c.code} value={c.code}>
-                      {isEn ? c.nameEn : c.nameEs}
+                      {getTranslatedCountry(c.code, languageInfo.locale, c.nameEn)}
                     </option>
                   ))}
                 </select>
               </div>
               <div className="tool-pane">
-                <label htmlFor="biz-start" className="tool-pane-label">{isEn ? 'From' : 'Desde'}</label>
+                <label htmlFor="biz-start" className="tool-pane-label">{ui.from}</label>
                 <input
                   id="biz-start"
                   type="date"
@@ -455,7 +455,7 @@ export const DateCalculator: React.FC = () => {
                 />
               </div>
               <div className="tool-pane">
-                <label htmlFor="biz-end" className="tool-pane-label">{isEn ? 'To' : 'Hasta'}</label>
+                <label htmlFor="biz-end" className="tool-pane-label">{ui.to}</label>
                 <input
                   id="biz-end"
                   type="date"
@@ -473,13 +473,13 @@ export const DateCalculator: React.FC = () => {
                   checked={includeEndDate}
                   onChange={(e) => setIncludeEndDate(e.target.checked)}
                 />
-                <span>{isEn ? 'Include end date' : 'Incluir día final'}</span>
+                <span>{ui.includeEndDate}</span>
               </label>
 
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
                 <Briefcase size={20} style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
                 <span className="tool-clock-readout tool-clock-readout--accent">
-                  {businessResult.businessDays} {isEn ? 'working days' : 'días hábiles'}
+                  {businessResult.businessDays.toLocaleString(languageInfo.locale)} {ui.workingDays}
                 </span>
               </div>
             </div>
@@ -487,16 +487,16 @@ export const DateCalculator: React.FC = () => {
 
           <div className="tool-metrics-grid">
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Total Calendar Days' : 'Días naturales'}</span>
-              <span className="tool-metric-value">{businessResult.totalDays}</span>
+              <span className="tool-metric-label">{ui.totalCalendarDays}</span>
+              <span className="tool-metric-value">{businessResult.totalDays.toLocaleString(languageInfo.locale)}</span>
             </div>
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Weekend Days Excluded' : 'Fines de semana descontados'}</span>
-              <span className="tool-metric-value">{businessResult.weekendDays}</span>
+              <span className="tool-metric-label">{ui.weekendDaysExcluded}</span>
+              <span className="tool-metric-value">{businessResult.weekendDays.toLocaleString(languageInfo.locale)}</span>
             </div>
             <div className="tool-metric-card">
-              <span className="tool-metric-label">{isEn ? 'Public Holidays Excluded' : 'Feriados descontados'}</span>
-              <span className="tool-metric-value">{businessResult.excludedHolidays.length}</span>
+              <span className="tool-metric-label">{ui.publicHolidaysExcluded}</span>
+              <span className="tool-metric-value">{businessResult.excludedHolidays.length.toLocaleString(languageInfo.locale)}</span>
             </div>
           </div>
 
@@ -504,15 +504,15 @@ export const DateCalculator: React.FC = () => {
             <div className="surface-card tool-table-card">
               <div className="tool-table-header">
                 <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-                  {isEn ? 'Public Holidays in This Range' : 'Feriados oficiales dentro del rango'}
+                  {ui.holidaysInRangeTitle}
                 </h2>
               </div>
               <div className="tool-table-scroll">
                 <table className="tool-table">
                   <thead>
                     <tr>
-                      <th>{isEn ? 'Date' : 'Fecha'}</th>
-                      <th>{isEn ? 'Holiday' : 'Festivo'}</th>
+                      <th>{ui.colDate}</th>
+                      <th>{ui.colHoliday}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -521,7 +521,7 @@ export const DateCalculator: React.FC = () => {
                         <td className="mono">{h.date}</td>
                         <td style={{ fontWeight: 500 }}>
                           <CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '0.45rem', color: 'var(--status-open)' }} />
-                          {isEn ? h.nameEn : h.nameEs}
+                          {getTranslatedHolidayName(h, language)}
                         </td>
                       </tr>
                     ))}

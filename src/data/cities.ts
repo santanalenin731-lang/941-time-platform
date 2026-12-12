@@ -2373,10 +2373,11 @@ export function getDetectedUserCity(): City {
       const tzParts = userTimezone.split('/');
       const rawCityName = (tzParts[tzParts.length - 1] || userTimezone).replace(/_/g, ' ');
       const rawCountryName = tzParts[0] || 'Local';
-      const cleanSlug = `hora-en-${rawCityName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
-      
+      const normalizedCitySlug = rawCityName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const cleanSlug = `hora-en-${normalizedCitySlug}`;
+
       return {
-        id: `auto-${userTimezone.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+        id: `auto-${userTimezone.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
         name: rawCityName,
         country: rawCountryName,
         countryCode: 'LOC',
@@ -2386,7 +2387,7 @@ export function getDetectedUserCity(): City {
         population: 0,
         region: 'Local',
         seoSlug: cleanSlug,
-        seoTitle: `Hora exacta en ${rawCityName}`
+        seoTitle: `Time 941 — ${rawCityName}`
       };
     }
   } catch (err) {
@@ -2422,7 +2423,6 @@ const AIRPORTS_MAP: Record<string, CityAirport> = {
   "santiago": { name: "Aeropuerto Internacional Arturo Merino Benítez", iata: "SCL" },
   "lima": { name: "Aeropuerto Internacional Jorge Chávez", iata: "LIM" },
   "sao-paulo": { name: "Aeroporto Internacional de São Paulo-Guarulhos", iata: "GRU" },
-  "rio-de-janeiro": { name: "Aeroporto Internacional do Rio de Janeiro-Galeão", iata: "GIG" },
   "berlin": { name: "Flughafen Berlin Brandenburg", iata: "BER" },
   "roma": { name: "Aeroporto di Roma-Fiumicino", iata: "FCO" },
   "amsterdam": { name: "Amsterdam Airport Schiphol", iata: "AMS" },
@@ -2433,7 +2433,6 @@ const AIRPORTS_MAP: Record<string, CityAirport> = {
   "hong-kong": { name: "Hong Kong International Airport", iata: "HKG" },
   "seul": { name: "Incheon International Airport", iata: "ICN" },
   "pekin": { name: "Beijing Capital International Airport", iata: "PEK" },
-  "shanghai": { name: "Shanghai Pudong International Airport", iata: "PVG" },
   "moscu": { name: "Sheremetyevo International Airport", iata: "SVO" },
   "estambul": { name: "Istanbul Airport", iata: "IST" },
   "el-cairo": { name: "Cairo International Airport", iata: "CAI" },
@@ -2448,7 +2447,6 @@ const AIRPORTS_MAP: Record<string, CityAirport> = {
   "houston": { name: "George Bush Intercontinental Airport", iata: "IAH" },
   "dallas": { name: "Dallas/Fort Worth International Airport", iata: "DFW" },
   "barcelona": { name: "Aeropuerto Josep Tarradellas Barcelona-El Prat", iata: "BCN" },
-  "munich": { name: "Flughafen München Franz Josef Strauß", iata: "MUC" },
   "zurich": { name: "Flughafen Zürich", iata: "ZRH" },
   "viena": { name: "Flughafen Wien-Schwechat", iata: "VIE" },
   "bruselas": { name: "Brussels Airport", iata: "BRU" },
@@ -2456,7 +2454,6 @@ const AIRPORTS_MAP: Record<string, CityAirport> = {
   "atenas": { name: "Athens International Airport Eleftherios Venizelos", iata: "ATH" },
   "bangkok": { name: "Suvarnabhumi Airport", iata: "BKK" },
   "nueva-delhi": { name: "Indira Gandhi International Airport", iata: "DEL" },
-  "mumbai": { name: "Chhatrapati Shivaji Maharaj International Airport", iata: "BOM" },
   "managua": { name: "Aeropuerto Internacional Augusto C. Sandino", iata: "MGA" },
   "ciudad-de-belice": { name: "Philip S. W. Goldson International Airport", iata: "BZE" },
   "georgetown": { name: "Cheddi Jagan International Airport", iata: "GEO" },

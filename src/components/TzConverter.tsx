@@ -4,6 +4,11 @@ import { TIMEZONE_ABBREVS, POPULAR_TZ_PAIRS, TimezoneAbbrev } from '../data/time
 import { getOffsetMinutesForTimezone, formatOffsetMinutes, getCityDstStatus } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
+import {
+  COMMON_TOOL_UI,
+  TZ_CONVERTER_UI,
+  getTranslatedTimezone
+} from '../data/uiToolsTranslations';
 import '../styles/tools.css';
 import { ToolGuide } from './ToolGuide';
 
@@ -18,7 +23,12 @@ function getEffectiveOffset(tz: TimezoneAbbrev, now: Date): number {
   return getOffsetMinutesForTimezone(tz.iana, now);
 }
 
-function formatConvertedTime(totalMinutesFromMidnight: number, is24Hour: boolean): {
+function formatConvertedTime(
+  totalMinutesFromMidnight: number,
+  is24Hour: boolean,
+  amLabel: string,
+  pmLabel: string
+): {
   timeText: string;
   dayShift: number;
 } {
@@ -31,14 +41,15 @@ function formatConvertedTime(totalMinutesFromMidnight: number, is24Hour: boolean
   if (is24Hour) {
     return { timeText: `${h.toString().padStart(2, '0')}:${mStr}`, dayShift };
   }
-  const period = h >= 12 ? 'PM' : 'AM';
+  const period = h >= 12 ? pmLabel : amLabel;
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return { timeText: `${h12}:${mStr} ${period}`, dayShift };
 }
 
 export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
   const { language } = useLanguage();
-  const isEn = language === 'en';
+  const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
+  const ui = TZ_CONVERTER_UI[language] ?? TZ_CONVERTER_UI.en;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
@@ -63,17 +74,20 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
   const fromDst = useMemo(() => getCityDstStatus(fromTz.iana), [fromTz.iana]);
   const toDst = useMemo(() => getCityDstStatus(toTz.iana), [toTz.iana]);
 
-  const fromFormatted = formatConvertedTime(selectedMinuteOfDay, is24Hour);
-  const toFormatted = formatConvertedTime(selectedMinuteOfDay + diffMinutes, is24Hour);
+  const fromTrans = useMemo(() => getTranslatedTimezone(fromTz, language), [fromTz, language]);
+  const toTrans = useMemo(() => getTranslatedTimezone(toTz, language), [toTz, language]);
+
+  const fromFormatted = formatConvertedTime(selectedMinuteOfDay, is24Hour, common.am, common.pm);
+  const toFormatted = formatConvertedTime(selectedMinuteOfDay + diffMinutes, is24Hour, common.am, common.pm);
 
   const diffLabel = useMemo(() => {
-    if (diffMinutes === 0) return isEn ? 'Same time (0h)' : 'Misma hora (0h)';
+    if (diffMinutes === 0) return ui.sameTime;
     const sign = diffMinutes > 0 ? '+' : '-';
     const abs = Math.abs(diffMinutes);
     const h = Math.floor(abs / 60);
     const m = abs % 60;
-    return m > 0 ? `${sign}${h}h ${m}m` : `${sign}${h}h`;
-  }, [diffMinutes, isEn]);
+    return m > 0 ? `${sign}${h}${common.units.h} ${m}${common.units.m}` : `${sign}${h}${common.units.h}`;
+  }, [diffMinutes, ui.sameTime, common.units.h, common.units.m]);
 
   const handleSetNow = () => {
     const utcMins = nowDate.getUTCHours() * 60 + nowDate.getUTCMinutes();
@@ -89,13 +103,9 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
   const handleCopySummary = () => {
     const dayNote =
       toFormatted.dayShift > 0
-        ? isEn
-          ? ' (next day)'
-          : ' (día siguiente)'
+        ? ui.nextDayParens
         : toFormatted.dayShift < 0
-          ? isEn
-            ? ' (previous day)'
-            : ' (día anterior)'
+          ? ui.prevDayParens
           : '';
     const text = `${fromFormatted.timeText} ${fromTz.abbr} = ${toFormatted.timeText} ${toTz.abbr}${dayNote}`;
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -108,37 +118,35 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
     return Array.from({ length: 24 }, (_, hour) => {
       const fromMins = hour * 60;
       const toMins = fromMins + diffMinutes;
-      const f = formatConvertedTime(fromMins, is24Hour);
-      const t = formatConvertedTime(toMins, is24Hour);
+      const f = formatConvertedTime(fromMins, is24Hour, common.am, common.pm);
+      const t = formatConvertedTime(toMins, is24Hour, common.am, common.pm);
       const toHour = Math.floor((((toMins % 1440) + 1440) % 1440) / 60);
       const isOverlap = hour >= 9 && hour < 18 && toHour >= 9 && toHour < 18;
       return { hour, from: f, to: t, isOverlap };
     });
-  }, [diffMinutes, is24Hour]);
+  }, [diffMinutes, is24Hour, common.am, common.pm]);
 
   const timeInputValue = `${Math.floor(selectedMinuteOfDay / 60)
     .toString()
     .padStart(2, '0')}:${(selectedMinuteOfDay % 60).toString().padStart(2, '0')}`;
 
   return (
-    <section className="tool-page" aria-label={isEn ? 'Time Zone Abbreviation Converter' : 'Conversor de Siglas Horarias'}>
+    <section className="tool-page" aria-label={ui.ariaLabel}>
       <header className="tool-header">
         <span className="tool-eyebrow">
           <Clock size={13} aria-hidden="true" />
-          <span>{isEn ? 'Time Zone Converter' : 'Conversor de Husos Horarios'}</span>
+          <span>{ui.eyebrow}</span>
         </span>
         <h1 className="tool-title">
-          {fromTz.abbr} {isEn ? 'to' : 'a'} {toTz.abbr} {isEn ? 'Converter' : '— Conversor de Hora'}
+          {ui.title(fromTz.abbr, toTz.abbr)}
         </h1>
         <p className="tool-subtitle">
-          {isEn
-            ? 'Instant conversion across EST, PST, CST, CET, UTC, GMT, IST and 20+ global abbreviations with live DST awareness and a full 24-hour reference table.'
-            : 'Conversión instantánea entre EST, PST, CST, CET, UTC, GMT, IST y más de 20 siglas globales con detección de horario de verano (DST) y tabla completa de 24 horas.'}
+          {ui.subtitle}
         </p>
       </header>
 
       {/* Popular 1-click Pairs */}
-      <div className="tool-presets-bar" aria-label={isEn ? 'Popular conversions' : 'Conversiones populares'}>
+      <div className="tool-presets-bar" aria-label={ui.popularAria}>
         {POPULAR_TZ_PAIRS.map((pair) => (
           <button
             key={pair.label}
@@ -159,24 +167,27 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
       <div className="surface-card tool-stage-card">
         <div className="tool-pair-grid">
           <div className="tool-pane">
-            <span className="tool-pane-label">{isEn ? 'From Time Zone' : 'Desde zona horaria'}</span>
+            <span className="tool-pane-label">{ui.fromLabel}</span>
             <select
               className="tool-select"
               value={fromId}
               onChange={(e) => setFromId(e.target.value)}
-              aria-label={isEn ? 'Source time zone' : 'Zona horaria de origen'}
+              aria-label={ui.fromSelectAria}
             >
-              {TIMEZONE_ABBREVS.map((tz) => (
-                <option key={tz.id} value={tz.id}>
-                  {tz.abbr} — {isEn ? tz.nameEn : tz.nameEs} ({formatOffsetMinutes(getEffectiveOffset(tz, nowDate))})
-                </option>
-              ))}
+              {TIMEZONE_ABBREVS.map((tz) => {
+                const tzT = getTranslatedTimezone(tz, language);
+                return (
+                  <option key={tz.id} value={tz.id}>
+                    {tz.abbr} — {tzT.name} ({formatOffsetMinutes(getEffectiveOffset(tz, nowDate))})
+                  </option>
+                );
+              })}
             </select>
 
             <div className="tool-clock-readout">{fromFormatted.timeText}</div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span className="tool-metric-sub">{fromTz.sampleCity}</span>
+              <span className="tool-metric-sub">{fromTrans.sampleCity}</span>
               <span className="tool-badge tool-badge--muted">{formatOffsetMinutes(fromOffset)}</span>
             </div>
           </div>
@@ -185,44 +196,41 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
             type="button"
             className="tool-swap-btn"
             onClick={handleSwap}
-            title={isEn ? 'Swap time zones' : 'Intercambiar zonas'}
-            aria-label={isEn ? 'Swap time zones' : 'Intercambiar zonas'}
+            title={ui.swapZones}
+            aria-label={ui.swapZones}
           >
             <ArrowLeftRight size={17} aria-hidden="true" />
           </button>
 
           <div className="tool-pane">
-            <span className="tool-pane-label">{isEn ? 'To Time Zone' : 'A zona horaria'}</span>
+            <span className="tool-pane-label">{ui.toLabel}</span>
             <select
               className="tool-select"
               value={toId}
               onChange={(e) => setToId(e.target.value)}
-              aria-label={isEn ? 'Target time zone' : 'Zona horaria de destino'}
+              aria-label={ui.toSelectAria}
             >
-              {TIMEZONE_ABBREVS.map((tz) => (
-                <option key={tz.id} value={tz.id}>
-                  {tz.abbr} — {isEn ? tz.nameEn : tz.nameEs} ({formatOffsetMinutes(getEffectiveOffset(tz, nowDate))})
-                </option>
-              ))}
+              {TIMEZONE_ABBREVS.map((tz) => {
+                const tzT = getTranslatedTimezone(tz, language);
+                return (
+                  <option key={tz.id} value={tz.id}>
+                    {tz.abbr} — {tzT.name} ({formatOffsetMinutes(getEffectiveOffset(tz, nowDate))})
+                  </option>
+                );
+              })}
             </select>
 
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.55rem', flexWrap: 'wrap' }}>
               <span className="tool-clock-readout tool-clock-readout--accent">{toFormatted.timeText}</span>
               {toFormatted.dayShift !== 0 && (
                 <span className="tool-badge tool-badge--solar">
-                  {toFormatted.dayShift > 0
-                    ? isEn
-                      ? '+1 day'
-                      : '+1 día'
-                    : isEn
-                      ? '-1 day'
-                      : '-1 día'}
+                  {toFormatted.dayShift > 0 ? ui.plusOneDay : ui.minusOneDay}
                 </span>
               )}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <span className="tool-metric-sub">{toTz.sampleCity}</span>
+              <span className="tool-metric-sub">{toTrans.sampleCity}</span>
               <span className="tool-badge tool-badge--accent">{formatOffsetMinutes(toOffset)} · {diffLabel}</span>
             </div>
           </div>
@@ -231,7 +239,7 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
         {/* Instant Interactive Time Scrubber */}
         <div className="tool-slider-row">
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-            <span>{isEn ? 'Time:' : 'Hora:'}</span>
+            <span>{ui.timeLabel}</span>
             <input
               type="time"
               className="tool-input mono"
@@ -254,49 +262,45 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
             step={15}
             value={selectedMinuteOfDay}
             onChange={(e) => setSelectedMinuteOfDay(Number(e.target.value))}
-            aria-label={isEn ? 'Slide to adjust hour' : 'Desliza para ajustar la hora'}
+            aria-label={ui.sliderAria}
           />
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
             <button type="button" className="btn-secondary" style={{ minHeight: '36px', padding: '0 0.8rem', fontSize: '0.8rem' }} onClick={handleSetNow}>
               <RotateCcw size={13} aria-hidden="true" />
-              <span>{isEn ? 'Now' : 'Ahora'}</span>
+              <span>{common.now}</span>
             </button>
             <button type="button" className="btn-primary" style={{ minHeight: '36px', padding: '0 0.85rem', fontSize: '0.8rem' }} onClick={handleCopySummary}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              <span>{copied ? (isEn ? 'Copied' : 'Copiado') : isEn ? 'Copy' : 'Copiar'}</span>
+              <span>{copied ? common.copied : common.copy}</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* DST & Disambiguation Notice */}
-      {(fromTz.disambiguationEn || toTz.disambiguationEn || fromDst.isDstActive || toDst.isDstActive) && (
+      {(fromTrans.disambiguation || toTrans.disambiguation || fromDst.isDstActive || toDst.isDstActive) && (
         <div className="tool-callout" role="note">
           <Info size={16} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-            {fromTz.disambiguationEn && (
+            {fromTrans.disambiguation && (
               <span>
-                <strong>{fromTz.abbr}:</strong> {isEn ? fromTz.disambiguationEn : fromTz.disambiguationEs}
+                <strong>{fromTz.abbr}:</strong> {fromTrans.disambiguation}
               </span>
             )}
-            {toTz.disambiguationEn && toTz.id !== fromTz.id && (
+            {toTrans.disambiguation && toTz.id !== fromTz.id && (
               <span>
-                <strong>{toTz.abbr}:</strong> {isEn ? toTz.disambiguationEn : toTz.disambiguationEs}
+                <strong>{toTz.abbr}:</strong> {toTrans.disambiguation}
               </span>
             )}
             {fromDst.isDstActive && !fromTz.fixedOffsetMinutes && fromTz.dstPairAbbr && (
               <span>
-                {isEn
-                  ? `Daylight Saving Time is currently active in ${fromTz.sampleCity} (${fromTz.dstPairAbbr}, ${formatOffsetMinutes(fromOffset)}).`
-                  : `El horario de verano está activo ahora en ${fromTz.sampleCity} (${fromTz.dstPairAbbr}, ${formatOffsetMinutes(fromOffset)}).`}
+                {ui.dstActiveNotice(fromTrans.sampleCity, fromTz.dstPairAbbr, formatOffsetMinutes(fromOffset))}
               </span>
             )}
             {toDst.isDstActive && !toTz.fixedOffsetMinutes && toTz.dstPairAbbr && toTz.id !== fromTz.id && (
               <span>
-                {isEn
-                  ? `Daylight Saving Time is currently active in ${toTz.sampleCity} (${toTz.dstPairAbbr}, ${formatOffsetMinutes(toOffset)}).`
-                  : `El horario de verano está activo ahora en ${toTz.sampleCity} (${toTz.dstPairAbbr}, ${formatOffsetMinutes(toOffset)}).`}
+                {ui.dstActiveNotice(toTrans.sampleCity, toTz.dstPairAbbr, formatOffsetMinutes(toOffset))}
               </span>
             )}
           </div>
@@ -308,18 +312,14 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
         <div className="tool-table-header">
           <div>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--ink-primary)' }}>
-              {isEn
-                ? `24-Hour ${fromTz.abbr} to ${toTz.abbr} Chart`
-                : `Tabla 24 horas: ${fromTz.abbr} a ${toTz.abbr}`}
+              {ui.tableTitle(fromTz.abbr, toTz.abbr)}
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-              {isEn
-                ? 'Click any row to highlight it. Green rows indicate shared business hours (9:00–18:00).'
-                : 'Haz clic en cualquier fila para resaltarla. Las filas verdes marcan horario laboral compartido (9:00–18:00).'}
+              {ui.tableSubtitle}
             </p>
           </div>
           <span className="tool-badge tool-badge--open">
-            {isEn ? '9–18h Overlap' : 'Franja laboral 9–18h'}
+            {ui.overlapBadge}
           </span>
         </div>
 
@@ -329,7 +329,7 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
               <tr>
                 <th>{fromTz.abbr} ({formatOffsetMinutes(fromOffset)})</th>
                 <th>{toTz.abbr} ({formatOffsetMinutes(toOffset)})</th>
-                <th>{isEn ? 'Window' : 'Franja'}</th>
+                <th>{ui.windowCol}</th>
               </tr>
             </thead>
             <tbody>
@@ -348,14 +348,14 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
                     {row.to.timeText}
                     {row.to.dayShift !== 0 && (
                       <span style={{ marginLeft: '0.45rem', fontSize: '0.72rem', color: 'var(--status-solar)' }}>
-                        {row.to.dayShift > 0 ? '+1d' : '-1d'}
+                        {row.to.dayShift > 0 ? common.units.plus1d : common.units.minus1d}
                       </span>
                     )}
                   </td>
                   <td>
                     {row.isOverlap ? (
                       <span className="tool-badge tool-badge--open">
-                        {isEn ? 'Best for meetings' : 'Ideal reuniones'}
+                        {ui.bestForMeetings}
                       </span>
                     ) : (
                       <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>—</span>
