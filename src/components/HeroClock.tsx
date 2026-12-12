@@ -347,20 +347,20 @@ export const HeroClock: React.FC<HeroClockProps> = ({
               transition: 'transform 1.2s ease'
             }}
           >
+            <div className="desk-clock-brand-lockup">
+              <span className="desk-clock-time-prefix">Time</span>
+              <img
+                src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
+                alt="Time 941"
+                className="desk-clock-logo"
+              />
+            </div>
+
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.1rem, 2.5vw, 1.6rem)', fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: '1rem' }}>
               {translatedCity} · <span className="mono">{dstInfo.utcOffsetString}</span>
             </div>
 
             <div className="tabular-nums" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '0.4rem' }}>
-              {/* Signature Time 941 brand lockup — sized to 80% of the hour digit height */}
-              <span className="desk-clock-brand-lockup">
-                <span className="desk-clock-time-prefix">Time</span>
-                <img
-                  src={`${import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`}941am.PNG`}
-                  alt="Time 941"
-                  className="desk-clock-logo"
-                />
-              </span>
               <span className="desk-clock-digits">{hhmm}</span>
               <span className="desk-clock-seconds">:{timeInfo.secondsStr}</span>
               {!is24Hour && timeInfo.period && (

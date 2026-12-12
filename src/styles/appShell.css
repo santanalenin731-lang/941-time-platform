@@ -340,18 +340,18 @@
   color: var(--ink-primary);
 }
 
-/* Brand lockup beside the desk clock: "Time" + 941 logo matching digit height */
+/* Brand lockup centered above the desk clock: "Time" + 941 logo */
 .desk-clock-brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: clamp(0.35rem, 1vw, 0.85rem);
-  margin-right: clamp(0.75rem, 2.5vw, 2.25rem);
-  flex-shrink: 0;
+  justify-content: center;
+  gap: clamp(0.4rem, 1vw, 0.7rem);
+  margin-bottom: clamp(1rem, 2.8vh, 2rem);
 }
 
 .desk-clock-time-prefix {
   font-family: var(--font-display);
-  font-size: calc(var(--desk-digit-size) * 0.42);
+  font-size: clamp(1.35rem, 2.8vw, 2.15rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -359,12 +359,12 @@
 }
 
 .desk-clock-logo {
-  width: calc(var(--desk-digit-size) * 0.73);
-  height: calc(var(--desk-digit-size) * 0.73);
+  width: clamp(38px, 4.5vw, 56px);
+  height: clamp(38px, 4.5vw, 56px);
   border-radius: 22%;
   object-fit: cover;
   flex-shrink: 0;
-  box-shadow: 0 6px 28px rgba(41, 163, 246, 0.3);
+  box-shadow: 0 4px 20px rgba(41, 163, 246, 0.28);
 }
 
 .desk-clock-seconds {
