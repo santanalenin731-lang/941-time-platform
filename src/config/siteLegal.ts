@@ -8,7 +8,7 @@ import type { LanguageCode } from '../lib/i18n';
 export const SITE_LEGAL_CONFIG = {
   brandName: 'Time 941',
   domain: 'https://time941.com',
-  contactEmail: 'contacto@time941.com',
+  contactEmail: 'support@time941.com',
   /**
    * Web3Forms access key linked to `contactEmail`.
    * Get one for free at https://web3forms.com/ using your final email.

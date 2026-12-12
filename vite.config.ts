@@ -7,27 +7,37 @@ export default defineConfig(({ command }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.png', '941am.PNG', 'earth-blue-marble.jpg'],
+      includeAssets: [
+        'favicon.ico',
+        'favicon-48x48.png',
+        'favicon-96x96.png',
+        'favicon-192x192.png',
+        'favicon-512x512.png',
+        'apple-touch-icon.png',
+        'logo.png',
+        '941am.PNG',
+        'earth-blue-marble.jpg'
+      ],
       manifest: {
         name: 'Time 941 — Time, beautifully simple',
         short_name: 'Time 941',
-        description: 'La hora exacta con el diseño más puro y minimalista.',
+        description: 'Check exact world time, compare time zones visually, and use precision time tools on Time 941.',
         theme_color: '#0A0D12',
         background_color: '#F8FAFC',
         display: 'standalone',
         icons: [
           {
-            src: 'logo.png',
+            src: 'favicon-192x192.png',
             sizes: '192x192',
             type: 'image/png'
           },
           {
-            src: 'logo.png',
+            src: 'favicon-512x512.png',
             sizes: '512x512',
             type: 'image/png'
           },
           {
-            src: 'logo.png',
+            src: 'favicon-512x512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable'

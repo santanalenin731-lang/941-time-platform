@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <p style={{ fontSize: '0.875rem', color: 'var(--ink-secondary)', maxWidth: '300px', lineHeight: 1.6 }}>
             {t.footer.tagline}
           </p>
-          <p style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', marginTop: '0.55rem' }}>
+          <p data-nosnippet="" style={{ fontSize: '0.82rem', color: 'var(--ink-muted)', marginTop: '0.55rem' }}>
             {ui.contactPrefix}
             <a
               href={`mailto:${SITE_LEGAL_CONFIG.contactEmail}`}
@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <div>
+        <div data-nosnippet="">
           <h3 className="footer-heading">{t.nav.tools}</h3>
           <ul className="footer-link-list">
             <li>
@@ -128,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </ul>
         </div>
 
-        <div>
+        <div data-nosnippet="">
           <h3 className="footer-heading">{t.footer.legalTitle}</h3>
           <ul className="footer-link-list">
             <li>
@@ -160,7 +160,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      <div className="app-footer-bottom" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
+      <div data-nosnippet="" className="app-footer-bottom" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.45rem' }}>
         <p style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', lineHeight: 1.5, margin: 0 }}>
           {ui.disclaimer}
         </p>

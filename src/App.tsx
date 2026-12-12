@@ -18,6 +18,7 @@ import {
   getCitySeoSlug
 } from './lib/i18n.tsx';
 import { trackPageView, trackCitySelect, trackToolUsage } from './lib/firebase';
+import { buildMetaDescription, syncDocumentMeta } from './lib/seoMeta';
 import { UI_SHELL_TRANSLATIONS } from './data/uiShellTranslations';
 import './styles/appShell.css';
 
@@ -375,6 +376,8 @@ const AppContent: React.FC = () => {
   // Dynamic SEO Title (including live Timer countdown in tab title!) & Hash sync
   useEffect(() => {
     let pageTitle = ui.homeTitle;
+    let cityName: string | undefined;
+    let countryName: string | undefined;
 
     if (activeTab === 'blog') {
       if (activeBlogSlug) {
@@ -393,8 +396,8 @@ const AppContent: React.FC = () => {
       }
       pageTitle = ui.tabTitles[activeTab];
     } else if (isSpecificCitySelected && primaryCity) {
-      const cityName = getTranslatedCity(primaryCity, languageInfo.code);
-      const countryName = getTranslatedCountry(primaryCity.countryCode, languageInfo.locale, primaryCity.country);
+      cityName = getTranslatedCity(primaryCity, languageInfo.code);
+      countryName = getTranslatedCountry(primaryCity.countryCode, languageInfo.locale, primaryCity.country);
       const slug = getCitySeoSlug(primaryCity, languageInfo.code);
       if (slug && window.location.hash !== `#${slug}`) {
         window.location.hash = slug;
@@ -406,6 +409,16 @@ const AppContent: React.FC = () => {
       }
       pageTitle = ui.homeTitle;
     }
+
+    const metaDescription = buildMetaDescription({
+      language: languageInfo.code,
+      activeTab,
+      isSpecificCitySelected,
+      cityName,
+      countryName,
+      pageTitle
+    });
+    syncDocumentMeta(pageTitle, metaDescription);
 
     if (timeTools.timerRunning) {
       document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · Time 941`;
