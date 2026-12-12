@@ -557,7 +557,7 @@ export function downloadIcsFile(
     const endCompact = formatIsoDate(nextDay).replace(/-/g, '');
     lines.push(
       'BEGIN:VEVENT',
-      `UID:time941-${startCompact}-${idx}@timenuevecuarentayuno.com`,
+      `UID:time941-${startCompact}-${idx}@time941.com`,
       `DTSTAMP:${dtStamp}`,
       `DTSTART;VALUE=DATE:${startCompact}`,
       `DTEND;VALUE=DATE:${endCompact}`,

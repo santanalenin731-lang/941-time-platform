@@ -205,7 +205,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
       'VERSION:2.0',
       'PRODID:-//Time 941//Meeting Planner//EN',
       'BEGIN:VEVENT',
-      `UID:time941-${start.getTime()}@timenuevecuarentayuno.com`,
+      `UID:time941-${start.getTime()}@time941.com`,
       `DTSTAMP:${toIcsUtcString(new Date())}`,
       `DTSTART:${toIcsUtcString(start)}`,
       `DTEND:${toIcsUtcString(end)}`,
