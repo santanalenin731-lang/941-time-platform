@@ -318,6 +318,7 @@ const AppContent: React.FC = () => {
 
   const isManuallySelectedRef = useRef<boolean>(initialRoute.isSpecificCity);
   const transitionTimeoutRef = useRef<number | null>(null);
+  const lastTrackedRouteRef = useRef<string>('');
   const showSeconds = true;
 
   // Apply theme
@@ -425,7 +426,12 @@ const AppContent: React.FC = () => {
     } else {
       document.title = pageTitle;
     }
-    trackPageView(pageTitle);
+
+    const routeKey = `${activeTab}|${activeBlogSlug ?? ''}|${isSpecificCitySelected ? primaryCity.id : ''}|${languageInfo.code}`;
+    if (lastTrackedRouteRef.current !== routeKey) {
+      lastTrackedRouteRef.current = routeKey;
+      trackPageView(pageTitle);
+    }
   }, [
     primaryCity,
     activeTab,

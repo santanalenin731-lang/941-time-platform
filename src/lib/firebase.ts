@@ -13,8 +13,8 @@ export const firebaseConfig = {
   projectId: env.VITE_FIREBASE_PROJECT_ID || "platform-941-app",
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "platform-941-app.firebasestorage.app",
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "1018514208706",
-  appId: env.VITE_FIREBASE_APP_ID || "1:1018514208706:web:c676c87a9995a31746885b",
-  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-Y4XBSHCLV8"
+  appId: env.VITE_FIREBASE_APP_ID || "1:1018514208706:web:c6f6d07b9905e31746885b",
+  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || "G-XKKDHKL6Y0"
 };
 
 // Inicialización segura de la aplicación Firebase
@@ -22,17 +22,44 @@ export const app = firebaseConfig.apiKey ? initializeApp(firebaseConfig) : null;
 
 // Instancia segura de Analytics (se activa si el entorno lo soporta y existe un measurementId configurado)
 export let analytics: Analytics | null = null;
+let analyticsResolved = false;
+const pendingEvents: Array<{ name: string; params: Record<string, any> }> = [];
+
+const emitAnalyticsEvent = (eventName: string, params: Record<string, any>) => {
+  if (analytics) {
+    try {
+      logEvent(analytics, eventName, params);
+    } catch (e) {
+      console.warn(`Firebase Analytics ${eventName} error:`, e);
+    }
+  } else if (!analyticsResolved && app && pendingEvents.length < 25) {
+    pendingEvents.push({ name: eventName, params });
+  }
+};
 
 if (typeof window !== 'undefined' && app) {
-  isSupported().then(supported => {
-    if (supported && firebaseConfig.measurementId) {
-      try {
-        analytics = getAnalytics(app);
-      } catch (err) {
-        console.warn('[Firebase] Analytics init notice:', err);
+  isSupported()
+    .then((supported) => {
+      if (supported && firebaseConfig.measurementId) {
+        try {
+          analytics = getAnalytics(app);
+          for (const evt of pendingEvents) {
+            try {
+              logEvent(analytics, evt.name, evt.params);
+            } catch (e) {
+              console.warn(`Firebase Analytics ${evt.name} flush error:`, e);
+            }
+          }
+        } catch (err) {
+          console.warn('[Firebase] Analytics init notice:', err);
+        }
       }
-    }
-  }).catch(() => {});
+    })
+    .catch(() => {})
+    .finally(() => {
+      analyticsResolved = true;
+      pendingEvents.length = 0;
+    });
 }
 
 // Registro en consola en modo desarrollo para verificar telemetría en vivo
@@ -48,17 +75,11 @@ const logDev = (eventName: string, params?: Record<string, any>) => {
 export const trackPageView = (pageName: string, path?: string) => {
   const currentPath = path || (typeof window !== 'undefined' ? window.location.hash || '/' : '/');
   logDev('page_view', { page_title: pageName, page_path: currentPath });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'page_view', {
-        page_title: pageName,
-        page_location: typeof window !== 'undefined' ? window.location.href : '',
-        page_path: currentPath
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics page_view error:', e);
-    }
-  }
+  emitAnalyticsEvent('page_view', {
+    page_title: pageName,
+    page_location: typeof window !== 'undefined' ? window.location.href : '',
+    page_path: currentPath
+  });
 };
 
 /**
@@ -66,18 +87,12 @@ export const trackPageView = (pageName: string, path?: string) => {
  */
 export const trackCitySelect = (cityName: string, country: string, source: string = 'direct') => {
   logDev('select_city', { city: cityName, country, source });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'select_content', {
-        content_type: 'city',
-        item_id: cityName,
-        country,
-        source
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics select_city error:', e);
-    }
-  }
+  emitAnalyticsEvent('select_content', {
+    content_type: 'city',
+    item_id: cityName,
+    country,
+    source
+  });
 };
 
 /**
@@ -85,16 +100,10 @@ export const trackCitySelect = (cityName: string, country: string, source: strin
  */
 export const trackCitySearch = (searchTerm: string, resultsCount: number) => {
   logDev('search_city', { search_term: searchTerm, results_count: resultsCount });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'search', {
-        search_term: searchTerm,
-        number_of_results: resultsCount
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics search error:', e);
-    }
-  }
+  emitAnalyticsEvent('search', {
+    search_term: searchTerm,
+    number_of_results: resultsCount
+  });
 };
 
 /**
@@ -102,16 +111,10 @@ export const trackCitySearch = (searchTerm: string, resultsCount: number) => {
  */
 export const trackLanguageChange = (languageCode: string) => {
   logDev('change_language', { language: languageCode });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'select_content', {
-        content_type: 'language',
-        item_id: languageCode
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics language change error:', e);
-    }
-  }
+  emitAnalyticsEvent('select_content', {
+    content_type: 'language',
+    item_id: languageCode
+  });
 };
 
 /**
@@ -119,16 +122,10 @@ export const trackLanguageChange = (languageCode: string) => {
  */
 export const trackTimeFormatToggle = (format: '12h' | '24h') => {
   logDev('toggle_time_format', { format });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'select_content', {
-        content_type: 'time_format',
-        item_id: format
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics format toggle error:', e);
-    }
-  }
+  emitAnalyticsEvent('select_content', {
+    content_type: 'time_format',
+    item_id: format
+  });
 };
 
 /**
@@ -136,16 +133,10 @@ export const trackTimeFormatToggle = (format: '12h' | '24h') => {
  */
 export const trackToolUsage = (toolName: string, action: string = 'view') => {
   logDev('use_tool', { tool: toolName, action });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'tool_interaction', {
-        tool_name: toolName,
-        action
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics tool usage error:', e);
-    }
-  }
+  emitAnalyticsEvent('tool_interaction', {
+    tool_name: toolName,
+    action
+  });
 };
 
 /**
@@ -153,13 +144,7 @@ export const trackToolUsage = (toolName: string, action: string = 'view') => {
  */
 export const trackPWAInstall = (action: 'prompt_shown' | 'accepted' | 'dismissed' | 'guide_opened') => {
   logDev('pwa_install_action', { action });
-  if (analytics) {
-    try {
-      logEvent(analytics, 'pwa_interaction', {
-        action
-      });
-    } catch (e) {
-      console.warn('Firebase Analytics PWA error:', e);
-    }
-  }
+  emitAnalyticsEvent('pwa_interaction', {
+    action
+  });
 };
