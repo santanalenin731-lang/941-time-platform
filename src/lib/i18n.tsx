@@ -1192,7 +1192,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   useEffect(() => {
     document.documentElement.dir = languageInfo.dir || 'ltr';
-    document.documentElement.lang = languageInfo.locale;
+    document.documentElement.lang = languageInfo.code;
   }, [languageInfo]);
 
   const value = {

@@ -73,7 +73,11 @@ const logDev = (eventName: string, params?: Record<string, any>) => {
  * Registra vistas de página y cambios de sección (Inicio, Reloj Mundial, Blog, etc.)
  */
 export const trackPageView = (pageName: string, path?: string) => {
-  const currentPath = path || (typeof window !== 'undefined' ? window.location.hash || '/' : '/');
+  const currentPath =
+    path ||
+    (typeof window !== 'undefined'
+      ? `${window.location.pathname}${window.location.search}` || '/'
+      : '/');
   logDev('page_view', { page_title: pageName, page_path: currentPath });
   emitAnalyticsEvent('page_view', {
     page_title: pageName,

@@ -33,12 +33,15 @@ interface TimeComparatorProps {
   onRequestCityPicker?: (onPick: (city: City) => void, title?: string) => void;
 }
 
-function parseSharedMeetingFromHash(): { cityIds: string[]; targetTimestampSec: number | null } {
+function parseSharedMeetingFromLocation(): { cityIds: string[]; targetTimestampSec: number | null } {
   if (typeof window === 'undefined') return { cityIds: [], targetTimestampSec: null };
-  const hash = window.location.hash || '';
-  const qIdx = hash.indexOf('?');
-  if (qIdx === -1) return { cityIds: [], targetTimestampSec: null };
-  const params = new URLSearchParams(hash.slice(qIdx + 1));
+  let query = window.location.search;
+  if (!query && window.location.hash) {
+    const qIdx = window.location.hash.indexOf('?');
+    if (qIdx !== -1) query = window.location.hash.slice(qIdx);
+  }
+  if (!query) return { cityIds: [], targetTimestampSec: null };
+  const params = new URLSearchParams(query);
   const cParam = params.get('c');
   const tParam = params.get('t');
   const cityIds = cParam ? cParam.split(',').map((s) => s.trim()).filter(Boolean) : [];
@@ -74,7 +77,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   const nowTs = useClock();
 
   const [cities, setCities] = useState<City[]>(() => {
-    const shared = parseSharedMeetingFromHash();
+    const shared = parseSharedMeetingFromLocation();
     if (shared.cityIds.length >= 2) {
       const map = new Map(CITIES_DATABASE.map((c) => [c.id, c]));
       const resolved = shared.cityIds
@@ -91,7 +94,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   });
 
   const [offsetMinutes, setOffsetMinutes] = useState<number>(() => {
-    const shared = parseSharedMeetingFromHash();
+    const shared = parseSharedMeetingFromLocation();
     if (shared.targetTimestampSec) {
       const diffMins = Math.round((shared.targetTimestampSec * 1000 - Date.now()) / 60000);
       const snapped = Math.round(diffMins / 30) * 30;
@@ -182,9 +185,9 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   const handleCopyShareLink = async () => {
     const cityIds = cities.map((c) => c.id).join(',');
     const targetSec = Math.floor(activeDate.getTime() / 1000);
-    const shareHash = `#meeting-planner?c=${encodeURIComponent(cityIds)}&t=${targetSec}`;
-    const fullUrl = `${window.location.origin}${window.location.pathname}${shareHash}`;
-    window.history.replaceState(null, '', shareHash);
+    const sharePath = `/meeting-planner/?c=${encodeURIComponent(cityIds)}&t=${targetSec}`;
+    const fullUrl = `${window.location.origin}${sharePath}`;
+    window.history.replaceState(null, '', sharePath);
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopiedMode('link');

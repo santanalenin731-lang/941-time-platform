@@ -8,17 +8,26 @@ import { MeridianIndex } from './components/MeridianIndex';
 import { CityInfoSection } from './components/CityInfoSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CITIES_DATABASE, City, getDetectedUserCity } from './data/cities';
+import { getBlogPostBySlug } from './data/blogPosts';
 import { detectUserCityByIp } from './lib/geoIp';
 import { useTimeTools, formatTimerCompact } from './lib/useTimeTools';
 import {
   LanguageProvider,
   useLanguage,
   getTranslatedCity,
-  getTranslatedCountry,
-  getCitySeoSlug
+  getTranslatedCountry
 } from './lib/i18n.tsx';
 import { trackPageView, trackCitySelect, trackToolUsage } from './lib/firebase';
-import { buildMetaDescription, syncDocumentMeta } from './lib/seoMeta';
+import { EN_ROUTE_SEO, buildMetaDescription, syncDocumentMeta } from './lib/seoMeta';
+import {
+  TabType,
+  TAB_TO_PATH,
+  getCityPath,
+  getBlogPostPath,
+  toCanonicalUrl,
+  parseRoute,
+  ParsedRoute
+} from './lib/routes';
 import { UI_SHELL_TRANSLATIONS } from './data/uiShellTranslations';
 import './styles/appShell.css';
 
@@ -87,147 +96,34 @@ const TimeZoneMap = lazy(() =>
   import('./components/TimeZoneMap').then((m) => ({ default: m.TimeZoneMap }))
 );
 
-export type TabType =
-  | 'home'
-  | 'world-clock'
-  | 'compare'
-  | 'tz-map'
-  | 'tz-converter'
-  | 'city-diff'
-  | 'dst'
-  | 'unix'
-  | 'date-calc'
-  | 'calendar'
-  | 'age'
-  | 'sun-moon'
-  | 'stopwatch'
-  | 'timer'
-  | 'alarm'
-  | 'about'
-  | 'privacy'
-  | 'terms'
-  | 'contact'
-  | 'blog';
-
-interface ParsedRoute {
-  tab: TabType;
-  blogSlug: string | null;
-  city: City | null;
-  isSpecificCity: boolean;
-}
-
-const HASH_TO_TAB: Record<string, TabType> = {
-  'world-clock': 'world-clock',
-  'reloj-mundial': 'world-clock',
-  'meeting-planner': 'compare',
-  'compare': 'compare',
-  'comparador': 'compare',
-  'time-zone-map': 'tz-map',
-  'tz-map': 'tz-map',
-  'mapa-husos': 'tz-map',
-  'tz-converter': 'tz-converter',
-  'converter': 'tz-converter',
-  'convertidor': 'tz-converter',
-  'time-difference': 'city-diff',
-  'diferencia-horaria': 'city-diff',
-  'city-diff': 'city-diff',
-  'dst': 'dst',
-  'cambio-de-hora': 'dst',
-  'unix': 'unix',
-  'epoch': 'unix',
-  'timestamp': 'unix',
-  'date-calculator': 'date-calc',
-  'calculadora-fechas': 'date-calc',
-  'business-days': 'date-calc',
-  'calendar': 'calendar',
-  'calendario': 'calendar',
-  'holidays': 'calendar',
-  'feriados': 'calendar',
-  'age-calculator': 'age',
-  'edad': 'age',
-  'sun-moon': 'sun-moon',
-  'amanecer': 'sun-moon',
-  'astronomy': 'sun-moon',
-  'stopwatch': 'stopwatch',
-  'cronometro': 'stopwatch',
-  'timer': 'timer',
-  'temporizador': 'timer',
-  'alarm': 'alarm',
-  'alarma': 'alarm',
-  'about': 'about',
-  'acerca-de': 'about',
-  'sobre-nosotros': 'about',
-  'privacy': 'privacy',
-  'privacidad': 'privacy',
-  'terms': 'terms',
-  'terminos': 'terms',
-  'contact': 'contact',
-  'contacto': 'contact',
-  'blog': 'blog'
-};
-
-const TAB_TO_HASH: Record<TabType, string | null> = {
-  'home': null,
-  'world-clock': 'world-clock',
-  'compare': 'meeting-planner',
-  'tz-map': 'time-zone-map',
-  'tz-converter': 'tz-converter',
-  'city-diff': 'time-difference',
-  'dst': 'dst',
-  'unix': 'unix',
-  'date-calc': 'date-calculator',
-  'calendar': 'calendar',
-  'age': 'age-calculator',
-  'sun-moon': 'sun-moon',
-  'stopwatch': 'stopwatch',
-  'timer': 'timer',
-  'alarm': 'alarm',
-  'about': 'about',
-  'privacy': 'privacy',
-  'terms': 'terms',
-  'contact': 'contact',
-  'blog': 'blog'
-};
+export type { TabType };
 
 function parseRouteFromLocation(): ParsedRoute {
   if (typeof window === 'undefined') {
-    return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
+    return {
+      tab: 'home',
+      blogSlug: null,
+      city: null,
+      isSpecificCity: false,
+      canonicalPath: '/',
+      needsReplace: false,
+      migratedSearch: ''
+    };
   }
-
-  // Strip query params (e.g. #meeting-planner?c=madrid,tokyo&t=...) before matching tab
-  const rawHashWithQuery = window.location.hash.replace(/^#\/?/, '').trim();
-  const rawHash = rawHashWithQuery.split('?')[0].trim();
-  if (!rawHash) {
-    return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
-  }
-
-  if (rawHash === 'blog') {
-    return { tab: 'blog', blogSlug: null, city: null, isSpecificCity: false };
-  }
-
-  if (rawHash.startsWith('blog/')) {
-    const slug = rawHash.replace('blog/', '').trim();
-    return { tab: 'blog', blogSlug: slug || null, city: null, isSpecificCity: false };
-  }
-
-  if (HASH_TO_TAB[rawHash]) {
-    return { tab: HASH_TO_TAB[rawHash], blogSlug: null, city: null, isSpecificCity: false };
-  }
-
-  const cleanSlug = rawHash.replace(/^hora-en-/, '').replace(/^time-in-/, '');
-  const matched = CITIES_DATABASE.find(
-    (c) =>
-      c.seoSlug === rawHash ||
-      c.id === cleanSlug ||
-      c.id === rawHash ||
-      c.seoSlug === `hora-en-${cleanSlug}`
+  return parseRoute(
+    window.location.pathname,
+    window.location.hash,
+    window.location.search,
+    CITIES_DATABASE,
+    getBlogPostBySlug
   );
+}
 
-  if (matched) {
-    return { tab: 'home', blogSlug: null, city: matched, isSpecificCity: true };
+function pushPath(path: string): void {
+  if (typeof window === 'undefined') return;
+  if (window.location.pathname + window.location.search !== path || window.location.hash) {
+    window.history.pushState(null, '', path);
   }
-
-  return { tab: 'home', blogSlug: null, city: null, isSpecificCity: false };
 }
 
 const ViewFallback: React.FC<{ label?: string }> = ({ label }) => (
@@ -374,41 +270,53 @@ const AppContent: React.FC = () => {
     };
   }, []);
 
-  // Dynamic SEO Title (including live Timer countdown in tab title!) & Hash sync
+  // Normalize legacy hash URLs or non-trailing-slash URLs on initial mount
   useEffect(() => {
-    let pageTitle = ui.homeTitle;
+    if (initialRoute.needsReplace) {
+      const target = `${initialRoute.canonicalPath}${initialRoute.migratedSearch || ''}`;
+      if (window.location.pathname + window.location.search !== target || window.location.hash) {
+        window.history.replaceState(null, '', target);
+      }
+    }
+  }, [initialRoute]);
+
+  // Dynamic SEO Title (including live Timer countdown in tab title!), Canonical & Meta sync
+  useEffect(() => {
+    let pageTitle =
+      languageInfo.code === 'en' ? EN_ROUTE_SEO.home.title : ui.homeTitle;
     let cityName: string | undefined;
     let countryName: string | undefined;
+    let canonicalPath = '/';
 
     if (activeTab === 'blog') {
       if (activeBlogSlug) {
-        const targetHash = `blog/${activeBlogSlug}`;
-        if (window.location.hash !== `#${targetHash}`) window.location.hash = targetHash;
+        const matchedPost = getBlogPostBySlug(activeBlogSlug);
+        const resolvedSlug = matchedPost ? matchedPost.slug : activeBlogSlug;
+        canonicalPath = getBlogPostPath(resolvedSlug);
         pageTitle = ui.blogPostFallbackTitle;
       } else {
-        if (window.location.hash !== '#blog') window.location.hash = 'blog';
-        pageTitle = ui.blogListTitle;
+        canonicalPath = '/blog/';
+        pageTitle =
+          languageInfo.code === 'en' ? EN_ROUTE_SEO.blog.title : ui.blogListTitle;
       }
     } else if (activeTab !== 'home') {
-      const targetHash = TAB_TO_HASH[activeTab];
-      const currentBaseHash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-      if (targetHash && currentBaseHash !== targetHash) {
-        window.location.hash = targetHash;
-      }
-      pageTitle = ui.tabTitles[activeTab];
+      canonicalPath = TAB_TO_PATH[activeTab];
+      pageTitle =
+        languageInfo.code === 'en'
+          ? EN_ROUTE_SEO[activeTab].title
+          : ui.tabTitles[activeTab];
     } else if (isSpecificCitySelected && primaryCity) {
       cityName = getTranslatedCity(primaryCity, languageInfo.code);
-      countryName = getTranslatedCountry(primaryCity.countryCode, languageInfo.locale, primaryCity.country);
-      const slug = getCitySeoSlug(primaryCity, languageInfo.code);
-      if (slug && window.location.hash !== `#${slug}`) {
-        window.location.hash = slug;
-      }
-      pageTitle = ui.exactTimeInCityTitle(cityName, countryName);
-    } else {
-      if (window.location.hash) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-      pageTitle = ui.homeTitle;
+      countryName = getTranslatedCountry(
+        primaryCity.countryCode,
+        languageInfo.locale,
+        primaryCity.country
+      );
+      canonicalPath = getCityPath(primaryCity.id);
+      pageTitle =
+        languageInfo.code === 'en'
+          ? `Current Local Time in ${cityName}, ${countryName} — Time 941`
+          : ui.exactTimeInCityTitle(cityName, countryName);
     }
 
     const metaDescription = buildMetaDescription({
@@ -419,7 +327,8 @@ const AppContent: React.FC = () => {
       countryName,
       pageTitle
     });
-    syncDocumentMeta(pageTitle, metaDescription);
+    const canonicalUrl = toCanonicalUrl(canonicalPath);
+    syncDocumentMeta(pageTitle, metaDescription, canonicalUrl);
 
     if (timeTools.timerRunning) {
       document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · Time 941`;
@@ -427,10 +336,10 @@ const AppContent: React.FC = () => {
       document.title = pageTitle;
     }
 
-    const routeKey = `${activeTab}|${activeBlogSlug ?? ''}|${isSpecificCitySelected ? primaryCity.id : ''}|${languageInfo.code}`;
+    const routeKey = `${canonicalPath}|${languageInfo.code}`;
     if (lastTrackedRouteRef.current !== routeKey) {
       lastTrackedRouteRef.current = routeKey;
-      trackPageView(pageTitle);
+      trackPageView(pageTitle, canonicalPath);
     }
   }, [
     primaryCity,
@@ -443,9 +352,9 @@ const AppContent: React.FC = () => {
     timeTools.timerRemainingMs
   ]);
 
-  // Browser Back/Forward sync
+  // Browser Back/Forward + legacy hashchange sync
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncFromLocation = () => {
       const route = parseRouteFromLocation();
       setActiveTab(route.tab);
       setActiveBlogSlug(route.blogSlug);
@@ -457,8 +366,12 @@ const AppContent: React.FC = () => {
         setIsSpecificCitySelected(false);
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   useEffect(() => {
@@ -485,41 +398,28 @@ const AppContent: React.FC = () => {
     if (tab !== 'blog') setActiveBlogSlug(null);
     if (tab === 'home') {
       setIsSpecificCitySelected(false);
-      if (window.location.hash) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-      }
-    } else {
-      const targetHash = TAB_TO_HASH[tab];
-      const currentBase = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-      if (targetHash && currentBase !== targetHash) {
-        window.location.hash = targetHash;
-      }
     }
+    pushPath(TAB_TO_PATH[tab]);
     trackToolUsage(tab, 'navigate');
   }, []);
 
-  const handleSelectCity = useCallback(
-    (city: City, source: string = 'direct') => {
-      isManuallySelectedRef.current = true;
-      setIsSpecificCitySelected(true);
-      setPrimaryCity(city);
-      setActiveTab('home');
-      const slug = getCitySeoSlug(city, languageInfo.code);
-      if (slug && window.location.hash !== `#${slug}`) {
-        window.location.hash = slug;
-      }
-      trackCitySelect(city.name, city.country, source);
+  const handleSelectCity = useCallback((city: City, source: string = 'direct') => {
+    isManuallySelectedRef.current = true;
+    setIsSpecificCitySelected(true);
+    setPrimaryCity(city);
+    setActiveTab('home');
+    setActiveBlogSlug(null);
+    pushPath(getCityPath(city.id));
+    trackCitySelect(city.name, city.country, source);
 
-      setIsCityTransitioning(true);
-      if (transitionTimeoutRef.current !== null) {
-        window.clearTimeout(transitionTimeoutRef.current);
-      }
-      transitionTimeoutRef.current = window.setTimeout(() => {
-        setIsCityTransitioning(false);
-      }, 220);
-    },
-    [languageInfo.code]
-  );
+    setIsCityTransitioning(true);
+    if (transitionTimeoutRef.current !== null) {
+      window.clearTimeout(transitionTimeoutRef.current);
+    }
+    transitionTimeoutRef.current = window.setTimeout(() => {
+      setIsCityTransitioning(false);
+    }, 220);
+  }, []);
 
   const handleLogoClick = useCallback(() => {
     isManuallySelectedRef.current = false;
@@ -527,9 +427,7 @@ const AppContent: React.FC = () => {
     setPrimaryCity(detectedUserCityRef.current);
     setActiveTab('home');
     setActiveBlogSlug(null);
-    if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    pushPath('/');
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
@@ -545,9 +443,11 @@ const AppContent: React.FC = () => {
   }, []);
 
   const handleSelectBlogPost = useCallback((slug: string) => {
-    setActiveBlogSlug(slug);
+    const matched = getBlogPostBySlug(slug);
+    const resolvedSlug = matched ? matched.slug : slug;
+    setActiveBlogSlug(resolvedSlug);
     setActiveTab('blog');
-    window.location.hash = `blog/${slug}`;
+    pushPath(getBlogPostPath(resolvedSlug));
   }, []);
 
   const enabledAlarmCount = timeTools.alarms.filter((a) => a.enabled).length;
@@ -707,8 +607,10 @@ const AppContent: React.FC = () => {
               is24Hour={is24Hour}
               initialCityA={primaryCity}
               onOpenInPlanner={(cityIds) => {
-                window.location.hash = `meeting-planner?c=${cityIds.join(',')}`;
-                handleNavigate('compare');
+                setActiveTab('compare');
+                setActiveBlogSlug(null);
+                pushPath(`/meeting-planner/?c=${cityIds.join(',')}`);
+                trackToolUsage('compare', 'navigate');
               }}
             />
           )}
@@ -729,7 +631,7 @@ const AppContent: React.FC = () => {
                 slug={activeBlogSlug}
                 onBackToBlog={() => {
                   setActiveBlogSlug(null);
-                  window.location.hash = 'blog';
+                  pushPath('/blog/');
                 }}
                 onSelectPost={handleSelectBlogPost}
                 is24Hour={is24Hour}

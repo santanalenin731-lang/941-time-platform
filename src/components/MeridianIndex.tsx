@@ -4,6 +4,7 @@ import { CITIES_DATABASE, City } from '../data/cities';
 import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { getCityPath, isModifiedClick } from '../lib/routes';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface MeridianIndexProps {
@@ -137,11 +138,15 @@ export const MeridianIndex: React.FC<MeridianIndexProps> = ({ onSelectCity, is24
           const isDay = info.hours >= 6 && info.hours < 19;
 
           return (
-            <button
+            <a
               key={city.id}
-              type="button"
+              href={getCityPath(city.id)}
               className="meridian-item"
-              onClick={() => onSelectCity(city, 'meridian_index')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                onSelectCity(city, 'meridian_index');
+              }}
             >
               <span className="meridian-item-left">
                 <span className="meridian-item-city">{getTranslatedCity(city, language)}</span>
@@ -160,7 +165,7 @@ export const MeridianIndex: React.FC<MeridianIndexProps> = ({ onSelectCity, is24
                 </span>
                 <span className="meridian-item-offset">{info.utcOffset}</span>
               </span>
-            </button>
+            </a>
           );
         })}
       </div>

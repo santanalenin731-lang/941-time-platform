@@ -18,6 +18,7 @@ export interface BlogPostTranslation {
 export interface BlogPost {
   id: string;
   slug: string;
+  legacySlugs?: string[];
   category: BlogCategory;
   categoryName: Record<LanguageCode, string>;
   publishedAt: string;
@@ -116,7 +117,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '1',
-    slug: 'por-que-los-anuncios-de-apple-muestran-las-9-41-am',
+    slug: 'why-apple-ads-show-9-41-am',
+    legacySlugs: ['por-que-los-anuncios-de-apple-muestran-las-9-41-am'],
     category: 'cultura-apple',
     categoryName: {
       es: 'Cultura Apple & 9:41',
@@ -434,7 +436,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '2',
-    slug: 'diferencia-horaria-espana-mexico-guia-completa',
+    slug: 'spain-mexico-time-difference-guide',
+    legacySlugs: ['diferencia-horaria-espana-mexico-guia-completa'],
     category: 'ciudades-horarios',
     categoryName: {
       es: 'Ciudades & Husos Horarios',
@@ -940,7 +943,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '3',
-    slug: 'como-coordinar-reuniones-internacionales-sin-errores',
+    slug: 'how-to-coordinate-international-meetings',
+    legacySlugs: ['como-coordinar-reuniones-internacionales-sin-errores'],
     category: 'trabajo-remoto',
     categoryName: {
       es: 'Trabajo Remoto & Negocios',
@@ -1173,7 +1177,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '4',
-    slug: 'como-evitar-superar-jet-lag-vuelos-transatlanticos',
+    slug: 'how-to-beat-jet-lag-transatlantic-flights',
+    legacySlugs: ['como-evitar-superar-jet-lag-vuelos-transatlanticos'],
     category: 'viajes-turismo',
     categoryName: {
       es: 'Viajes, Turismo & Jet Lag',
@@ -1397,7 +1402,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '5',
-    slug: 'diferencia-real-entre-utc-y-gmt',
+    slug: 'difference-between-utc-and-gmt',
+    legacySlugs: ['diferencia-real-entre-utc-y-gmt'],
     category: 'ciencia-tiempo',
     categoryName: {
       es: 'Ciencia del Tiempo & UTC',
@@ -1640,7 +1646,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '6',
-    slug: 'diferencia-horaria-entre-nueva-york-y-madrid',
+    slug: 'new-york-madrid-time-difference',
+    legacySlugs: ['diferencia-horaria-entre-nueva-york-y-madrid'],
     category: 'ciudades-horarios',
     categoryName: {
       es: 'Ciudades & Husos Horarios',
@@ -1921,7 +1928,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '7',
-    slug: 'la-historia-del-9-de-enero-de-2007-steve-jobs',
+    slug: 'january-9-2007-steve-jobs-iphone-9-41',
+    legacySlugs: ['la-historia-del-9-de-enero-de-2007-steve-jobs'],
     category: 'cultura-apple',
     categoryName: {
       es: 'Cultura Apple & 9:41',
@@ -2165,7 +2173,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '8',
-    slug: 'horarios-comerciales-globales-apertura-bolsas-wall-street-londres-tokio',
+    slug: 'global-stock-market-hours-wall-street-london-tokyo',
+    legacySlugs: ['horarios-comerciales-globales-apertura-bolsas-wall-street-londres-tokio'],
     category: 'trabajo-remoto',
     categoryName: {
       es: 'Trabajo Remoto & Negocios',
@@ -2618,7 +2627,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '9',
-    slug: 'linea-internacional-de-cambio-de-fecha-el-enigma-de-viajar-al-pasado',
+    slug: 'international-date-line-explained',
+    legacySlugs: ['linea-internacional-de-cambio-de-fecha-el-enigma-de-viajar-al-pasado'],
     category: 'viajes-turismo',
     categoryName: {
       es: 'Viajes, Turismo & Jet Lag',
@@ -2852,7 +2862,8 @@ export const BLOG_POSTS: BlogPost[] = [
   // --------------------------------------------------------------------------
   {
     id: '10',
-    slug: 'como-funciona-un-reloj-atomico-sincronizacion-9-41-am-14ms',
+    slug: 'how-atomic-clocks-work-time-941',
+    legacySlugs: ['como-funciona-un-reloj-atomico-sincronizacion-9-41-am-14ms'],
     category: 'ciencia-tiempo',
     categoryName: {
       es: 'Ciencia del Tiempo & UTC',
@@ -3112,7 +3123,9 @@ export const BLOG_POSTS: BlogPost[] = [
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-  return BLOG_POSTS.find(post => post.slug === slug);
+  return BLOG_POSTS.find(
+    (post) => post.slug === slug || Boolean(post.legacySlugs?.includes(slug))
+  );
 }
 
 export function getRelatedBlogPosts(currentPost: BlogPost, limit: number = 3): BlogPost[] {

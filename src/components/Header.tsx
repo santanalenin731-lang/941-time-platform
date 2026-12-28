@@ -24,7 +24,7 @@ import {
   FileText,
   Mail
 } from 'lucide-react';
-import { TabType } from '../App';
+import { TabType, TAB_TO_PATH, isModifiedClick } from '../lib/routes';
 import { City } from '../data/cities';
 import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
@@ -117,10 +117,12 @@ export const Header: React.FC<HeaderProps> = ({
     <header ref={headerRef} className="app-header">
       <div className="app-header-inner">
         {/* Brand + Contextual Live Mini Clock */}
-        <button
-          type="button"
+        <a
+          href="/"
           className="brand-btn"
-          onClick={() => {
+          onClick={(e) => {
+            if (isModifiedClick(e)) return;
+            e.preventDefault();
             setOpenMenu('none');
             if (onLogoClick) onLogoClick();
             else setActiveTab('home');
@@ -147,35 +149,47 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             )}
           </span>
-        </button>
+        </a>
 
         {/* Primary Navigation — Visible 1-click access */}
         <nav className="header-nav-desktop" aria-label={ui.mainNavAria}>
           <div className="segmented-control">
-            <button
-              type="button"
+            <a
+              href={TAB_TO_PATH.home}
               className="segmented-item"
               data-active={activeTab === 'home'}
-              onClick={() => navigate('home')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                navigate('home');
+              }}
             >
               {t.nav.home}
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href={TAB_TO_PATH['world-clock']}
               className="segmented-item"
               data-active={activeTab === 'world-clock'}
-              onClick={() => navigate('world-clock')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                navigate('world-clock');
+              }}
             >
               {t.nav.worldClock}
-            </button>
-            <button
-              type="button"
+            </a>
+            <a
+              href={TAB_TO_PATH.compare}
               className="segmented-item"
               data-active={activeTab === 'compare'}
-              onClick={() => navigate('compare')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                navigate('compare');
+              }}
             >
               {t.nav.compare}
-            </button>
+            </a>
 
             <div className="header-dropdown-wrap">
               <button
@@ -198,95 +212,95 @@ export const Header: React.FC<HeaderProps> = ({
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
                         {ui.sectionTimeZonesDev}
                       </div>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
+                      <a href={TAB_TO_PATH['tz-map']} role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('tz-map'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Globe size={14} aria-hidden="true" />
                           {ui.tzMap}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
+                      </a>
+                      <a href={TAB_TO_PATH['tz-converter']} role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('tz-converter'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <ArrowLeftRight size={14} aria-hidden="true" />
                           {ui.tzConverter}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
+                      </a>
+                      <a href={TAB_TO_PATH['city-diff']} role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('city-diff'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Compass size={14} aria-hidden="true" />
                           {ui.cityDiff}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
+                      </a>
+                      <a href={TAB_TO_PATH.dst} role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('dst'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Sun size={14} aria-hidden="true" />
                           {ui.dstChange}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
+                      </a>
+                      <a href={TAB_TO_PATH.unix} role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('unix'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Terminal size={14} aria-hidden="true" />
                           Unix / Epoch
                         </span>
-                      </button>
+                      </a>
                     </div>
 
                     <div>
                       <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', padding: '0.3rem 0.7rem' }}>
                         {ui.sectionDatesAstro}
                       </div>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
+                      <a href={TAB_TO_PATH['date-calc']} role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('date-calc'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <CalendarDays size={14} aria-hidden="true" />
                           {ui.dateCalc}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
+                      </a>
+                      <a href={TAB_TO_PATH.calendar} role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('calendar'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Calendar size={14} aria-hidden="true" />
                           {ui.calendarHolidays}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
+                      </a>
+                      <a href={TAB_TO_PATH.age} role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('age'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Cake size={14} aria-hidden="true" />
                           {ui.ageCalc}
                         </span>
-                      </button>
-                      <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
+                      </a>
+                      <a href={TAB_TO_PATH['sun-moon']} role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('sun-moon'); } }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
                           <Sunrise size={14} aria-hidden="true" />
                           {ui.sunMoon}
                         </span>
-                      </button>
+                      </a>
                     </div>
                   </div>
 
                   <div className="popover-divider" />
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.25rem' }}>
-                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={() => navigate('alarm')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                    <a href={TAB_TO_PATH.alarm} role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('alarm'); } }} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
                         <AlarmClock size={14} aria-hidden="true" />
                         {t.tools.alarm}
                       </span>
-                    </button>
-                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'timer'} onClick={() => navigate('timer')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                    </a>
+                    <a href={TAB_TO_PATH.timer} role="menuitem" className="popover-item" data-active={activeTab === 'timer'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('timer'); } }} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
                         <TimerIcon size={14} aria-hidden="true" />
                         {t.tools.timer}
                       </span>
-                    </button>
-                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'stopwatch'} onClick={() => navigate('stopwatch')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                    </a>
+                    <a href={TAB_TO_PATH.stopwatch} role="menuitem" className="popover-item" data-active={activeTab === 'stopwatch'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('stopwatch'); } }} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
                         <Gauge size={14} aria-hidden="true" />
                         {t.tools.stopwatch}
                       </span>
-                    </button>
-                    <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'blog'} onClick={() => navigate('blog')} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
+                    </a>
+                    <a href={TAB_TO_PATH.blog} role="menuitem" className="popover-item" data-active={activeTab === 'blog'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('blog'); } }} style={{ justifyContent: 'center', padding: '0.45rem 0.5rem' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem' }}>
                         <BookOpen size={14} aria-hidden="true" />
                         {t.nav.blog}
                       </span>
-                    </button>
+                    </a>
                   </div>
                 </div>
               )}
@@ -297,10 +311,14 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right Controls: Live Timer/Alarm Pill, Search (⌘K), 12H/24H, Theme, Language, Mobile Menu */}
         <div className="header-actions">
           {activeTimerMs !== null && activeTab !== 'timer' && (
-            <button
-              type="button"
+            <a
+              href={TAB_TO_PATH.timer}
               className="hero-meta-pill"
-              onClick={() => navigate('timer')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                navigate('timer');
+              }}
               style={{
                 cursor: 'pointer',
                 color: 'var(--accent-primary)',
@@ -311,20 +329,24 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <TimerIcon size={12} aria-hidden="true" />
               <span className="tabular-nums">{formatTimerCompact(activeTimerMs)}</span>
-            </button>
+            </a>
           )}
 
           {activeAlarmCount > 0 && activeTab !== 'alarm' && (
-            <button
-              type="button"
+            <a
+              href={TAB_TO_PATH.alarm}
               className="hero-meta-pill"
-              onClick={() => navigate('alarm')}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                navigate('alarm');
+              }}
               style={{ cursor: 'pointer' }}
               title={t.tools.alarm}
             >
               <AlarmClock size={12} style={{ color: 'var(--accent-primary)' }} aria-hidden="true" />
               <span className="tabular-nums">{activeAlarmCount}</span>
-            </button>
+            </a>
           )}
 
           <button
@@ -412,69 +434,69 @@ export const Header: React.FC<HeaderProps> = ({
 
             {openMenu === 'mobile' && (
               <div className="header-popover" role="menu" style={{ minWidth: '240px', maxHeight: '75vh', overflowY: 'auto' }}>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'home'} onClick={() => navigate('home')}>
+                <a href={TAB_TO_PATH.home} role="menuitem" className="popover-item" data-active={activeTab === 'home'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('home'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Clock size={15} /> {t.nav.home}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'world-clock'} onClick={() => navigate('world-clock')}>
+                </a>
+                <a href={TAB_TO_PATH['world-clock']} role="menuitem" className="popover-item" data-active={activeTab === 'world-clock'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('world-clock'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Globe size={15} /> {t.nav.worldClock}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'compare'} onClick={() => navigate('compare')}>
+                </a>
+                <a href={TAB_TO_PATH.compare} role="menuitem" className="popover-item" data-active={activeTab === 'compare'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('compare'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {t.nav.compare}</span>
-                </button>
+                </a>
                 <div className="popover-divider" />
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={() => navigate('tz-map')}>
+                <a href={TAB_TO_PATH['tz-map']} role="menuitem" className="popover-item" data-active={activeTab === 'tz-map'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('tz-map'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Globe size={15} /> {ui.tzMap}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={() => navigate('tz-converter')}>
+                </a>
+                <a href={TAB_TO_PATH['tz-converter']} role="menuitem" className="popover-item" data-active={activeTab === 'tz-converter'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('tz-converter'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><ArrowLeftRight size={15} /> {ui.tzConverterShort}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={() => navigate('city-diff')}>
+                </a>
+                <a href={TAB_TO_PATH['city-diff']} role="menuitem" className="popover-item" data-active={activeTab === 'city-diff'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('city-diff'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Compass size={15} /> {ui.cityDiff}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={() => navigate('dst')}>
+                </a>
+                <a href={TAB_TO_PATH.dst} role="menuitem" className="popover-item" data-active={activeTab === 'dst'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('dst'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sun size={15} /> {ui.dstChange}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={() => navigate('unix')}>
+                </a>
+                <a href={TAB_TO_PATH.unix} role="menuitem" className="popover-item" data-active={activeTab === 'unix'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('unix'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Terminal size={15} /> Unix / Epoch</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={() => navigate('date-calc')}>
+                </a>
+                <a href={TAB_TO_PATH['date-calc']} role="menuitem" className="popover-item" data-active={activeTab === 'date-calc'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('date-calc'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><CalendarDays size={15} /> {ui.dateCalc}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={() => navigate('calendar')}>
+                </a>
+                <a href={TAB_TO_PATH.calendar} role="menuitem" className="popover-item" data-active={activeTab === 'calendar'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('calendar'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Calendar size={15} /> {ui.calendarHolidays}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={() => navigate('age')}>
+                </a>
+                <a href={TAB_TO_PATH.age} role="menuitem" className="popover-item" data-active={activeTab === 'age'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('age'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Cake size={15} /> {ui.ageCalc}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={() => navigate('sun-moon')}>
+                </a>
+                <a href={TAB_TO_PATH['sun-moon']} role="menuitem" className="popover-item" data-active={activeTab === 'sun-moon'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('sun-moon'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Sunrise size={15} /> {ui.sunMoon}</span>
-                </button>
+                </a>
                 <div className="popover-divider" />
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={() => navigate('alarm')}>
+                <a href={TAB_TO_PATH.alarm} role="menuitem" className="popover-item" data-active={activeTab === 'alarm'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('alarm'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><AlarmClock size={15} /> {t.tools.alarm}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'timer'} onClick={() => navigate('timer')}>
+                </a>
+                <a href={TAB_TO_PATH.timer} role="menuitem" className="popover-item" data-active={activeTab === 'timer'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('timer'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><TimerIcon size={15} /> {t.tools.timer}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'stopwatch'} onClick={() => navigate('stopwatch')}>
+                </a>
+                <a href={TAB_TO_PATH.stopwatch} role="menuitem" className="popover-item" data-active={activeTab === 'stopwatch'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('stopwatch'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Gauge size={15} /> {t.tools.stopwatch}</span>
-                </button>
+                </a>
                 <div className="popover-divider" />
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'blog'} onClick={() => navigate('blog')}>
+                <a href={TAB_TO_PATH.blog} role="menuitem" className="popover-item" data-active={activeTab === 'blog'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('blog'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><BookOpen size={15} /> {t.nav.blog}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'about'} onClick={() => navigate('about')}>
+                </a>
+                <a href={TAB_TO_PATH.about} role="menuitem" className="popover-item" data-active={activeTab === 'about'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('about'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Info size={15} /> {t.about.title}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'privacy'} onClick={() => navigate('privacy')}>
+                </a>
+                <a href={TAB_TO_PATH.privacy} role="menuitem" className="popover-item" data-active={activeTab === 'privacy'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('privacy'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Shield size={15} /> {t.privacy.title}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'terms'} onClick={() => navigate('terms')}>
+                </a>
+                <a href={TAB_TO_PATH.terms} role="menuitem" className="popover-item" data-active={activeTab === 'terms'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('terms'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><FileText size={15} /> {ui.termsConditions}</span>
-                </button>
-                <button type="button" role="menuitem" className="popover-item" data-active={activeTab === 'contact'} onClick={() => navigate('contact')}>
+                </a>
+                <a href={TAB_TO_PATH.contact} role="menuitem" className="popover-item" data-active={activeTab === 'contact'} onClick={(e) => { if (!isModifiedClick(e)) { e.preventDefault(); navigate('contact'); } }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}><Mail size={15} /> {ui.directContact}</span>
-                </button>
+                </a>
               </div>
             )}
           </div>

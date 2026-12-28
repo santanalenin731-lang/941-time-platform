@@ -4,6 +4,7 @@ import { City, CITIES_DATABASE } from '../data/cities';
 import { getTimeInTimezoneAt, getTimeDifference, getBusinessStatus } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { getCityPath, isModifiedClick } from '../lib/routes';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import { ToolGuide } from './ToolGuide';
 
@@ -140,16 +141,20 @@ export const WorldClock: React.FC<WorldClockProps> = ({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.15rem' }}>
-                  <button
-                    type="button"
+                  <a
+                    href={getCityPath(city.id)}
                     className="btn-icon"
                     style={{ width: 32, height: 32 }}
-                    onClick={() => onSelectCity(city, 'world_clock_focus')}
+                    onClick={(e) => {
+                      if (isModifiedClick(e)) return;
+                      e.preventDefault();
+                      onSelectCity(city, 'world_clock_focus');
+                    }}
                     aria-label={ui.focusCityAria(getTranslatedCity(city, language))}
                     title={ui.setPrimaryClockTitle}
                   >
                     <ArrowUpRight size={15} aria-hidden="true" />
-                  </button>
+                  </a>
                   <button
                     type="button"
                     className="btn-icon"

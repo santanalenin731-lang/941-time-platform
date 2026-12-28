@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { BLOG_POSTS, BLOG_CATEGORIES, BlogCategory } from '../data/blogPosts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { getBlogPostPath, isModifiedClick } from '../lib/routes';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import '../styles/blog.css';
 
@@ -89,11 +90,15 @@ export const BlogListPage: React.FC<BlogListPageProps> = ({ onSelectPost }) => {
             const catLabel = post.categoryName[language] || post.categoryName.es;
 
             return (
-              <button
+              <a
                 key={post.id}
-                type="button"
+                href={getBlogPostPath(post.slug)}
                 className="blog-card"
-                onClick={() => onSelectPost(post.slug)}
+                onClick={(e) => {
+                  if (isModifiedClick(e)) return;
+                  e.preventDefault();
+                  onSelectPost(post.slug);
+                }}
               >
                 <div>
                   <span className="blog-card-cat">{catLabel}</span>
@@ -110,7 +115,7 @@ export const BlogListPage: React.FC<BlogListPageProps> = ({ onSelectPost }) => {
                     <ChevronRight size={14} aria-hidden="true" />
                   </span>
                 </div>
-              </button>
+              </a>
             );
           })}
         </div>

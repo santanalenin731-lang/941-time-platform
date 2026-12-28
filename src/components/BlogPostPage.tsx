@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Share2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { BlogPost, getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogPosts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { syncDocumentMeta } from '../lib/seoMeta';
+import { getBlogPostPath, toCanonicalUrl, isModifiedClick } from '../lib/routes';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import { City, CITIES_DATABASE } from '../data/cities';
 import { TimeComparator } from './TimeComparator';
@@ -43,9 +45,12 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
     CITIES_DATABASE.find((c) => c.id === post.targetCityId) || CITIES_DATABASE[0];
 
   useEffect(() => {
-    document.title = `${langPost.title} — ${ui.blogTitleSuffix}`;
+    const title = `${langPost.title} — ${ui.blogTitleSuffix}`;
+    const description = langPost.excerpt || langPost.featuredSnippet;
+    syncDocumentMeta(title, description, toCanonicalUrl(getBlogPostPath(post.slug)));
+    document.title = title;
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [slug, language, langPost.title, ui.blogTitleSuffix]);
+  }, [post.slug, language, langPost.title, langPost.excerpt, langPost.featuredSnippet, ui.blogTitleSuffix]);
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -60,10 +65,18 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
       {/* Top Bar: Breadcrumb + Share */}
       <div className="article-topbar">
         <nav className="article-breadcrumb" aria-label={ui.breadcrumbAria}>
-          <button type="button" className="article-back-btn" onClick={onBackToBlog}>
+          <a
+            href="/blog/"
+            className="article-back-btn"
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
+              onBackToBlog();
+            }}
+          >
             <ChevronLeft size={15} aria-hidden="true" />
             <span>{t.nav.blog}</span>
-          </button>
+          </a>
           <ChevronRight size={13} style={{ color: 'var(--ink-muted)' }} aria-hidden="true" />
           <span>{post.categoryName[language] || post.categoryName.es}</span>
         </nav>
@@ -156,12 +169,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
               const relLang = relPost.translations[language] || relPost.translations.es;
               const relCat = relPost.categoryName[language] || relPost.categoryName.es;
               return (
-                <button
+                <a
                   key={relPost.id}
-                  type="button"
+                  href={getBlogPostPath(relPost.slug)}
                   className="blog-card"
                   style={{ padding: '1.25rem' }}
-                  onClick={() => onSelectPost(relPost.slug)}
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    onSelectPost(relPost.slug);
+                  }}
                 >
                   <div>
                     <span className="blog-card-cat">{relCat}</span>
@@ -175,7 +192,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
                       <ChevronRight size={13} aria-hidden="true" />
                     </span>
                   </div>
-                </button>
+                </a>
               );
             })}
           </div>

@@ -46,6 +46,9 @@ export default defineConfig(({ command }) => ({
       },
       devOptions: {
         enabled: false
+      },
+      workbox: {
+        navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/]
       }
     })
   ],
