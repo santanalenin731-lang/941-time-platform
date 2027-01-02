@@ -1,5 +1,5 @@
 import type { City } from '../data/cities';
-import type { BlogPost } from '../data/blogPosts';
+import { VALID_TZ_IDS } from '../data/pseoPairs';
 
 export const SITE_ORIGIN = 'https://time941.com';
 
@@ -135,6 +135,15 @@ export function getBlogPostPath(slug: string): string {
   return `/blog/${slug}/`;
 }
 
+export function getTzPairPath(fromId: string, toId: string): string {
+  return `/converter/${fromId}-to-${toId}/`;
+}
+
+export function getCityDiffPairPath(cityAId: string, cityBId: string): string {
+  const [first, second] = cityAId.localeCompare(cityBId) <= 0 ? [cityAId, cityBId] : [cityBId, cityAId];
+  return `/time-difference/${first}-and-${second}/`;
+}
+
 export function toCanonicalUrl(path: string): string {
   let clean = (path || '/').trim();
   if (!clean.startsWith('/')) clean = `/${clean}`;
@@ -157,6 +166,8 @@ export interface ParsedRoute {
   blogSlug: string | null;
   city: City | null;
   isSpecificCity: boolean;
+  tzPair: { fromId: string; toId: string } | null;
+  cityDiffPair: { cityAId: string; cityBId: string } | null;
   canonicalPath: string;
   needsReplace: boolean;
   migratedSearch: string;
@@ -180,7 +191,7 @@ export function parseRoute(
   hash: string,
   search: string,
   cities: City[],
-  resolveBlogPost: (slug: string) => BlogPost | undefined
+  resolveBlogSlug: (slug: string) => string | null
 ): ParsedRoute {
   const rawPathname = pathname || '/';
   const trimmedPath = rawPathname.replace(/^\/+|\/+$/g, '');
@@ -196,7 +207,7 @@ export function parseRoute(
     const hashQuery = qIdx === -1 ? '' : rawHashWithQuery.slice(qIdx);
     const migratedSearch = search || hashQuery;
 
-    const resolved = parseNormalizedSegments(hashSeg, cities, resolveBlogPost);
+    const resolved = parseNormalizedSegments(hashSeg, cities, resolveBlogSlug);
     return {
       ...resolved,
       needsReplace: true,
@@ -204,7 +215,7 @@ export function parseRoute(
     };
   }
 
-  const resolved = parseNormalizedSegments(trimmedPath, cities, resolveBlogPost);
+  const resolved = parseNormalizedSegments(trimmedPath, cities, resolveBlogSlug);
   const hasHash = Boolean(rawHashWithQuery);
   return {
     ...resolved,
@@ -216,7 +227,7 @@ export function parseRoute(
 function parseNormalizedSegments(
   trimmed: string,
   cities: City[],
-  resolveBlogPost: (slug: string) => BlogPost | undefined
+  resolveBlogSlug: (slug: string) => string | null
 ): Omit<ParsedRoute, 'migratedSearch'> {
   if (!trimmed) {
     return {
@@ -224,6 +235,8 @@ function parseNormalizedSegments(
       blogSlug: null,
       city: null,
       isSpecificCity: false,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: '/',
       needsReplace: false
     };
@@ -235,6 +248,8 @@ function parseNormalizedSegments(
       blogSlug: null,
       city: null,
       isSpecificCity: false,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: '/blog/',
       needsReplace: false
     };
@@ -248,20 +263,70 @@ function parseNormalizedSegments(
         blogSlug: null,
         city: null,
         isSpecificCity: false,
+        tzPair: null,
+        cityDiffPair: null,
         canonicalPath: '/blog/',
         needsReplace: true
       };
     }
-    const post = resolveBlogPost(rawSlug);
-    const canonicalSlug = post ? post.slug : rawSlug;
+    const resolvedSlug = resolveBlogSlug(rawSlug);
+    const canonicalSlug = resolvedSlug || rawSlug;
     return {
       tab: 'blog',
       blogSlug: canonicalSlug,
       city: null,
       isSpecificCity: false,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: getBlogPostPath(canonicalSlug),
       needsReplace: canonicalSlug !== rawSlug
     };
+  }
+
+  if (trimmed.startsWith('converter/')) {
+    const pairSeg = trimmed.slice('converter/'.length).trim().toLowerCase();
+    const parts = pairSeg.split('-to-');
+    if (
+      parts.length === 2 &&
+      VALID_TZ_IDS.includes(parts[0]) &&
+      VALID_TZ_IDS.includes(parts[1]) &&
+      parts[0] !== parts[1]
+    ) {
+      const [fromId, toId] = parts;
+      return {
+        tab: 'tz-converter',
+        blogSlug: null,
+        city: null,
+        isSpecificCity: false,
+        tzPair: { fromId, toId },
+        cityDiffPair: null,
+        canonicalPath: getTzPairPath(fromId, toId),
+        needsReplace: pairSeg !== `${fromId}-to-${toId}`
+      };
+    }
+  }
+
+  if (trimmed.startsWith('time-difference/')) {
+    const pairSeg = trimmed.slice('time-difference/'.length).trim().toLowerCase();
+    const parts = pairSeg.split('-and-');
+    if (parts.length === 2 && parts[0] !== parts[1]) {
+      const cityA = cities.find((c) => c.id === parts[0]);
+      const cityB = cities.find((c) => c.id === parts[1]);
+      if (cityA && cityB) {
+        const [first, second] =
+          cityA.id.localeCompare(cityB.id) <= 0 ? [cityA.id, cityB.id] : [cityB.id, cityA.id];
+        return {
+          tab: 'city-diff',
+          blogSlug: null,
+          city: null,
+          isSpecificCity: false,
+          tzPair: null,
+          cityDiffPair: { cityAId: first, cityBId: second },
+          canonicalPath: getCityDiffPairPath(first, second),
+          needsReplace: parts[0] !== first || parts[1] !== second
+        };
+      }
+    }
   }
 
   if (trimmed.startsWith('time/')) {
@@ -273,6 +338,8 @@ function parseNormalizedSegments(
         blogSlug: null,
         city: matched,
         isSpecificCity: true,
+        tzPair: null,
+        cityDiffPair: null,
         canonicalPath: getCityPath(matched.id),
         needsReplace: citySeg !== matched.id
       };
@@ -286,6 +353,8 @@ function parseNormalizedSegments(
       blogSlug: null,
       city: null,
       isSpecificCity: false,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: TAB_TO_PATH[tab],
       needsReplace: `/${trimmed}/` !== TAB_TO_PATH[tab]
     };
@@ -298,6 +367,8 @@ function parseNormalizedSegments(
       blogSlug: null,
       city: matchedCity,
       isSpecificCity: true,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: getCityPath(matchedCity.id),
       needsReplace: true
     };
@@ -308,6 +379,8 @@ function parseNormalizedSegments(
     blogSlug: null,
     city: null,
     isSpecificCity: false,
+    tzPair: null,
+    cityDiffPair: null,
     canonicalPath: '/',
     needsReplace: true
   };

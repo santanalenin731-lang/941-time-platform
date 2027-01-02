@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Plane, Compass, Sun, Moon, CalendarClock } from 'lucide-react';
 import { CITIES_DATABASE, City } from '../data/cities';
+import { PSEO_CITY_DIFF_PAIRS } from '../data/pseoPairs';
+import { getCityDiffPairPath, isModifiedClick } from '../lib/routes';
 import {
   getTimeInTimezoneAt,
   getOffsetMinutesForTimezone,
@@ -18,7 +20,9 @@ import { ToolGuide } from './ToolGuide';
 interface CityDifferenceProps {
   is24Hour: boolean;
   initialCityA?: City;
+  initialCityB?: City;
   onOpenInPlanner?: (cityIds: string[]) => void;
+  onSelectPairRoute?: (cityAId: string, cityBId: string) => void;
 }
 
 const POPULAR_CITY_PAIRS: Array<{ a: string; b: string }> = [
@@ -52,7 +56,9 @@ function formatHourSimple(
 export const CityDifference: React.FC<CityDifferenceProps> = ({
   is24Hour,
   initialCityA,
-  onOpenInPlanner
+  initialCityB,
+  onOpenInPlanner,
+  onSelectPairRoute
 }) => {
   const { language, languageInfo } = useLanguage();
   const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
@@ -70,8 +76,13 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
 
   const [cityAId, setCityAId] = useState<string>(initialCityA?.id || 'santo-domingo');
   const [cityBId, setCityBId] = useState<string>(
-    initialCityA?.id === 'madrid' ? 'new-york' : 'madrid'
+    initialCityB?.id || (initialCityA?.id === 'madrid' ? 'new-york' : 'madrid')
   );
+
+  useEffect(() => {
+    if (initialCityA?.id) setCityAId(initialCityA.id);
+    if (initialCityB?.id) setCityBId(initialCityB.id);
+  }, [initialCityA?.id, initialCityB?.id]);
 
   const cityA = useMemo(
     () => CITIES_DATABASE.find((c) => c.id === cityAId) || CITIES_DATABASE[0],
@@ -170,7 +181,7 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
         <p className="tool-subtitle">{diffSummary}.</p>
       </header>
 
-      {/* Popular Pairs */}
+      {/* Popular Pairs (Crawlable internal links) */}
       <div className="tool-presets-bar">
         {POPULAR_CITY_PAIRS.map((pair) => {
           const cA = cityById.get(pair.a);
@@ -178,18 +189,22 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
           const labelA = cA ? getTranslatedCity(cA, language) : pair.a;
           const labelB = cB ? getTranslatedCity(cB, language) : pair.b;
           return (
-            <button
+            <a
               key={`${pair.a}-${pair.b}`}
-              type="button"
+              href={getCityDiffPairPath(pair.a, pair.b)}
               className="tool-preset-chip"
+              style={{ textDecoration: 'none' }}
               data-active={cityAId === pair.a && cityBId === pair.b}
-              onClick={() => {
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
                 setCityAId(pair.a);
                 setCityBId(pair.b);
+                onSelectPairRoute?.(pair.a, pair.b);
               }}
             >
               {labelA} ↔ {labelB}
-            </button>
+            </a>
           );
         })}
       </div>
@@ -415,6 +430,36 @@ export const CityDifference: React.FC<CityDifferenceProps> = ({
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+      <div className="surface-card" style={{ padding: '1.25rem 1.4rem', marginTop: '1.5rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+          {PSEO_CITY_DIFF_PAIRS.map((p) => {
+            const cA = cityById.get(p.a);
+            const cB = cityById.get(p.b);
+            const labelA = cA ? getTranslatedCity(cA, language) : p.a;
+            const labelB = cB ? getTranslatedCity(cB, language) : p.b;
+            const isCurrent =
+              (cityAId === p.a && cityBId === p.b) || (cityAId === p.b && cityBId === p.a);
+            return (
+              <a
+                key={`${p.a}-${p.b}`}
+                href={getCityDiffPairPath(p.a, p.b)}
+                className="tool-preset-chip"
+                style={{ textDecoration: 'none', fontSize: '0.8rem' }}
+                data-active={isCurrent}
+                onClick={(e) => {
+                  if (isModifiedClick(e)) return;
+                  e.preventDefault();
+                  setCityAId(p.a);
+                  setCityBId(p.b);
+                  onSelectPairRoute?.(p.a, p.b);
+                }}
+              >
+                {labelA} ↔ {labelB}
+              </a>
+            );
+          })}
         </div>
       </div>
       <ToolGuide toolId="city-diff" />

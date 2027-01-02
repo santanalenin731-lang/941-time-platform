@@ -23,6 +23,7 @@ interface HeroClockProps {
   onRemovePinnedCity?: (cityId: string) => void;
   isSpecificCitySelected?: boolean;
   isTransitioning?: boolean;
+  embedded?: boolean;
 }
 
 type SolarPhase = 'dawn' | 'day' | 'dusk' | 'night';
@@ -68,7 +69,8 @@ export const HeroClock: React.FC<HeroClockProps> = ({
   onOpenCompare,
   pinnedCityIds = [],
   onRemovePinnedCity,
-  isTransitioning = false
+  isTransitioning = false,
+  embedded = false
 }) => {
   const { language, languageInfo } = useLanguage();
   const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).hero;
@@ -194,10 +196,17 @@ export const HeroClock: React.FC<HeroClockProps> = ({
       >
         {/* Active City & Telemetry Pills */}
         <div className="hero-location-row">
-          <h1 className="hero-city-title">
-            {translatedCity}
-            <span className="hero-country-sub"> · {translatedCountry}</span>
-          </h1>
+          {embedded ? (
+            <h2 className="hero-city-title">
+              {translatedCity}
+              <span className="hero-country-sub"> · {translatedCountry}</span>
+            </h2>
+          ) : (
+            <h1 className="hero-city-title">
+              {translatedCity}
+              <span className="hero-country-sub"> · {translatedCountry}</span>
+            </h1>
+          )}
           <span className="hero-meta-pill">
             <span>{dstInfo.utcOffsetString}</span>
           </span>

@@ -48,11 +48,11 @@ const REGION_CITIES: Record<Exclude<RegionKey, 'all'>, string[]> = {
     'seoul',
     'singapore',
     'hong-kong',
-    'shanghai',
+    'jakarta',
     'sydney',
     'bangkok',
     'new-delhi',
-    'mumbai',
+    'taipei',
     'beijing'
   ],
   mea: [

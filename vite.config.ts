@@ -15,8 +15,7 @@ export default defineConfig(({ command }) => ({
         'favicon-512x512.png',
         'apple-touch-icon.png',
         'logo.png',
-        '941am.PNG',
-        'earth-blue-marble.jpg'
+        '941am.PNG'
       ],
       manifest: {
         name: 'Time 941 — Time, beautifully simple',

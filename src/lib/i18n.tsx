@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { trackLanguageChange } from './firebase';
 
 export type LanguageCode = 'es' | 'en' | 'zh' | 'hi' | 'ar' | 'fr' | 'bn' | 'pt' | 'ru' | 'ja';
 
@@ -1184,6 +1185,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [language, setLanguageState] = useState<LanguageCode>(() => detectBestLanguage());
 
   const setLanguage = (code: LanguageCode) => {
+    if (code !== language) {
+      trackLanguageChange(code);
+    }
     setLanguageState(code);
     localStorage.setItem(STORAGE_KEY, code);
   };

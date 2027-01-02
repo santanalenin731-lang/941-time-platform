@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Share2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { BlogPost, getBlogPostBySlug, getRelatedBlogPosts } from '../data/blogPosts';
-import { useLanguage } from '../lib/i18n.tsx';
+import { useLanguage, getTranslatedCity } from '../lib/i18n.tsx';
 import { syncDocumentMeta } from '../lib/seoMeta';
-import { getBlogPostPath, toCanonicalUrl, isModifiedClick } from '../lib/routes';
+import { trackPageView } from '../lib/firebase';
+import { TabType, TAB_TO_PATH, getBlogPostPath, getCityPath, toCanonicalUrl, isModifiedClick } from '../lib/routes';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 import { City, CITIES_DATABASE } from '../data/cities';
 import { TimeComparator } from './TimeComparator';
@@ -14,6 +15,8 @@ interface BlogPostPageProps {
   slug: string;
   onBackToBlog: () => void;
   onSelectPost: (slug: string) => void;
+  onNavigate?: (tab: TabType) => void;
+  onSelectCity?: (city: City, source?: string) => void;
   is24Hour: boolean;
 }
 
@@ -21,11 +24,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
   slug,
   onBackToBlog,
   onSelectPost,
+  onNavigate,
+  onSelectCity,
   is24Hour
 }) => {
   const { language, t } = useLanguage();
-  const ui = (UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en).blog;
+  const shellUi = UI_SHELL_TRANSLATIONS[language] ?? UI_SHELL_TRANSLATIONS.en;
+  const ui = shellUi.blog;
+  const footerUi = shellUi.footer;
   const [copied, setCopied] = useState(false);
+  const lastTrackedBlogRef = useRef<string>('');
 
   const post = getBlogPostBySlug(slug);
   if (!post) {
@@ -45,10 +53,16 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
     CITIES_DATABASE.find((c) => c.id === post.targetCityId) || CITIES_DATABASE[0];
 
   useEffect(() => {
+    const canonicalPath = getBlogPostPath(post.slug);
     const title = `${langPost.title} — ${ui.blogTitleSuffix}`;
     const description = langPost.excerpt || langPost.featuredSnippet;
-    syncDocumentMeta(title, description, toCanonicalUrl(getBlogPostPath(post.slug)));
+    syncDocumentMeta(title, description, toCanonicalUrl(canonicalPath));
     document.title = title;
+    const trackKey = `${post.slug}|${language}`;
+    if (lastTrackedBlogRef.current !== trackKey) {
+      lastTrackedBlogRef.current = trackKey;
+      trackPageView(title, canonicalPath);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [post.slug, language, langPost.title, langPost.excerpt, langPost.featuredSnippet, ui.blogTitleSuffix]);
 
@@ -141,6 +155,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
               is24Hour={is24Hour}
               showSeconds={true}
               onSelectCity={() => {}}
+              embedded={true}
             />
           )}
 
@@ -149,6 +164,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
               initialCityA={targetCity}
               initialCityB={CITIES_DATABASE[3]}
               is24Hour={is24Hour}
+              embedded={true}
             />
           )}
         </div>
@@ -159,6 +175,47 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({
         className="article-body blog-content-body"
         dangerouslySetInnerHTML={{ __html: langPost.contentHtml }}
       />
+
+      {/* Internal Tool & City CTAs */}
+      <section className="article-related" aria-label={t.nav.tools}>
+        <h2 className="article-related-heading">{t.nav.tools}</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <a
+            href={getCityPath(targetCity.id)}
+            className="btn-secondary"
+            style={{ textDecoration: 'none', minHeight: 36, fontSize: '0.84rem' }}
+            onClick={(e) => {
+              if (!onSelectCity || isModifiedClick(e)) return;
+              e.preventDefault();
+              onSelectCity(targetCity, 'blog_cta');
+            }}
+          >
+            {getTranslatedCity(targetCity, language)}
+          </a>
+          {(
+            [
+              ['world-clock', t.nav.worldClock],
+              ['compare', t.nav.compare],
+              ['tz-converter', footerUi.tzConverter],
+              ['dst', footerUi.dstChange]
+            ] as Array<[TabType, string]>
+          ).map(([tab, label]) => (
+            <a
+              key={tab}
+              href={TAB_TO_PATH[tab]}
+              className="btn-secondary"
+              style={{ textDecoration: 'none', minHeight: 36, fontSize: '0.84rem' }}
+              onClick={(e) => {
+                if (!onNavigate || isModifiedClick(e)) return;
+                e.preventDefault();
+                onNavigate(tab);
+              }}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* Related Articles */}
       {relatedPosts.length > 0 && (

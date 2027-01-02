@@ -6,9 +6,10 @@ import { Footer } from './components/Footer';
 import { SearchModal } from './components/SearchModal';
 import { MeridianIndex } from './components/MeridianIndex';
 import { CityInfoSection } from './components/CityInfoSection';
+import { CitySeoSection } from './components/CitySeoSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CITIES_DATABASE, City, getDetectedUserCity } from './data/cities';
-import { getBlogPostBySlug } from './data/blogPosts';
+import { resolveCanonicalBlogSlug } from './lib/blogSlugs';
 import { detectUserCityByIp } from './lib/geoIp';
 import { useTimeTools, formatTimerCompact } from './lib/useTimeTools';
 import {
@@ -17,13 +18,15 @@ import {
   getTranslatedCity,
   getTranslatedCountry
 } from './lib/i18n.tsx';
-import { trackPageView, trackCitySelect, trackToolUsage } from './lib/firebase';
+import { trackPageView, trackCitySelect, trackToolUsage, trackTimeFormatToggle } from './lib/firebase';
 import { EN_ROUTE_SEO, buildMetaDescription, syncDocumentMeta } from './lib/seoMeta';
 import {
   TabType,
   TAB_TO_PATH,
   getCityPath,
   getBlogPostPath,
+  getTzPairPath,
+  getCityDiffPairPath,
   toCanonicalUrl,
   parseRoute,
   ParsedRoute
@@ -31,10 +34,8 @@ import {
 import { UI_SHELL_TRANSLATIONS } from './data/uiShellTranslations';
 import './styles/appShell.css';
 
-// Lazy-loaded heavy modules (Three.js Globe + Blog + secondary tools)
-const RealisticEarthGlobe = lazy(() =>
-  import('./components/RealisticEarthGlobe').then((m) => ({ default: m.RealisticEarthGlobe }))
-);
+// Deferred Three.js Globe (loads on idle/visibility without blocking initial bundle)
+import { DeferredEarthGlobe } from './components/DeferredEarthGlobe';
 const WorldClock = lazy(() =>
   import('./components/WorldClock').then((m) => ({ default: m.WorldClock }))
 );
@@ -105,6 +106,8 @@ function parseRouteFromLocation(): ParsedRoute {
       blogSlug: null,
       city: null,
       isSpecificCity: false,
+      tzPair: null,
+      cityDiffPair: null,
       canonicalPath: '/',
       needsReplace: false,
       migratedSearch: ''
@@ -115,7 +118,7 @@ function parseRouteFromLocation(): ParsedRoute {
     window.location.hash,
     window.location.search,
     CITIES_DATABASE,
-    getBlogPostBySlug
+    resolveCanonicalBlogSlug
   );
 }
 
@@ -150,6 +153,13 @@ const AppContent: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<TabType>(initialRoute.tab);
   const [activeBlogSlug, setActiveBlogSlug] = useState<string | null>(initialRoute.blogSlug);
+  const [activeTzPair, setActiveTzPair] = useState<{ fromId: string; toId: string } | null>(
+    initialRoute.tzPair
+  );
+  const [activeCityDiffPair, setActiveCityDiffPair] = useState<{
+    cityAId: string;
+    cityBId: string;
+  } | null>(initialRoute.cityDiffPair);
   const detectedUserCityRef = useRef<City>(getDetectedUserCity());
   const [primaryCity, setPrimaryCity] = useState<City>(() => initialRoute.city || detectedUserCityRef.current);
   const [isSpecificCitySelected, setIsSpecificCitySelected] = useState<boolean>(initialRoute.isSpecificCity);
@@ -215,6 +225,7 @@ const AppContent: React.FC = () => {
   const isManuallySelectedRef = useRef<boolean>(initialRoute.isSpecificCity);
   const transitionTimeoutRef = useRef<number | null>(null);
   const lastTrackedRouteRef = useRef<string>('');
+  const basePageTitleRef = useRef<string>(EN_ROUTE_SEO.home.title);
   const showSeconds = true;
 
   // Apply theme
@@ -280,24 +291,48 @@ const AppContent: React.FC = () => {
     }
   }, [initialRoute]);
 
-  // Dynamic SEO Title (including live Timer countdown in tab title!), Canonical & Meta sync
+  // Dynamic SEO Title, Canonical & Meta sync (never triggered on timer ticks)
   useEffect(() => {
+    if (activeTab === 'blog' && activeBlogSlug) {
+      // Delegated to BlogPostPage so it sets the exact article title, canonical, and analytics once
+      return;
+    }
+
     let pageTitle =
       languageInfo.code === 'en' ? EN_ROUTE_SEO.home.title : ui.homeTitle;
     let cityName: string | undefined;
     let countryName: string | undefined;
     let canonicalPath = '/';
 
+    let pageDescriptionOverride: string | undefined;
+
     if (activeTab === 'blog') {
-      if (activeBlogSlug) {
-        const matchedPost = getBlogPostBySlug(activeBlogSlug);
-        const resolvedSlug = matchedPost ? matchedPost.slug : activeBlogSlug;
-        canonicalPath = getBlogPostPath(resolvedSlug);
-        pageTitle = ui.blogPostFallbackTitle;
-      } else {
-        canonicalPath = '/blog/';
-        pageTitle =
-          languageInfo.code === 'en' ? EN_ROUTE_SEO.blog.title : ui.blogListTitle;
+      canonicalPath = '/blog/';
+      pageTitle =
+        languageInfo.code === 'en' ? EN_ROUTE_SEO.blog.title : ui.blogListTitle;
+    } else if (activeTab === 'tz-converter' && activeTzPair) {
+      canonicalPath = getTzPairPath(activeTzPair.fromId, activeTzPair.toId);
+      const fromLabel = activeTzPair.fromId.toUpperCase();
+      const toLabel = activeTzPair.toId.toUpperCase();
+      pageTitle =
+        languageInfo.code === 'en'
+          ? `${fromLabel} to ${toLabel} Time Zone Converter — Time 941`
+          : `${fromLabel} → ${toLabel} — ${ui.tabTitles['tz-converter']}`;
+      if (languageInfo.code === 'en') {
+        pageDescriptionOverride = `Convert ${fromLabel} to ${toLabel} instantly with a live 24-hour conversion table, automatic Daylight Saving Time adjustment, and business hour overlap on Time 941.`;
+      }
+    } else if (activeTab === 'city-diff' && activeCityDiffPair) {
+      canonicalPath = getCityDiffPairPath(activeCityDiffPair.cityAId, activeCityDiffPair.cityBId);
+      const cA = CITIES_DATABASE.find((c) => c.id === activeCityDiffPair.cityAId);
+      const cB = CITIES_DATABASE.find((c) => c.id === activeCityDiffPair.cityBId);
+      const nA = cA ? getTranslatedCity(cA, languageInfo.code) : activeCityDiffPair.cityAId;
+      const nB = cB ? getTranslatedCity(cB, languageInfo.code) : activeCityDiffPair.cityBId;
+      pageTitle =
+        languageInfo.code === 'en'
+          ? `Time Difference Between ${nA} and ${nB} | Time 941`
+          : `${nA} ↔ ${nB} — ${ui.tabTitles['city-diff']}`;
+      if (languageInfo.code === 'en') {
+        pageDescriptionOverride = `Check the exact time difference between ${nA} and ${nB}, live local times, 24-hour overlap table, flight distance, and meeting planner on Time 941.`;
       }
     } else if (activeTab !== 'home') {
       canonicalPath = TAB_TO_PATH[activeTab];
@@ -319,20 +354,21 @@ const AppContent: React.FC = () => {
           : ui.exactTimeInCityTitle(cityName, countryName);
     }
 
-    const metaDescription = buildMetaDescription({
-      language: languageInfo.code,
-      activeTab,
-      isSpecificCitySelected,
-      cityName,
-      countryName,
-      pageTitle
-    });
+    const metaDescription =
+      pageDescriptionOverride ||
+      buildMetaDescription({
+        language: languageInfo.code,
+        activeTab,
+        isSpecificCitySelected,
+        cityName,
+        countryName,
+        pageTitle
+      });
     const canonicalUrl = toCanonicalUrl(canonicalPath);
     syncDocumentMeta(pageTitle, metaDescription, canonicalUrl);
+    basePageTitleRef.current = pageTitle;
 
-    if (timeTools.timerRunning) {
-      document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · Time 941`;
-    } else {
+    if (!timeTools.timerRunning) {
       document.title = pageTitle;
     }
 
@@ -345,12 +381,22 @@ const AppContent: React.FC = () => {
     primaryCity,
     activeTab,
     activeBlogSlug,
+    activeTzPair,
+    activeCityDiffPair,
     languageInfo,
     ui,
     isSpecificCitySelected,
-    timeTools.timerRunning,
-    timeTools.timerRemainingMs
+    timeTools.timerRunning
   ]);
+
+  // Dedicated tab-title countdown effect for running Timer (does not touch meta/canonical/analytics)
+  useEffect(() => {
+    if (timeTools.timerRunning) {
+      document.title = `⏱ ${formatTimerCompact(timeTools.timerRemainingMs)} · Time 941`;
+    } else if (!(activeTab === 'blog' && activeBlogSlug)) {
+      document.title = basePageTitleRef.current;
+    }
+  }, [timeTools.timerRunning, timeTools.timerRemainingMs, activeTab, activeBlogSlug]);
 
   // Browser Back/Forward + legacy hashchange sync
   useEffect(() => {
@@ -358,6 +404,8 @@ const AppContent: React.FC = () => {
       const route = parseRouteFromLocation();
       setActiveTab(route.tab);
       setActiveBlogSlug(route.blogSlug);
+      setActiveTzPair(route.tzPair);
+      setActiveCityDiffPair(route.cityDiffPair);
       if (route.isSpecificCity && route.city) {
         isManuallySelectedRef.current = true;
         setIsSpecificCitySelected(true);
@@ -396,11 +444,30 @@ const AppContent: React.FC = () => {
   const handleNavigate = useCallback((tab: TabType) => {
     setActiveTab(tab);
     if (tab !== 'blog') setActiveBlogSlug(null);
+    setActiveTzPair(null);
+    setActiveCityDiffPair(null);
     if (tab === 'home') {
       setIsSpecificCitySelected(false);
     }
     pushPath(TAB_TO_PATH[tab]);
     trackToolUsage(tab, 'navigate');
+  }, []);
+
+  const handleSelectTzPair = useCallback((fromId: string, toId: string) => {
+    setActiveTab('tz-converter');
+    setActiveBlogSlug(null);
+    setActiveTzPair({ fromId, toId });
+    pushPath(getTzPairPath(fromId, toId));
+    trackToolUsage('tz-converter', `${fromId}_to_${toId}`);
+  }, []);
+
+  const handleSelectCityDiffPair = useCallback((cityAId: string, cityBId: string) => {
+    const [first, second] = cityAId.localeCompare(cityBId) <= 0 ? [cityAId, cityBId] : [cityBId, cityAId];
+    setActiveTab('city-diff');
+    setActiveBlogSlug(null);
+    setActiveCityDiffPair({ cityAId: first, cityBId: second });
+    pushPath(getCityDiffPairPath(first, second));
+    trackToolUsage('city-diff', `${first}_and_${second}`);
   }, []);
 
   const handleSelectCity = useCallback((city: City, source: string = 'direct') => {
@@ -443,11 +510,22 @@ const AppContent: React.FC = () => {
   }, []);
 
   const handleSelectBlogPost = useCallback((slug: string) => {
-    const matched = getBlogPostBySlug(slug);
-    const resolvedSlug = matched ? matched.slug : slug;
+    const resolvedSlug = resolveCanonicalBlogSlug(slug) || slug;
     setActiveBlogSlug(resolvedSlug);
     setActiveTab('blog');
     pushPath(getBlogPostPath(resolvedSlug));
+  }, []);
+
+  const handleSetIs24Hour = useCallback((val: boolean) => {
+    setIs24Hour(val);
+    trackTimeFormatToggle(val ? '24h' : '12h');
+  }, []);
+
+  const handleCompareCities = useCallback((cityA: City, cityB: City) => {
+    pushPath(`/meeting-planner/?c=${cityA.id},${cityB.id}`);
+    setActiveTab('compare');
+    setActiveBlogSlug(null);
+    trackToolUsage('compare', 'navigate');
   }, []);
 
   const enabledAlarmCount = timeTools.alarms.filter((a) => a.enabled).length;
@@ -468,7 +546,7 @@ const AppContent: React.FC = () => {
         setActiveTab={handleNavigate}
         onOpenSearch={() => setSearchModalState({ isOpen: true })}
         is24Hour={is24Hour}
-        setIs24Hour={setIs24Hour}
+        setIs24Hour={handleSetIs24Hour}
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onLogoClick={handleLogoClick}
@@ -541,12 +619,10 @@ const AppContent: React.FC = () => {
             />
 
             <ErrorBoundary fallback={null}>
-              <Suspense fallback={<ViewFallback label={ui.loadingAria} />}>
-                <RealisticEarthGlobe
-                  city={primaryCity}
-                  onSelectCity={handleSelectCity}
-                />
-              </Suspense>
+              <DeferredEarthGlobe
+                city={primaryCity}
+                onSelectCity={handleSelectCity}
+              />
             </ErrorBoundary>
 
             <CityInfoSection
@@ -558,6 +634,15 @@ const AppContent: React.FC = () => {
                 handleNavigate('compare');
               }}
             />
+
+            {isSpecificCitySelected && (
+              <CitySeoSection
+                city={primaryCity}
+                is24Hour={is24Hour}
+                onSelectCity={handleSelectCity}
+                onCompareWithCity={handleCompareCities}
+              />
+            )}
 
             <MeridianIndex onSelectCity={handleSelectCity} is24Hour={is24Hour} />
           </>
@@ -601,11 +686,28 @@ const AppContent: React.FC = () => {
               onSelectCity={(c, src) => handleSelectCity(c, src)}
             />
           )}
-          {activeTab === 'tz-converter' && <TzConverter is24Hour={is24Hour} />}
+          {activeTab === 'tz-converter' && (
+            <TzConverter
+              is24Hour={is24Hour}
+              initialFromId={activeTzPair?.fromId}
+              initialToId={activeTzPair?.toId}
+              onSelectPairRoute={handleSelectTzPair}
+            />
+          )}
           {activeTab === 'city-diff' && (
             <CityDifference
               is24Hour={is24Hour}
-              initialCityA={primaryCity}
+              initialCityA={
+                activeCityDiffPair
+                  ? CITIES_DATABASE.find((c) => c.id === activeCityDiffPair.cityAId) || primaryCity
+                  : primaryCity
+              }
+              initialCityB={
+                activeCityDiffPair
+                  ? CITIES_DATABASE.find((c) => c.id === activeCityDiffPair.cityBId)
+                  : undefined
+              }
+              onSelectPairRoute={handleSelectCityDiffPair}
               onOpenInPlanner={(cityIds) => {
                 setActiveTab('compare');
                 setActiveBlogSlug(null);
@@ -634,6 +736,8 @@ const AppContent: React.FC = () => {
                   pushPath('/blog/');
                 }}
                 onSelectPost={handleSelectBlogPost}
+                onNavigate={handleNavigate}
+                onSelectCity={handleSelectCity}
                 is24Hour={is24Hour}
               />
             ) : (

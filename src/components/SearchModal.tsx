@@ -4,6 +4,7 @@ import { CITIES_DATABASE, City } from '../data/cities';
 import { getTimeInTimezoneAt } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage, getTranslatedCity, getTranslatedCountry } from '../lib/i18n.tsx';
+import { trackCitySearch } from '../lib/firebase';
 import { UI_SHELL_TRANSLATIONS } from '../data/uiShellTranslations';
 
 interface SearchModalProps {
@@ -70,6 +71,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   useEffect(() => {
     setSelectedIndex(0);
   }, [filteredCities.length, query]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+    const timerId = window.setTimeout(() => {
+      trackCitySearch(trimmed, filteredCities.length);
+    }, 650);
+    return () => window.clearTimeout(timerId);
+  }, [isOpen, query, filteredCities.length]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/run-prerender.mjs",
+    "build": "tsc && tsc -p tsconfig.scripts.json && vite build && node scripts/run-prerender.mjs",
     "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist --dotfiles"

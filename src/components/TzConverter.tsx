@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Clock, Info, Copy, Check, RotateCcw } from 'lucide-react';
 import { TIMEZONE_ABBREVS, POPULAR_TZ_PAIRS, TimezoneAbbrev } from '../data/timezones';
+import { PSEO_TZ_PAIRS } from '../data/pseoPairs';
+import { getTzPairPath, isModifiedClick } from '../lib/routes';
 import { getOffsetMinutesForTimezone, formatOffsetMinutes, getCityDstStatus } from '../lib/timeEngine';
 import { useClock } from '../lib/useClock';
 import { useLanguage } from '../lib/i18n.tsx';
@@ -14,6 +16,9 @@ import { ToolGuide } from './ToolGuide';
 
 interface TzConverterProps {
   is24Hour: boolean;
+  initialFromId?: string;
+  initialToId?: string;
+  onSelectPairRoute?: (fromId: string, toId: string) => void;
 }
 
 function getEffectiveOffset(tz: TimezoneAbbrev, now: Date): number {
@@ -46,15 +51,25 @@ function formatConvertedTime(
   return { timeText: `${h12}:${mStr} ${period}`, dayShift };
 }
 
-export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
+export const TzConverter: React.FC<TzConverterProps> = ({
+  is24Hour,
+  initialFromId,
+  initialToId,
+  onSelectPairRoute
+}) => {
   const { language } = useLanguage();
   const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
   const ui = TZ_CONVERTER_UI[language] ?? TZ_CONVERTER_UI.en;
   const nowTs = useClock();
   const nowDate = useMemo(() => new Date(nowTs), [nowTs]);
 
-  const [fromId, setFromId] = useState<string>('est');
-  const [toId, setToId] = useState<string>('pst');
+  const [fromId, setFromId] = useState<string>(initialFromId || 'est');
+  const [toId, setToId] = useState<string>(initialToId || 'pst');
+
+  useEffect(() => {
+    if (initialFromId) setFromId(initialFromId);
+    if (initialToId) setToId(initialToId);
+  }, [initialFromId, initialToId]);
   const [selectedMinuteOfDay, setSelectedMinuteOfDay] = useState<number>(() => 9 * 60 + 41); // 9:41 AM signature default
   const [copied, setCopied] = useState(false);
 
@@ -145,21 +160,25 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
         </p>
       </header>
 
-      {/* Popular 1-click Pairs */}
+      {/* Popular 1-click Pairs (Crawlable internal links) */}
       <div className="tool-presets-bar" aria-label={ui.popularAria}>
         {POPULAR_TZ_PAIRS.map((pair) => (
-          <button
+          <a
             key={pair.label}
-            type="button"
+            href={getTzPairPath(pair.from, pair.to)}
             className="tool-preset-chip mono"
+            style={{ textDecoration: 'none' }}
             data-active={fromId === pair.from && toId === pair.to}
-            onClick={() => {
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
               setFromId(pair.from);
               setToId(pair.to);
+              onSelectPairRoute?.(pair.from, pair.to);
             }}
           >
             {pair.label}
-          </button>
+          </a>
         ))}
       </div>
 
@@ -365,6 +384,39 @@ export const TzConverter: React.FC<TzConverterProps> = ({ is24Hour }) => {
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+      <div className="surface-card" style={{ padding: '1.25rem 1.4rem', marginTop: '1.5rem' }}>
+        <h2
+          style={{
+            margin: '0 0 0.85rem',
+            fontFamily: 'var(--font-display)',
+            fontSize: '0.98rem',
+            fontWeight: 600,
+            color: 'var(--ink-primary)'
+          }}
+        >
+          {ui.popularAria}
+        </h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+          {PSEO_TZ_PAIRS.map((p) => (
+            <a
+              key={`${p.from}-${p.to}`}
+              href={getTzPairPath(p.from, p.to)}
+              className="tool-preset-chip mono"
+              style={{ textDecoration: 'none', fontSize: '0.78rem' }}
+              data-active={fromId === p.from && toId === p.to}
+              onClick={(e) => {
+                if (isModifiedClick(e)) return;
+                e.preventDefault();
+                setFromId(p.from);
+                setToId(p.to);
+                onSelectPairRoute?.(p.from, p.to);
+              }}
+            >
+              {p.from.toUpperCase()} → {p.to.toUpperCase()}
+            </a>
+          ))}
         </div>
       </div>
       <ToolGuide toolId="tz-converter" />

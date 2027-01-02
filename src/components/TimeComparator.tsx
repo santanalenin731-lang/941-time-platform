@@ -31,6 +31,7 @@ interface TimeComparatorProps {
   initialCityB: City;
   is24Hour: boolean;
   onRequestCityPicker?: (onPick: (city: City) => void, title?: string) => void;
+  embedded?: boolean;
 }
 
 function parseSharedMeetingFromLocation(): { cityIds: string[]; targetTimestampSec: number | null } {
@@ -69,7 +70,8 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   initialCityA,
   initialCityB,
   is24Hour,
-  onRequestCityPicker
+  onRequestCityPicker,
+  embedded = false
 }) => {
   const { language, languageInfo } = useLanguage();
   const common = COMMON_TOOL_UI[language] ?? COMMON_TOOL_UI.en;
@@ -77,14 +79,16 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   const nowTs = useClock();
 
   const [cities, setCities] = useState<City[]>(() => {
-    const shared = parseSharedMeetingFromLocation();
-    if (shared.cityIds.length >= 2) {
-      const map = new Map(CITIES_DATABASE.map((c) => [c.id, c]));
-      const resolved = shared.cityIds
-        .map((id) => map.get(id))
-        .filter((c): c is City => Boolean(c))
-        .slice(0, 4);
-      if (resolved.length >= 2) return resolved;
+    if (!embedded) {
+      const shared = parseSharedMeetingFromLocation();
+      if (shared.cityIds.length >= 2) {
+        const map = new Map(CITIES_DATABASE.map((c) => [c.id, c]));
+        const resolved = shared.cityIds
+          .map((id) => map.get(id))
+          .filter((c): c is City => Boolean(c))
+          .slice(0, 4);
+        if (resolved.length >= 2) return resolved;
+      }
     }
     const second =
       initialCityB.id === initialCityA.id
@@ -94,11 +98,13 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
   });
 
   const [offsetMinutes, setOffsetMinutes] = useState<number>(() => {
-    const shared = parseSharedMeetingFromLocation();
-    if (shared.targetTimestampSec) {
-      const diffMins = Math.round((shared.targetTimestampSec * 1000 - Date.now()) / 60000);
-      const snapped = Math.round(diffMins / 30) * 30;
-      return Math.max(-720, Math.min(720, snapped));
+    if (!embedded) {
+      const shared = parseSharedMeetingFromLocation();
+      if (shared.targetTimestampSec) {
+        const diffMins = Math.round((shared.targetTimestampSec * 1000 - Date.now()) / 60000);
+        const snapped = Math.round(diffMins / 30) * 30;
+        return Math.max(-720, Math.min(720, snapped));
+      }
     }
     return 0;
   });
@@ -267,7 +273,11 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
     <section className="tc-container" aria-label={ui.ariaLabel}>
       <div className="tc-header">
         <div>
-          <h1 className="tc-title">{ui.title}</h1>
+          {embedded ? (
+            <h2 className="tc-title">{ui.title}</h2>
+          ) : (
+            <h1 className="tc-title">{ui.title}</h1>
+          )}
           <p className="tc-subtitle">{ui.subtitle}</p>
         </div>
 
@@ -505,7 +515,7 @@ export const TimeComparator: React.FC<TimeComparatorProps> = ({
           {ui.citiesActive(cities.length, 4)}
         </span>
       </div>
-      <ToolGuide toolId="compare" />
+      {!embedded && <ToolGuide toolId="compare" />}
     </section>
   );
 };
